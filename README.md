@@ -1,0 +1,23 @@
+# ULTRAGUY: UNDERDRAWN
+
+A soulslike in the world of UltraGuy. TypeScript + Three.js + Vite, like Ultraguy 3D. The idea's in `docs/design.md`.
+
+```bash
+npm install
+npm run dev      # http://localhost:5176
+npm test
+npm run build    # typecheck + tests + static files in dist/
+npm run deploy   # build, then publish dist/ to the gh-pages branch (needs an origin remote on GitHub)
+```
+
+Keyboard and mouse, or a pad in the usual layout (RB cut, RT heavy, LB guard, LT Ultra Gun, B dodge/run, X drink, R3 lock on).
+The keys are listed under CONTROLS. No touch controls. It saves in the browser.
+
+## Layout
+- `src/world/layout.ts`: the level as data: what's solid, who's where, items, notes. `collide.ts`: boxes and bodies. `city.ts`: dresses it up.
+- `src/game/moves.ts`: **every combat number.** Start here to change how it feels. `player.ts`, `enemy.ts`: what they do with them. `game.ts`: lamps, dying, the camera, projectiles, what E does.
+- `src/rig/anims.ts`: every swing, written as poses in degrees ("arm up 160, out 20"). `humanoid.ts` puts poses, and the hero model's own clips, on any body. `bodies.ts`: the enemies, built in code.
+- `src/render/ink.ts`: the pen-and-ink shading (hatching, stonework). `post.ts`: outlines found in the depth, paper, bloom. `sky.ts`, `fx.ts`.
+- `src/debug.ts`, `src/dev-bot.ts` (dev only): `__ug.sheet('first', 'pierce')` lays a swing out frame by frame; `__ug.agg('first', 'good', 4, 6)` has a bot fight it four times at level 6 and gives the averages. Set `__hold = true` first.
+
+The hero model and most of the sound come from `ultraguy2` and `ultraguy`; the boss music is the first game's finale (ASCENSION, THE CREATOR). Type: IM Fell English (OFL).

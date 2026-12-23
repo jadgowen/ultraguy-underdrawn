@@ -1,0 +1,44 @@
+// What's written over the picture while you play.
+import * as THREE from 'three';
+import type { Enemy } from '../game/enemy';
+import type { Game } from '../game/game';
+const el = (cls: string, html = '', p?: HTMLElement): HTMLElement => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; p?.append(e); return e; };
+const bar = (cls: string) => `<div class="bar ${cls}"><i class="ghost"></i><i class="fill"></i><i class="hatch"></i></div>`;
+const V = new THREE.Vector3();
+const BIND: Record<string, [string, string]> = { use: ['E', 'A'], heal: ['R', 'X'], shoot: ['F', 'LT'] };
+export class Hud {
+  opts = { shake: 1, flash: 1 }; private readonly root = document.getElementById('hud')!; private readonly q = <T extends HTMLElement>(s: string): T => this.root.querySelector<T>(s)!;
+  private bossE: [string, string | undefined] | null = null; private bossGhost = 1; private readonly ebs: { e: HTMLElement; f: HTMLElement; p: HTMLElement }[] = []; private pages: string[] = []; private who = ''; reading = false; private readT = 0; private shown = 0; private readonly cache = new Map<HTMLElement, string>();
+  constructor() {
+    this.root.innerHTML = `<div class="bars">${bar('hp')}${bar('stam')}</div><div class="kit"><div class="slot f"><svg viewBox="0 0 38 44"><path d="M13 4h12v7l8 12q3 17-14 17T5 23l8-12z" fill="#f28c28" stroke="#e6dabd" stroke-width="2"/><path d="M12 5h14" stroke="#e6dabd" stroke-width="4"/></svg><u></u><b></b></div><div class="slot c"><svg viewBox="0 0 38 44"><path d="M9 14l10-10 10 10v26H9z" fill="#14342c" stroke="#e6dabd" stroke-width="2"/><path d="M14 18h10v17H14z" fill="#5ef0c8"/></svg><u></u><b></b></div></div><div class="ink"><em></em><span></span><small>ink</small></div><div class="boss"><p></p>${bar('')}<div class="post"><i></i></div></div><div class="dot"></div><div class="prompt"></div><div class="say"></div><div class="area"></div><div class="banner"></div><div class="item"></div><div class="paper"></div>`;
+    for (let i = 0; i < 6; i++) { const e = el('eb', bar('') + '<div class="post"><i></i></div>', this.root); this.ebs.push({ e, f: e.querySelector('.fill')!, p: e.querySelector('.post i')! }); }
+  }
+  show(on: boolean): void { this.root.classList.toggle('on', on); }
+  private once(sel: string, html: string, cls = ''): void { const e = this.q(sel); e.className = sel.slice(1) + ' ' + cls; e.innerHTML = html; void e.offsetWidth; e.classList.add('go'); }
+  banner(t: string, cls: string): void { this.once('.banner', t, cls); }
+  area(t: string): void { this.once('.area', t); }
+  say(t: string): void { this.once('.say', t); }
+  item(t: string, d: string): void { this.once('.item', `<h4>${t}</h4><p>${d}</p>`); }
+  gain(n: number): void { this.once('.ink em', `+${n}`); this.q('.ink > *').className = 'go'; }
+  noStam(): void { const e = this.q('.stam'); e.classList.remove('dry'); void e.offsetWidth; e.classList.add('dry'); }
+  boss(name: string | null, title?: string): void { this.bossE = name ? [name, title] : null; this.q('.boss').classList.toggle('on', !!name); if (name) { this.q('.boss p').innerHTML = `${name}<span>${title ?? ''}</span>`; this.bossGhost = 1; } }
+  popup(at: THREE.Vector3, t: string, big: boolean): void { V.copy(at).project(this.cam!); if (V.z > 1) return; const e = el('pop' + (big ? ' big' : ''), t, this.root); e.style.left = `${(V.x * 0.5 + 0.5) * innerWidth + (Math.random() - 0.5) * 40}px`; e.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight - 40}px`; setTimeout(() => e.remove(), 800); }
+  private cam: THREE.Camera | null = null;
+  note(t: string): void { this.talk('A note, in his hand', [t]); }
+  note2(t: string): void { this.talk('', [t]); }
+  talk(who: string, pages: string[]): void { this.who = who; this.pages = [...pages]; this.reading = true; this.readT = 0; this.page(); }
+  private page(): void { const e = this.q('.paper'); this.shown = 0; e.innerHTML = (this.who ? `<h4>${this.who}</h4>` : '') + this.pages[0] + `<small>${this.pages.length > 1 ? 'more' : 'close'}</small>`; e.classList.add('on'); }
+  /** True while it's holding the button. */
+  read(pressed: boolean, away: boolean, dt: number): boolean { if (!this.reading) return false; this.readT += dt; this.shown += dt; if (away) { this.close(); return false; } if (pressed && this.shown > 0.15) { this.pages.shift(); if (this.pages.length) this.page(); else this.close(); return true; } return true; }
+  close(): void { this.reading = false; this.q('.paper').classList.remove('on'); }
+  private text(e: HTMLElement, t: string): void { if (this.cache.get(e) !== t) { this.cache.set(e, t); e.innerHTML = t; } }
+  update(g: Game, dt: number): void {
+    this.cam = g.cam; const p = g.player, i = g.input.pad ? 1 : 0; const sc = (s: string, k: number) => { this.q(s).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
+    this.q('.hp').style.width = `${p.maxHp * 2.7}px`; this.q('.stam').style.width = `${p.maxStam * 2.1}px`; sc('.hp .fill', p.hp / p.maxHp); sc('.hp .ghost', p.ghost / p.maxHp); sc('.stam .fill', p.stam / p.maxStam);
+    this.text(this.q('.f b'), `${p.flasks}`); this.text(this.q('.c b'), `${p.cells}`); this.text(this.q('.f u'), BIND.heal[i]); this.text(this.q('.c u'), BIND.shoot[i]); this.q('.f').classList.toggle('none', !p.flasks); this.q('.c').classList.toggle('none', !p.cells); this.text(this.q('.ink span'), g.save.ink.toLocaleString('en'));
+    const pr = this.q('.prompt'); const crit = g.playing && p.state === 'free' ? g.critTarget() : null; const u = !this.reading && g.playing ? (crit ? { label: crit.state === 'broken' ? 'Finish it' : 'From behind' } : g.use) : null; pr.classList.toggle('on', !!u); if (u) this.text(pr, `<kbd>${crit ? (i ? 'RB' : 'Click') : BIND.use[i]}</kbd>${u.label}`);
+    const dot = this.q('.dot'); if (g.lock) { g.lock.head(V).project(g.cam); dot.style.display = V.z < 1 ? 'block' : 'none'; dot.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; dot.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; } else dot.style.display = 'none';
+    let n = 0; for (const e of g.enemies as Enemy[]) { if (n >= this.ebs.length) break; if (!e.alive || e.d.boss || (e.showBar <= 0 && g.lock !== e) || e.dist() > 24) continue; V.set(e.b.x, e.root.position.y + e.d.h * 1.08 + 0.25, e.b.z).project(g.cam); if (V.z > 1) continue; const b = this.ebs[n++]; b.e.style.display = 'block'; b.e.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; b.e.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; b.f.style.transform = `scaleX(${Math.max(0, e.hp / e.maxHp)})`; b.p.style.width = `${Math.min(100, (e.post / e.d.post) * 100)}%`; } for (; n < this.ebs.length; n++) this.ebs[n].e.style.display = 'none';
+    if (this.bossE && g.boss) { const k = Math.max(0, g.boss.hp / g.boss.maxHp); this.bossGhost = Math.max(k, this.bossGhost - dt * 0.12); sc('.boss .fill', k); sc('.boss .ghost', this.bossGhost); this.q('.boss .post i').style.width = `${Math.min(100, (g.boss.post / g.boss.d.post) * 100)}%`; }
+  }
+}

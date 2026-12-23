@@ -1,0 +1,55 @@
+// Boxes, and bodies moving among them. No Three.js: the tests walk the level with it.
+export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; id?: string; off?: boolean; cam?: boolean }
+export interface Body { x: number; y: number; z: number; vy: number; r: number; h: number; grounded: boolean }
+export const STEP = 0.55;
+
+export class World {
+  private readonly grid = new Map<number, Box[]>();
+  private static readonly C = 6;
+  readonly boxes: Box[] = [];
+  add(b: Box): Box {
+    this.boxes.push(b); const c = World.C;
+    for (let i = Math.floor(b.x0 / c); i <= Math.floor(b.x1 / c); i++) for (let j = Math.floor(b.z0 / c); j <= Math.floor(b.z1 / c); j++) { const k = i * 4096 + j; let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); l.push(b); }
+    return b;
+  }
+  private near(x: number, z: number): readonly Box[] { return this.grid.get(Math.floor(x / World.C) * 4096 + Math.floor(z / World.C)) ?? []; }
+  /** The floor under a point: the highest top no more than a step above `y`. */
+  floor(x: number, z: number, y: number, r = 0): number {
+    let best = -Infinity;
+    for (const [ox, oz] of r ? [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] : [[0, 0]]) for (const b of this.near(x + ox, z + oz)) if (!b.off && x + ox >= b.x0 && x + ox <= b.x1 && z + oz >= b.z0 && z + oz <= b.z1 && b.y1 <= y + STEP && b.y1 > best) best = b.y1;
+    return best;
+  }
+  /** Moves a body sideways, sliding along what it meets. */
+  slide(b: Body, dx: number, dz: number): boolean {
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (b.r * 0.6))); let hit = false;
+    for (let i = 0; i < n; i++) {
+      b.x += dx / n; b.z += dz / n;
+      for (let pass = 0; pass < 2; pass++) for (const [ox, oz] of [[0, 0], [b.r, 0], [-b.r, 0], [0, b.r], [0, -b.r]]) for (const k of this.near(b.x + ox, b.z + oz)) {
+        if (k.off || k.y1 <= b.y + STEP || k.y0 >= b.y + b.h) continue;
+        const cx = Math.max(k.x0, Math.min(b.x, k.x1)), cz = Math.max(k.z0, Math.min(b.z, k.z1)); const ex = b.x - cx, ez = b.z - cz, d2 = ex * ex + ez * ez;
+        if (d2 >= b.r * b.r) continue; hit = true;
+        if (d2 > 1e-8) { const d = Math.sqrt(d2), p = (b.r - d) / d; b.x += ex * p; b.z += ez * p; }
+        else { const l = b.x - k.x0, r = k.x1 - b.x, u = b.z - k.z0, v = k.z1 - b.z, m = Math.min(l, r, u, v); if (m === l) b.x = k.x0 - b.r; else if (m === r) b.x = k.x1 + b.r; else if (m === u) b.z = k.z0 - b.r; else b.z = k.z1 + b.r; }
+      }
+    }
+    return hit;
+  }
+  /** Gravity, and standing on things. Returns how fast it landed (0 if it didn't). */
+  fall(b: Body, dt: number): number {
+    const f = this.floor(b.x, b.z, b.y, b.r * 0.6);
+    if (b.vy <= 0 && b.y <= f + (b.grounded ? 0.4 : 0.02)) { const v = -b.vy; b.y = f; b.vy = 0; const was = b.grounded; b.grounded = true; return was ? 0 : v; }
+    b.grounded = false; b.vy -= 24 * dt; const ny = b.y + b.vy * dt; if (ny <= f && f > -1e6) { const v = -b.vy; b.y = f; b.vy = 0; b.grounded = true; return v; } b.y = ny; return 0;
+  }
+  /** How far along a ray (0..1) something's in the way; 1 if nothing is. */
+  ray(ax: number, ay: number, az: number, bx: number, by: number, bz: number, cam = false): number {
+    let best = 1; const d = [bx - ax, by - ay, bz - az];
+    const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
+    for (const b of this.boxes) {
+      if (b.off || (cam && b.cam === false) || b.x0 > x1 || b.x1 < x0 || b.z0 > z1 || b.z1 < z0) continue; let t0 = 0, t1 = best;
+      const o = [ax, ay, az], lo = [b.x0, b.y0, b.z0], hi = [b.x1, b.y1, b.z1]; let ok = true;
+      for (let i = 0; i < 3 && ok; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo[i] || o[i] > hi[i]) ok = false; } else { let a = (lo[i] - o[i]) / d[i], c = (hi[i] - o[i]) / d[i]; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) ok = false; } }
+      if (ok && t0 < best) best = t0;
+    }
+    return best;
+  }
+}

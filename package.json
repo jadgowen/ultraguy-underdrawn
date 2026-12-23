@@ -1,0 +1,16 @@
+{
+  "name": "ultraguy-underdrawn",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vitest run && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": { "@fontsource/im-fell-english": "^5.0.0", "@fontsource/im-fell-english-sc": "^5.0.0", "three": "^0.187.0" },
+  "devDependencies": { "@types/node": "^26.6.11", "@types/three": "^0.187.0", "typescript": "^7.0.2", "vite": "^8.4.0", "vitest": "^5.1.2" }
+}
