@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { INK, type InkMat, inkMat } from '../render/ink';
 import { Humanoid } from './humanoid';
 import type { Bone } from './pose';
+import type { WeaponId } from '../world/kit';
 
 type G = THREE.BufferGeometry;
 const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); return x; };
@@ -48,18 +49,30 @@ function skirt(r0: number, r1: number, len: number, y: number, seed: number, ope
   g.translate(0, y - len / 2, 0); g.computeVertexNormals(); return ni(g);
 }
 
-export interface Body { h: Humanoid; weapon: Weapon; side: 'L' | 'R' }
-export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first';
+export interface Body { h: Humanoid; weapon: Weapon; side: 'L' | 'R'; /** Comes out later. */ second?: Weapon }
+export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt';
 const PAPER = '#b9ab8e', GREY = '#77717a', DARK = '#26222e';
 
-export function makeHero(): { h: Humanoid; w: Weapon; flask: THREE.Mesh } {
+/** A steel rule, pointing down from the hand, cut to an angle; and the marks along it. */
+const ruler = (len: number, w: number): G => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, -len); s.lineTo(-w / 2, -len + w * 1.6); s.closePath(); return ni(new THREE.ExtrudeGeometry(s, { depth: 0.016, bevelEnabled: false }).translate(0, -0.2, -0.008)); };
+const ticks = (len: number, w = 0.085): G[] => Array.from({ length: Math.floor(len / 0.08) }, (_, i) => box(i % 5 ? 0.02 : 0.04, 0.007, 0.022, -w / 2 + (i % 5 ? 0.012 : 0.02), -0.3 - i * 0.08, 0));
+
+export function makeHero(): { h: Humanoid; w: Weapon; arms: Record<WeaponId, Weapon>; flask: THREE.Mesh } {
   const h = new Humanoid(true);
   const steel = inkMat({ color: '#cfd6dc' }), grip = inkMat({ color: '#2b2540' }), edge = inkMat({ color: '#5ef0c8', emissive: INK.mint, glow: 0.75 });
   // the Edge Blade, down here where there's no current: a real edge, with a line of its light left in it
   const blade = ni(new THREE.CylinderGeometry(0.062, 0.05, 0.98, 4).scale(1, 1, 0.26).translate(0, -0.71, 0)), tip = ni(new THREE.ConeGeometry(0.05, 0.2, 4).rotateX(Math.PI).scale(1, 1, 0.26).translate(0, -1.3, 0));
   const w = weapon(h, 'L', [[steel, [blade, tip]], [grip, [cyl(0.02, 0.022, 0.26, 0, -0.03, 0), box(0.3, 0.045, 0.06, 0, -0.18, 0)]], [edge, [box(0.014, 0.9, 0.045, 0, -0.72, 0), ell(0.032, 0.032, 0.032, 0, 0.12, 0)]]], 0.2, 1.4, edge);
+  const mint = () => inkMat({ color: '#5ef0c8', emissive: INK.mint, glow: 0.75 });
+  const e2 = mint(), sb = new THREE.Shape(); sb.moveTo(-0.035, 0); sb.lineTo(0.035, 0); sb.quadraticCurveTo(0.06, -0.3, -0.03, -0.52); sb.closePath();
+  const scalpel = weapon(h, 'L', [[steel, [box(0.032, 0.42, 0.02, 0, -0.1, 0), ni(new THREE.ExtrudeGeometry(sb, { depth: 0.012, bevelEnabled: false }).translate(0, -0.3, -0.006))]], [e2, [box(0.01, 0.3, 0.026, 0.02, -0.46, 0)]]], 0.25, 0.86, e2);
+  // a pair of compasses, shut: two steel legs, a hinge for a pommel, one point and one pencil
+  const e3 = mint(), lg = (x: number, a: number, r: number) => ni(new THREE.CylinderGeometry(r, r * 0.55, 1.5, 6).translate(0, -0.75, 0).rotateZ(a).translate(x, -0.12, 0)), pc = pencil(0.045, 0.34, 0);
+  const compass = weapon(h, 'L', [[steel, [lg(-0.07, -0.02, 0.06), lg(0.07, 0.03, 0.06), ni(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 14).rotateX(Math.PI / 2).translate(0, -0.12, 0)), ni(new THREE.ConeGeometry(0.034, 0.34, 6).rotateX(Math.PI).translate(-0.105, -1.78, 0))]], [grip, [cyl(0.03, 0.034, 0.34, 0, 0.06, 0), box(0.36, 0.05, 0.06, 0, -0.62, 0)]], [inkMat({ color: '#a8873e' }), [pc.body.translate(0.115, -1.45, 0), pc.wood.translate(0.115, -1.45, 0)]], [e3, [ni(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 12).rotateX(Math.PI / 2).translate(0, -0.12, 0)), box(0.02, 1.1, 0.03, 0, -0.95, 0)]]], 0.5, 1.95, e3);
+  const e4 = mint(), rule = weapon(h, 'L', [[steel, [ruler(1.55, 0.085)]], [grip, [cyl(0.022, 0.024, 0.34, 0, 0.02, 0), box(0.14, 0.03, 0.05, 0, -0.17, 0), ...ticks(1.5)]], [e4, [box(0.012, 1.5, 0.03, 0.043, -0.95, 0)]]], 0.25, 1.75, e4);
+  for (const x of [scalpel, compass, rule]) x.group.visible = false;
   const flask = new THREE.Mesh(mergeGeometries([cyl(0.05, 0.07, 0.11, 0, 0, 0, 8), cyl(0.026, 0.03, 0.05, 0, 0.08, 0)]), inkMat({ color: '#e07820', emissive: '#ff8a20', glow: 1.2 })); flask.position.set(0, -0.06, 0.06); flask.visible = false; h.bones.handL.add(flask);
-  return { h, w, flask };
+  return { h, w, arms: { edge: w, scalpel, compass, rule }, flask };
 }
 
 export function makeBody(look: Look): Body {
@@ -77,7 +90,38 @@ export function makeBody(look: Look): Body {
     ring(0.3, 'head', 0.14); ring(0.3, 'head', 0.14, Math.PI / 2); ring(0.48, 'spine', 0.25, Math.PI / 2); ring(0.4, 'hips', 0, Math.PI / 2);
     return { h, weapon: w, side: 'L' };
   }
+  if (look === 'doubt') { // his own outline, scribbled over until there's nothing in it
+    const h = new Humanoid(true); for (const m of h.mats) { const lit = m.name === 'visor' || m.name === 'glow'; m.color.set(lit ? '#e8e2d4' : '#0b0912'); m.emissive.set(lit ? '#fff6e0' : '#000000'); m.emissiveIntensity = lit ? 1.2 : 0; m.roughness = 0.35; }
+    const wire = new THREE.LineBasicMaterial({ color: '#0b0912', transparent: true, opacity: 0.9 }); const scrawl = (b: Bone, r: number, y: number, n: number, q: number) => { const pts: THREE.Vector3[] = []; for (let i = 0; i < n; i++) { const a = i * 0.9 + q, e = Math.sin(i * 0.37 + q) * 1.3; const k = r * (0.85 + 0.35 * Math.sin(i * 2.3 + q)); pts.push(new THREE.Vector3(Math.cos(a) * Math.cos(e) * k, y + Math.sin(e) * k * 1.2, Math.sin(a) * Math.cos(e) * k)); } h.bones[b].add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wire)); };
+    scrawl('spine', 0.55, 0.28, 220, 1); scrawl('head', 0.32, 0.16, 120, 2); scrawl('hips', 0.42, 0, 110, 3); for (const s of ['L', 'R'] as const) { scrawl(`foreArm${s}`, 0.2, -0.15, 60, 4); scrawl(`shin${s}`, 0.22, -0.25, 60, 5); }
+    const blk = inkMat({ color: '#0b0912' }), e = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.1 }); const blade = ni(new THREE.CylinderGeometry(0.075, 0.05, 1.35, 4).scale(1, 1, 0.26).translate(0, -0.9, 0)), tip = ni(new THREE.ConeGeometry(0.05, 0.3, 4).rotateX(Math.PI).scale(1, 1, 0.26).translate(0, -1.72, 0));
+    return { h, side: 'L', weapon: weapon(h, 'L', [[blk, [blade, tip, cyl(0.022, 0.026, 0.3, 0, -0.03, 0), box(0.34, 0.05, 0.07, 0, -0.2, 0)]], [e, [box(0.016, 1.3, 0.05, 0, -0.92, 0)]]], 0.25, 1.85, e) };
+  }
   const h = new Humanoid(false);
+  if (look === 'runner') { // painted before the last coat was dry: it's coming off
+    const a = inkMat({ color: '#5a7fc0', pattern: 'wash' }), b = inkMat({ color: '#93507e', pattern: 'wash' }); a.roughness = b.roughness = 0.25; mannequin(h, a, b, 0.95); crossed(h, 0.8); const drip = (n: number, r: number, y: number, l: number): G[] => Array.from({ length: n }, (_, i) => { const q = (i / n) * 6.283 + i; const L = l * (0.6 + 0.4 * Math.sin(i * 5)); return cone(0.035, L, 6).rotateX(Math.PI).translate(Math.cos(q) * r, y - L / 2, Math.sin(q) * r); });
+    put(h, 'hips', b, skirt(0.15, 0.27, 0.42, 0.06, 5.2), ...drip(7, 0.23, -0.28, 0.3)); put(h, 'spine', a, ...drip(6, 0.17, 0.12, 0.24)); put(h, 'head', b, ell(0.115, 0.08, 0.12, 0, 0.23, -0.02), ...drip(5, 0.1, 0.22, 0.26)); put(h, 'foreArmL', a, ...drip(3, 0.035, -0.26, 0.4));
+    const e = inkMat({ color: '#5a7fc0', emissive: '#2b5fd0', glow: 0.3 }); return { h, side: 'R', weapon: weapon(h, 'R', [[wood('#7a3a2a'), [cyl(0.018, 0.026, 0.7, 0, 0, 0)]], [wood('#8d8a92'), [cyl(0.04, 0.034, 0.16, 0, -0.42, 0)]], [e, [ni(new THREE.SphereGeometry(1, 8, 8).scale(0.055, 0.2, 0.03).translate(0, -0.62, 0)), cone(0.035, 0.26, 6).rotateX(Math.PI).translate(0, -0.86, 0)]]], 0.4, 0.98, e) };
+  }
+  if (look === 'shaver') { // a pencil sharpener for a head, and what it's for on a pole
+    const st = inkMat({ color: '#9a9ca6' }), dk = wood(DARK), sh = inkMat({ color: '#b3894e', side: THREE.DoubleSide }); mannequin(h, wood('#6d5a4a'), dk, 1.18); const curl = (r: number, y: number, len: number, q: number): G => ni(new THREE.ConeGeometry(r, len, 16, 2, true, q, 4.9).translate(0, y, 0)); put(h, 'spine', sh, curl(0.34, 0.42, 0.3, 0.4), curl(0.3, 0.2, 0.3, 2)); put(h, 'hips', sh, curl(0.36, -0.08, 0.36, 1), curl(0.42, -0.28, 0.36, 3));
+    put(h, 'head', st, box(0.3, 0.26, 0.34, 0, 0.17, 0)); put(h, 'head', dk, ni(new THREE.CylinderGeometry(0.085, 0.05, 0.08, 14).rotateX(Math.PI / 2).translate(0, 0.17, 0.16))); const red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.8 }); put(h, 'head', red, ell(0.035, 0.035, 0.02, 0, 0.17, 0.185));
+    const e = edge('#c8ccd4'); const teeth: G[] = []; for (let i = 0; i < 12; i++) teeth.push(ni(new THREE.ConeGeometry(0.05, 0.14, 3).translate(0, 0.32, 0).rotateZ((i * Math.PI) / 6).translate(0, -1.3, 0))); return { h, side: 'R', weapon: weapon(h, 'R', [[wood('#5b4a34'), [cyl(0.026, 0.03, 1.5, 0, -0.35, 0)]], [e, [ni(new THREE.CylinderGeometry(0.29, 0.29, 0.05, 20).rotateX(Math.PI / 2).translate(0, -1.3, 0)), ...teeth]]], 0.8, 1.7, e) };
+  }
+  if (look === 'bleed') { // the Running Colour: a dancer in a dress of every colour that wouldn't stay put
+    const m = (c: string) => { const q = inkMat({ color: c, pattern: 'wash', side: THREE.DoubleSide }); q.roughness = 0.3; return q; }; const blue = m('#3f6fd0'), rose = m('#b8406e'), gold = m('#c9963a'), pale = m('#c9c2cf'); mannequin(h, pale, blue, 0.88);
+    put(h, 'hips', blue, skirt(0.15, 0.72, 0.86, 0.1, 1.4, 0.5)); put(h, 'hips', rose, skirt(0.14, 0.56, 0.62, 0.1, 3.3, 0.9)); put(h, 'hips', gold, skirt(0.13, 0.38, 0.36, 0.1, 0.4, 0.4)); put(h, 'spine', blue, ni(new THREE.CylinderGeometry(0.2, 0.13, 0.4, 14, 1, true).translate(0, 0.2, 0)));
+    // hair, streaming up instead of down, the way wet paint goes when the page is turned over
+    const lock = (x: number, z: number, l: number, q: number): G => ni(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x * 0.4, 0.2, z * 0.4 - 0.03), new THREE.Vector3(x * 1.6, 0.3 + l * 0.4, z - 0.25), new THREE.Vector3(x * 2.2 + q, 0.2 + l, z - 0.35)), 8, 0.035, 5)); put(h, 'head', blue, lock(-0.1, -0.05, 0.6, 0), lock(0.1, -0.05, 0.75, 0.1), lock(0, -0.1, 0.9, 0)); put(h, 'head', rose, lock(-0.16, 0, 0.45, -0.1), lock(0.17, 0, 0.5, 0.1), ell(0.112, 0.12, 0.12, 0, 0.19, -0.02)); crossed(h, 0.75);
+    for (const s of ['L', 'R'] as const) put(h, `foreArm${s}`, s === 'L' ? rose : gold, ni(new THREE.ConeGeometry(0.17, 0.5, 12, 2, true).translate(0, -0.18, 0)));
+    const e = inkMat({ color: '#3f6fd0', emissive: '#2f7dff', glow: 0.9 }); const hair = ni(new THREE.SphereGeometry(1, 10, 10).scale(0.1, 0.34, 0.06).translate(0, -1.25, 0)); return { h, side: 'R', weapon: weapon(h, 'R', [[wood('#2a2036'), [cyl(0.02, 0.03, 1.5, 0, -0.15, 0)]], [wood('#c0b38c'), [cyl(0.06, 0.045, 0.2, 0, -0.96, 0)]], [e, [hair, cone(0.055, 0.4, 7).rotateX(Math.PI).translate(0, -1.66, 0)]]], 0.9, 1.85, e) };
+  }
+  if (look === 'slate') { // the Clean Slate: a board rubber that learnt to stand up. No face; it wiped that first
+    const felt = inkMat({ color: '#8d8b98' }), wd = inkMat({ color: '#b9b2a6' }), dk = wood('#1b1822'), wh = inkMat({ color: '#d8d4cc' }), red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.6 });
+    put(h, 'hips', dk, ell(0.24, 0.16, 0.2)); put(h, 'spine', wd, box(0.86, 0.6, 0.34, 0, 0.28, -0.02)); put(h, 'spine', felt, box(0.8, 0.54, 0.14, 0, 0.28, 0.2)); put(h, 'spine', dk, box(0.9, 0.05, 0.36, 0, 0.6, -0.02), box(0.9, 0.05, 0.36, 0, -0.03, -0.02)); h.bones.head.position.y = 0.66; put(h, 'head', wh, box(0.26, 0.2, 0.2, 0, 0.1, 0.02)); put(h, 'head', red, box(0.2, 0.014, 0.02, 0, 0.1, 0.13));
+    for (const s of ['L', 'R'] as const) { h.bones[`upperArm${s}`].position.x = s === 'L' ? 0.52 : -0.52; put(h, `upperArm${s}`, wd, box(0.28, 0.24, 0.3, 0, 0.02, 0)); put(h, `upperArm${s}`, dk, ell(0.1, 0.18, 0.1, 0, -0.16)); put(h, `foreArm${s}`, wd, box(0.22, 0.34, 0.22, 0, -0.16, 0)); put(h, `foreArm${s}`, felt, box(0.24, 0.1, 0.24, 0, -0.34, 0)); put(h, `thigh${s}`, dk, ell(0.13, 0.22, 0.13, 0, -0.2)); put(h, `shin${s}`, wd, box(0.24, 0.38, 0.25, 0, -0.22, 0)); put(h, `shin${s}`, felt, box(0.27, 0.12, 0.38, 0, -0.44, 0.05)); }
+    const e = inkMat({ color: '#8d8b98', emissive: INK.red, glow: 0 }); return { h, side: 'R', weapon: weapon(h, 'R', [[dk, [cyl(0.034, 0.04, 1.3, 0, -0.4, 0)]], [wd, [box(0.3, 0.2, 0.92, 0, -1.08, 0)]], [e, [box(0.32, 0.17, 0.96, 0, -1.26, 0)]]], 0.8, 1.35, e) };
+  }
   if (look === 'sketch') {
     mannequin(h, wood(PAPER), wood(DARK)); crossed(h); const p = pencil(0.028, 0.62, -0.08); const e = edge();
     return { h, side: 'R', weapon: weapon(h, 'R', [[wood('#9c7a3c'), [p.body]], [wood('#c9b48a'), [p.wood]], [e, [p.lead]]], 0.1, 0.72, e) };
@@ -101,6 +145,20 @@ export function makeBody(look: Look): Body {
     const e = inkMat({ color: '#a8787a' });
     return { h, side: 'R', weapon: weapon(h, 'R', [[wood('#5b4a34'), [cyl(0.03, 0.035, 1.1, 0, -0.4, 0)]], [e, [box(0.36, 0.34, 0.62, 0, -0.98, 0)]], [sleeve, [box(0.38, 0.36, 0.3, 0, -0.98, 0)]]], 0.7, 1.15, e) };
   }
+  if (look === 'stitch') { // a bookbinder's mannequin: apron, sewn all over, with a needle as long as her arm
+    mannequin(h, wood('#a08f74'), wood(DARK), 0.92); crossed(h, 0.8); const ap = inkMat({ color: '#7d3a35', side: THREE.DoubleSide }), th = inkMat({ color: '#d8cbb0' }); put(h, 'hips', ap, skirt(0.16, 0.34, 0.66, 0.1, 3.1, 1.6)); put(h, 'spine', ap, ni(new THREE.CylinderGeometry(0.225, 0.15, 0.42, 14, 1, true, -1, 2).translate(0, 0.22, 0)));
+    for (const [b, y, q] of [['spine', 0.12, 0.13], ['spine', 0.3, 0.215], ['head', 0.05, 0.1], ['upperArmR', -0.16, 0.062], ['upperArmL', -0.16, 0.062], ['foreArmL', -0.1, 0.054], ['foreArmL', -0.17, 0.052], ['thighL', -0.2, 0.09], ['thighR', -0.26, 0.09]] as const) put(h, b, th, ni(new THREE.TorusGeometry(q, 0.009, 5, 16).rotateX(Math.PI / 2 + 0.3).translate(0, y, 0)));
+    put(h, 'handL', th, ni(new THREE.TorusGeometry(0.07, 0.03, 6, 14).translate(0, -0.05, 0))); const e = edge('#c9ccd2');
+    return { h, side: 'R', weapon: weapon(h, 'R', [[wood('#5b4a34'), [cyl(0.03, 0.03, 0.12, 0, 0.02, 0)]], [e, [cyl(0.018, 0.013, 1.15, 0, -0.6, 0), ni(new THREE.ConeGeometry(0.013, 0.24, 6).rotateX(Math.PI).translate(0, -1.29, 0)), ni(new THREE.TorusGeometry(0.035, 0.01, 5, 12).scale(0.7, 1.6, 1).translate(0, 0.08, 0))]]], 0.3, 1.4, e) };
+  }
+  if (look === 'rule') { // EDGE, before he was EDGE: everything about him's a ruler, and there's not a curve on him
+    const st = inkMat({ color: '#b9bcc4' }), yl = inkMat({ color: '#a8873e' }), dk = inkMat({ color: '#1d1a26' }), red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.8 }), page = inkMat({ color: '#3a3346', side: THREE.DoubleSide });
+    put(h, 'hips', dk, box(0.26, 0.16, 0.16)); put(h, 'hips', page, skirt(0.17, 0.4, 0.74, 0.04, 0.4, 0.5)); put(h, 'spine', yl, box(0.2, 0.3, 0.12, 0, 0.04, 0), box(0.4, 0.26, 0.17, 0, 0.3, 0)); put(h, 'spine', dk, ...[0, 1, 2, 3, 4, 5, 6].map((i) => box(i % 3 ? 0.06 : 0.12, 0.012, 0.18, -0.14 + (i % 3 ? 0 : 0.03), 0.2 + i * 0.033, 0)), box(0.07, 0.1, 0.07, 0, 0.46, 0));
+    put(h, 'head', yl, ni(new THREE.CylinderGeometry(0.02, 0.15, 0.46, 3).rotateY(Math.PI).scale(1, 1, 0.8).translate(0, 0.24, 0))); put(h, 'head', red, box(0.15, 0.022, 0.03, 0, 0.12, 0.09)); put(h, 'head', st, box(0.012, 0.5, 0.2, 0, 0.32, -0.06));
+    for (const s of ['L', 'R'] as const) { const k = s === 'L' ? 1 : -1; put(h, `upperArm${s}`, yl, ni(new THREE.CylinderGeometry(0.02, 0.17, 0.3, 3).rotateZ(k * -1.2).translate(k * 0.06, 0.05, 0))); put(h, `upperArm${s}`, dk, box(0.075, 0.27, 0.07, 0, -0.14, 0)); put(h, `foreArm${s}`, st, box(0.09, 0.28, 0.06, 0, -0.14, 0)); put(h, `foreArm${s}`, dk, box(0.07, 0.09, 0.06, 0, -0.32, 0)); put(h, `thigh${s}`, dk, box(0.11, 0.4, 0.1, 0, -0.21, 0)); put(h, `shin${s}`, st, box(0.1, 0.4, 0.09, 0, -0.21, 0)); put(h, `shin${s}`, dk, box(0.1, 0.07, 0.26, 0, -0.455, 0.06)); }
+    const e = inkMat({ color: '#d5d8de', emissive: INK.red, glow: 0.12 }); const mk = (sd: 'L' | 'R', ed: InkMat) => weapon(h, sd, [[ed, [ruler(1.6, 0.1)]], [dk, [cyl(0.026, 0.026, 0.36, 0, 0, 0), box(0.16, 0.035, 0.06, 0, -0.18, 0), ...ticks(1.5, 0.1)]]], 0.3, 1.8, ed);
+    const second = mk('L', inkMat({ color: '#d5d8de', emissive: INK.red, glow: 0.9 })); second.group.visible = false; return { h, side: 'R', weapon: mk('R', e), second };
+  }
   // the Proofreader: tall, robed in marked pages, a red pen for a sword
   mannequin(h, wood('#4a4452'), wood('#15121b'), 0.95); const page = inkMat({ color: '#cbbf9f', pattern: 'page', side: THREE.DoubleSide }), black = inkMat({ color: '#221d2b', side: THREE.DoubleSide }); put(h, 'hips', page, skirt(0.17, 0.5, 0.9, 0.1, 1.1)); put(h, 'spine', black, skirt(0.11, 0.42, 0.72, 0.52, 2.6, 0.7)); put(h, 'spine', page, ni(new THREE.CylinderGeometry(0.31, 0.12, 0.3, 14, 1, true, 0.9, Math.PI * 2 - 1.8).translate(0, 0.55, -0.02)));
   const lens = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.6 }); const rim = (x: number) => ni(new THREE.TorusGeometry(0.052, 0.011, 6, 18).translate(x, 0.165, 0.125)); put(h, 'head', lens, rim(-0.06), rim(0.06), box(0.03, 0.012, 0.012, 0, 0.165, 0.13)); put(h, 'head', black, cone(0.12, 0.46, 5, 0, 0.44, -0.03));
@@ -113,6 +171,40 @@ export function makeBlot(): { root: THREE.Group; mat: InkMat; body: THREE.Mesh }
   const mat = inkMat({ color: '#0f0c17' }); mat.roughness = 0.18; const g = new THREE.IcosahedronGeometry(0.42, 3); const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(); v.multiplyScalar(1 + 0.16 * Math.sin(n.x * 7 + 1) * Math.sin(n.y * 6) * Math.sin(n.z * 8 + 2) + 0.35 * Math.max(0, n.y - 0.6)); if (v.y < -0.2) v.y = -0.2; p.setXYZ(i, v.x, v.y + 0.2, v.z); } g.computeVertexNormals();
   const root = new THREE.Group(), body = new THREE.Mesh(g, mat); body.castShadow = true; root.add(body); const red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 2 }); const e = new THREE.Mesh(mergeGeometries([ell(0.05, 0.03, 0.03, -0.12, 0.36, 0.36), ell(0.05, 0.03, 0.03, 0.12, 0.36, 0.36)]), red); body.add(e); return { root, mat, body };
+}
+
+/** A book that isn't. Shut, it's got something shining on it; open, it's all teeth. */
+export function makeFolio(): { root: THREE.Group; mat: InkMat; body: THREE.Group; lid: THREE.Group; bait: THREE.Mesh } {
+  const mat = inkMat({ color: '#7a2f2a' }), pg = inkMat({ color: '#d2c5a5' }), gilt = inkMat({ color: '#b08d3c' }), red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 2 }); const root = new THREE.Group(), body = new THREE.Group(), lid = new THREE.Group(); root.add(body);
+  const add = (g: THREE.Group, m: InkMat, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.castShadow = true; g.add(x); }; const teeth = (y: number, up: number): G[] => { const o: G[] = []; for (let i = 0; i < 7; i++) o.push(ni(new THREE.ConeGeometry(0.055, 0.2, 4).rotateX(up > 0 ? 0 : Math.PI).translate(-0.42 + i * 0.14, y, 0.42))); for (const x of [-0.46, 0.46]) for (let i = 0; i < 4; i++) o.push(ni(new THREE.ConeGeometry(0.05, 0.17, 4).rotateX(up > 0 ? 0 : Math.PI).translate(x, y, 0.28 - i * 0.18))); return o; };
+  add(body, mat, box(1.12, 0.05, 1, 0, 0.03, 0), box(1.12, 0.42, 0.06, 0, 0.22, -0.5)); add(body, pg, box(1.02, 0.16, 0.92, 0, 0.13, 0), ...teeth(0.27, 1)); lid.position.set(0, 0.42, -0.48); body.add(lid); add(lid, mat, box(1.12, 0.05, 1, 0, 0.02, 0.48)); add(lid, pg, box(1.02, 0.14, 0.92, 0, -0.08, 0.48)); const t = teeth(-0.2, -1).map((q) => q.translate(0, 0, 0.46)); add(lid, pg, ...t); add(lid, gilt, ...[-1, 1].flatMap((a) => [0.04, 0.92].map((z) => box(0.2, 0.06, 0.2, a * 0.47, 0.022, z)))); add(lid, red, ell(0.09, 0.05, 0.05, -0.24, -0.02, 0.97), ell(0.09, 0.05, 0.05, 0.24, -0.02, 0.97));
+  const bait = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), inkMat({ color: '#ffd890', emissive: '#ffd890', glow: 2 })); bait.position.y = 0.95; root.add(bait); return { root, mat, body, lid, bait };
+}
+
+export interface Pose { state: string; t: number; wind: number; hit: number; tm: number; dt: number }
+/** A flower somebody did by accident, and couldn't do again. It spits. */
+export function makeBloom(): { root: THREE.Group; mat: InkMat; pose(p: Pose): void } {
+  const mat = inkMat({ color: '#b8406e', pattern: 'wash', side: THREE.DoubleSide }), st = inkMat({ color: '#4f7a62', pattern: 'wash' }), gold = inkMat({ color: '#d8a030', emissive: '#ff9a20', glow: 0.5 }); const root = new THREE.Group(), head = new THREE.Group(); const add = (g: THREE.Group, m: InkMat, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.castShadow = true; g.add(x); return x; };
+  add(root, st, ni(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.1, 0.6, -0.35), new THREE.Vector3(0, 1.25, 0)), 10, 0.07, 7)), ...[0, 1, 2, 3, 4].map((i) => ell(0.2, 0.05, 0.62, 0, 0.12, 0.55).rotateX(-0.25).rotateY(i * 1.257 + 0.4)));
+  head.position.y = 1.25; root.add(head); const core = add(head, gold, ell(0.2, 0.2, 0.2, 0, 0, 0.12)); const petals: THREE.Group[] = []; for (let i = 0; i < 7; i++) { const g = new THREE.Group(); g.rotation.z = (i / 7) * Math.PI * 2; const q = new THREE.Group(); add(q, mat, ell(0.2, 0.42, 0.04, 0, 0.42, 0)); g.add(q); head.add(g); petals.push(q); } let o = 0.2;
+  return { root, mat, pose({ state, t, wind, hit, tm, dt }) { const to = state === 'idle' ? -1.25 : state === 'attack' ? (t < wind ? -1.1 * Math.min(1, t / wind) : t < hit + 0.2 ? 0.55 : 0.1) : state === 'dead' ? 1.5 : state === 'broken' ? 1.1 : 0.1 + Math.sin(tm * 2) * 0.08; o += (to - o) * Math.min(1, dt * (state === 'attack' && t > wind ? 26 : 8)); for (const p of petals) p.rotation.x = -o; core.scale.setScalar(state === 'attack' && t < hit ? 1 + 0.9 * Math.min(1, t / wind) : 1); head.position.y = state === 'dead' ? Math.max(0.2, 1.25 - t * 3) : 1.25 + Math.sin(tm * 1.7) * 0.05; head.rotation.x = state === 'broken' || state === 'dead' ? 1.1 : state === 'idle' ? -0.9 : 0; } };
+}
+/** What comes off a rubber: a bit of rubber, a bit of whoever it was used on. Runs up to you, and goes off. */
+export function makeCrumb(): { root: THREE.Group; mat: InkMat; pose(p: Pose): void } {
+  const mat = inkMat({ color: '#c58a90' }), red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 2 }), dk = inkMat({ color: '#26222e' }); const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const g = new THREE.IcosahedronGeometry(0.34, 1); g.deleteAttribute('uv'); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.22 * Math.sin(p.getX(i) * 13 + p.getY(i) * 9) * Math.cos(p.getZ(i) * 11); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); const b = new THREE.Mesh(g, mat); b.castShadow = true; b.position.y = 0.46; body.add(b); const eye = new THREE.Mesh(mergeGeometries([ell(0.05, 0.05, 0.03, -0.11, 0.05, 0.31), ell(0.05, 0.05, 0.03, 0.11, 0.05, 0.31)]), red); b.add(eye);
+  const legs = [-1, 1].map((s) => { const l = new THREE.Mesh(cyl(0.03, 0.045, 0.3, 0, -0.13, 0), dk); l.position.set(s * 0.13, 0.28, 0); body.add(l); return l; });
+  return { root, mat, pose({ state, t, wind, tm, dt }) { void dt; const run = state === 'chase' || state === 'home'; legs.forEach((l, i) => (l.rotation.x = run ? Math.sin(tm * 26 + i * Math.PI) * 0.9 : 0)); body.position.y = run ? Math.abs(Math.sin(tm * 26)) * 0.08 : 0; const k = state === 'attack' ? 1 + 0.55 * Math.min(1, t / wind) + Math.sin(t * 60) * 0.05 : state === 'dead' ? Math.max(0.01, 1 - t * 7) : state === 'idle' ? 1 + Math.sin(tm * 2) * 0.03 : 1; b.scale.setScalar(k); mat.emissive.set(state === 'attack' && Math.sin(t * 40) > 0 ? '#ff2a1c' : '#000000'); mat.emissiveIntensity = 0.8; } };
+}
+
+/** NUMBER NINE: a rough with no cross on it, because nobody ever got round to it. */
+export function makeNine(): Humanoid { const h = new Humanoid(false); const a = inkMat({ color: '#c9bc9e' }); mannequin(h, a, inkMat({ color: '#5a5348' })); const l = new THREE.LineBasicMaterial({ color: '#5a5348' }); for (const [b, y, q] of [['head', 0.14, 0.15], ['spine', 0.25, 0.24]] as const) for (const rx of [0, Math.PI / 2]) { const c = new THREE.LineLoop(new THREE.CircleGeometry(q, 32), l); c.rotation.x = rx; c.position.y = y; h.bones[b].add(c); } return h; }
+/** DOG-EAR: a page corner that got folded so many times it sat up. */
+export function makeDog(): { root: THREE.Group; head: THREE.Group; tail: THREE.Group } {
+  const pg = inkMat({ color: '#e0d3b2', pattern: 'page', side: THREE.DoubleSide }), sh = inkMat({ color: '#b3a47f', side: THREE.DoubleSide }), dk = inkMat({ color: '#26222e' }); const root = new THREE.Group(), head = new THREE.Group(), tail = new THREE.Group();
+  const tri = (...p: number[]): G => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }; const both = (...p: number[]): G[] => { const m = p.map((v, i) => (i % 3 === 0 ? -v : v)); return [tri(...p), tri(...m)]; }; const add = (g: THREE.Group, m: InkMat, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.castShadow = true; g.add(x); };
+  add(root, pg, ...both(0, 0.78, 0.28, 0.26, 0.02, 0.3, 0, 0.42, -0.42), ...both(0, 0.78, 0.28, 0.26, 0.02, 0.3, 0, 0.12, 0.42)); add(root, sh, ...both(0, 0.42, -0.42, 0.26, 0.02, 0.3, 0.3, 0.02, -0.4), ...both(0.02, 0.4, 0.3, 0.1, 0, 0.44, 0.17, 0, 0.32));
+  head.position.set(0, 0.74, 0.26); add(head, pg, ...both(0, 0.3, 0, 0.2, 0.08, 0.02, 0, 0.02, 0.42), ...both(0, 0.3, 0, 0.2, 0.08, 0.02, 0, 0.1, -0.2)); add(head, sh, ...both(0, 0.02, 0.42, 0.2, 0.08, 0.02, 0, -0.06, 0.04), tri(0.06, 0.28, 0, 0.2, 0.09, 0, 0.27, 0.42, -0.06), tri(-0.06, 0.28, 0, -0.2, 0.09, 0, -0.3, 0.16, 0.16)); add(head, dk, ell(0.025, 0.03, 0.02, 0.085, 0.16, 0.14), ell(0.025, 0.03, 0.02, -0.085, 0.16, 0.14), ell(0.035, 0.028, 0.03, 0, 0.035, 0.42)); root.add(head);
+  tail.position.set(0, 0.4, -0.4); add(tail, pg, ...both(0, 0, 0, 0.05, 0.02, -0.02, 0, 0.36, -0.2)); root.add(tail); root.scale.setScalar(1.15); return { root, head, tail };
 }
 
 /** SCRATCH: the first scribble of Pip. */

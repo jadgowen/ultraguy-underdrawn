@@ -2,19 +2,21 @@
 import * as THREE from 'three';
 import type { Enemy } from '../game/enemy';
 import type { Game } from '../game/game';
+import { ARTS } from '../game/moves';
 const el = (cls: string, html = '', p?: HTMLElement): HTMLElement => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; p?.append(e); return e; };
 const bar = (cls: string) => `<div class="bar ${cls}"><i class="ghost"></i><i class="fill"></i><i class="hatch"></i></div>`;
 const V = new THREE.Vector3();
-const BIND: Record<string, [string, string]> = { use: ['E', 'A'], heal: ['R', 'X'], shoot: ['F', 'LT'] };
+const BIND: Record<string, [string, string]> = { use: ['E', 'A'], heal: ['R', 'X'], shoot: ['F', 'LT'], art: ['G', 'Y'], swap: ['X', '→'] };
 export class Hud {
   opts = { shake: 1, flash: 1 }; private readonly root = document.getElementById('hud')!; private readonly q = <T extends HTMLElement>(s: string): T => this.root.querySelector<T>(s)!;
   private bossE: [string, string | undefined] | null = null; private bossGhost = 1; private readonly ebs: { e: HTMLElement; f: HTMLElement; p: HTMLElement }[] = []; private pages: string[] = []; private who = ''; reading = false; private readT = 0; private shown = 0; private readonly cache = new Map<HTMLElement, string>();
   constructor() {
-    this.root.innerHTML = `<div class="bars">${bar('hp')}${bar('stam')}</div><div class="kit"><div class="slot f"><svg viewBox="0 0 38 44"><path d="M13 4h12v7l8 12q3 17-14 17T5 23l8-12z" fill="#f28c28" stroke="#e6dabd" stroke-width="2"/><path d="M12 5h14" stroke="#e6dabd" stroke-width="4"/></svg><u></u><b></b></div><div class="slot c"><svg viewBox="0 0 38 44"><path d="M9 14l10-10 10 10v26H9z" fill="#14342c" stroke="#e6dabd" stroke-width="2"/><path d="M14 18h10v17H14z" fill="#5ef0c8"/></svg><u></u><b></b></div></div><div class="ink"><em></em><span></span><small>ink</small></div><div class="boss"><p></p>${bar('')}<div class="post"><i></i></div></div><div class="dot"></div><div class="prompt"></div><div class="say"></div><div class="area"></div><div class="banner"></div><div class="item"></div><div class="paper"></div>`;
+    this.root.innerHTML = `<div class="bars">${bar('hp')}${bar('stam')}${bar('ultra')}</div><div class="kit"><div class="slot f"><svg viewBox="0 0 38 44"><path d="M13 4h12v7l8 12q3 17-14 17T5 23l8-12z" fill="#f28c28" stroke="#e6dabd" stroke-width="2"/><path d="M12 5h14" stroke="#e6dabd" stroke-width="4"/></svg><u></u><b></b></div><div class="slot c"><svg viewBox="0 0 38 44"><path d="M9 14l10-10 10 10v26H9z" fill="#14342c" stroke="#e6dabd" stroke-width="2"/><path d="M14 18h10v17H14z" fill="#5ef0c8"/></svg><u></u><b></b></div><div class="wpn"><p></p><small></small></div></div><div class="ink"><em></em><span></span><small>ink</small></div><div class="boss"><p></p>${bar('')}<div class="post"><i></i></div></div><div class="dot"></div><div class="prompt"></div><div class="say"></div><div class="area"></div><div class="banner"></div><div class="item"></div><div class="paper"></div>`;
     for (let i = 0; i < 6; i++) { const e = el('eb', bar('') + '<div class="post"><i></i></div>', this.root); this.ebs.push({ e, f: e.querySelector('.fill')!, p: e.querySelector('.post i')! }); }
   }
   show(on: boolean): void { this.root.classList.toggle('on', on); }
   private once(sel: string, html: string, cls = ''): void { const e = this.q(sel); e.className = sel.slice(1) + ' ' + cls; e.innerHTML = html; void e.offsetWidth; e.classList.add('go'); }
+  pale(on: boolean): void { this.root.classList.toggle('pale', on); }
   banner(t: string, cls: string): void { this.once('.banner', t, cls); }
   area(t: string): void { this.once('.area', t); }
   say(t: string): void { this.once('.say', t); }
@@ -34,7 +36,7 @@ export class Hud {
   private text(e: HTMLElement, t: string): void { if (this.cache.get(e) !== t) { this.cache.set(e, t); e.innerHTML = t; } }
   update(g: Game, dt: number): void {
     this.cam = g.cam; const p = g.player, i = g.input.pad ? 1 : 0; const sc = (s: string, k: number) => { this.q(s).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
-    this.q('.hp').style.width = `${p.maxHp * 2.7}px`; this.q('.stam').style.width = `${p.maxStam * 2.1}px`; sc('.hp .fill', p.hp / p.maxHp); sc('.hp .ghost', p.ghost / p.maxHp); sc('.stam .fill', p.stam / p.maxStam);
+    this.q('.hp').style.width = `${p.maxHp * 2.7}px`; this.q('.stam').style.width = `${p.maxStam * 2.1}px`; sc('.hp .fill', p.hp / p.maxHp); sc('.hp .ghost', p.ghost / p.maxHp); sc('.stam .fill', p.stam / p.maxStam); sc('.ultra .fill', p.ultra); this.q('.ultra').classList.toggle('full', p.ultra >= 1); const many = g.save.weapons.length > 1; this.text(this.q('.wpn p'), many || p.ultra >= 1 ? p.wp.name : ''); this.text(this.q('.wpn small'), `${many ? `<kbd>${BIND.swap[i]}</kbd>change ` : ''}${p.ultra >= 1 ? `<kbd>${BIND.art[i]}</kbd>${ARTS[g.save.weapon].name.toLowerCase()}` : ''}`);
     this.text(this.q('.f b'), `${p.flasks}`); this.text(this.q('.c b'), `${p.cells}`); this.text(this.q('.f u'), BIND.heal[i]); this.text(this.q('.c u'), BIND.shoot[i]); this.q('.f').classList.toggle('none', !p.flasks); this.q('.c').classList.toggle('none', !p.cells); this.text(this.q('.ink span'), g.save.ink.toLocaleString('en'));
     const pr = this.q('.prompt'); const crit = g.playing && p.state === 'free' ? g.critTarget() : null; const u = !this.reading && g.playing ? (crit ? { label: crit.state === 'broken' ? 'Finish it' : 'From behind' } : g.use) : null; pr.classList.toggle('on', !!u); if (u) this.text(pr, `<kbd>${crit ? (i ? 'RB' : 'Click') : BIND.use[i]}</kbd>${u.label}`);
     const dot = this.q('.dot'); if (g.lock) { g.lock.head(V).project(g.cam); dot.style.display = V.z < 1 ? 'block' : 'none'; dot.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; dot.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; } else dot.style.display = 'none';

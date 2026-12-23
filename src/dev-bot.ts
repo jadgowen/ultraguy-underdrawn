@@ -1,19 +1,20 @@
 // Dev only: a bot that fights, for balance. __ug.agg('first', 'good', 4, 6)
 import type { Game } from './game/game';
 import type { Input } from './core/input';
-import type { Kind } from './world/layout';
+import { fogs, type Kind, TURN } from './world/level';
 export function bot(g: () => Game, input: Input) {
   const sim = (s: number): void => { for (let t = 0; t < s; t += 1 / 60) { input.poll(1 / 60); g().frame(1 / 60); input.flush(); } };
   const arena = (k: Kind, mode: 'mash' | 'good' | 'shoot' | 'idle', secs = 150, lv = 1) => {
-    const G = g(), p = G.player; Object.assign(G.save, { items: [], ink: 0, proof: false, first: false, stain: null, stats: { line: lv, weight: lv, edge: lv, charge: lv } }); G.reset(true); const e = G.enemies.find((q) => q.s.k === k)!; for (const o of G.enemies) if (o !== e) o.dispose(); G.enemies = [e]; p.free(); p.refill();
-    if (k === 'first') { p.put(0, 9, 110, 0); G.inBoss = true; } else { p.put(0, 3, 38, 0); e.b.x = 0; e.b.z = 44; e.b.y = 3; Object.assign(e, { s: { ...e.s, x: 0, y: 3, z: 44 } }); } e.yaw = Math.PI; G.playing = true; e.wake(); input.fake.clear();
+    const G = g(), p = G.player; const pt = lv - 1, stage = ({ sketch: 0, proof: 1, rule: 3, bleed: 4, slate: 6, first: 8, doubt: 9 } as Record<string, number>)[k] ?? 4; Object.assign(G.save, { items: [], ink: 0, downed: [], stain: null, shards: Math.min(8, stage), flasks: Math.min(6, Math.ceil(stage * 0.7)), cells: Math.min(8, stage), stats: { line: 1 + Math.round(pt * 0.35), weight: 1 + Math.round(pt * 0.15), edge: 1 + Math.round(pt * 0.35), charge: 1 + Math.round(pt * 0.15) } }); G.reset(true); const e = G.enemies.find((q) => q.s.k === k)!; for (const o of G.enemies) if (o !== e) o.dispose(); G.enemies = [e]; p.free(); p.refill();
+    const f = k === 'doubt' ? TURN : fogs.find((q) => q.k === k); if (f) { p.put(f.to[0] + (e.b.x - f.to[0]) * 0.4, f.to[1], f.to[2] + (e.b.z - f.to[2]) * 0.4, 0); G.inBoss = k; } else { p.put(0, 3, 38, 0); e.b.x = 0; e.b.z = 44; e.b.y = 3; Object.assign(e, { s: { ...e.s, x: 0, y: 3, z: 44 } }); } e.yaw = Math.PI; G.playing = true; e.wake(); input.fake.clear();
     const st = { t: 0, hits: 0, taken: 0, perfect: G.stats.perfect, breaks: 0 }; let last = p.hp, ls = ''; const near = e.b.r + 1.6;
     while (st.t < secs && e.alive && !p.dead) {
       G.lock = e; const d = e.dist(), at = e.state === 'attack' && e.move ? e.move : null, left = at ? at.hit - e.t : 9; input.fake.delete('guard'); input.fakeMove = [0, 0]; if (e.state === 'broken' && ls !== 'broken') st.breaks++; ls = e.state;
-      if (p.state === 'free' || p.state === 'attack') {
+      const ring = mode !== 'mash' && G.ringNear(0.9);
+      if (ring && p.state === 'free') input.fake.add('guard'); else if (p.state === 'free' || p.state === 'attack') {
         if (e.state === 'broken') { if (d > near) input.fakeMove = [0, 1]; else if (e.t > 0.3) input.tap('attack'); }
-        else if (mode === 'mash') { if (d > near) input.fakeMove = [0, 1]; else input.tap('attack'); }
-        else if (mode !== 'idle') { if (at && left < 0.4 && left > 0 && d < 9) { if (mode === 'shoot' && p.cells > 0 && left > 0.2) input.tap('shoot'); else if (at.red || at.special) { if (left < 0.2) { input.fakeMove = [1, 0]; input.tap('dodge'); } } else if (left < 0.11) input.fake.add('guard'); } else if (at && left <= 0 && left > -0.12 && p.guarding) input.fake.add('guard'); else if (p.hp < p.maxHp * 0.45 && p.flasks && !at) input.tap('heal'); else if (d > near) input.fakeMove = [0, 1]; else if ((!at || left < -0.1) && p.stam > 30) input.tap('attack'); }
+        else if (mode === 'mash') { if (p.ultra >= 1 && d < 4) input.tap('art'); else if (d > near) input.fakeMove = [0, 1]; else input.tap('attack'); }
+        else if (mode !== 'idle') { if (at && left < 0.4 && left > 0 && d < 9) { if (mode === 'shoot' && p.cells > 0 && left > 0.2) input.tap('shoot'); else if (at.red || at.special) { if (left < 0.2) { input.fakeMove = [1, 0]; input.tap('dodge'); } } else if (left < 0.11) input.fake.add('guard'); } else if (at && left <= 0 && left > -0.12 && p.guarding) input.fake.add('guard'); else if (p.hp < p.maxHp * 0.45 && p.flasks && !at) input.tap('heal'); else if (p.ultra >= 1 && d < 4) input.tap('art'); else if (d > near) input.fakeMove = [0, 1]; else if ((!at || left < -0.1) && p.stam > 30) input.tap('attack'); }
       }
       if (p.hp < last - 0.5) { st.hits++; st.taken += last - p.hp; } last = p.hp; sim(1 / 60); st.t += 1 / 60;
     }

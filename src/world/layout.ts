@@ -1,36 +1,24 @@
 // The Underdrawing, as plain data: what's solid, who's where, what's lying about. North is +Z, metres.
 // It loops: Margin Court -> Ruled Street -> up to the Terrace -> the ruler bridge -> Compass Tower -> down into the
 // Vanishing Square, whose gate opens back onto the court you started from.
-import type { Box } from './collide';
-import type { Look } from '../rig/bodies';
+import { areas, DEEP, fogs, gates, ground, inZone, items, lamps, notes, s, shut, spawns, stairsZ } from './kit';
 
-export type Mat = 'stone' | 'flag' | 'wood' | 'dark' | 'book' | 'pale' | 'none';
-export interface Solid extends Box { m: Mat; deco?: 'facadeN' | 'facadeS' | 'facadeE' | 'facadeW' }
-export type Kind = Look | 'blot';
-export interface Spawn { k: Kind; x: number; y: number; z: number; yaw: number; idle?: 'slump' | 'stand'; id: string }
-export interface Item { id: string; kind: 'flask' | 'shard' | 'cells' | 'ink'; x: number; y: number; z: number; n?: number }
-export interface Note { x: number; y: number; z: number; text: string }
-
-export const solids: Solid[] = [];
-const s = (m: Mat, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, o: Partial<Solid> = {}): Solid => { const b = { m, x0, x1, y0, y1, z0, z1, ...o }; solids.push(b); return b; };
-const DEEP = -16;
-const ground = (x0: number, x1: number, y: number, z0: number, z1: number): Solid => s('flag', x0, x1, DEEP, y, z0, z1);
-function stairsZ(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, n: number): void { const d = (z1 - z0) / n, h = (y1 - y0) / n; for (let i = 0; i < n; i++) s('stone', x0, x1, DEEP, y0 + h * (i + 1), Math.min(z0 + d * i, z0 + d * (i + 1)), Math.max(z0 + d * i, z0 + d * (i + 1))); }
-
+export * from './kit';
+inZone({ id: 'hub', x0: -20, x1: 75, z0: -12, z1: 142 });
 // A. The Landing: where he came down
 ground(-7, 7, 0, -10, 10); s('stone', -9, -7, DEEP, 9, -12, 12); s('stone', 7, 9, DEEP, 9, -12, 12); s('stone', -9, 9, DEEP, 11, -12, -10); s('stone', -9, -2.5, DEEP, 9, 10, 23); s('stone', 2.5, 9, DEEP, 9, 10, 23);
 ground(-2.5, 2.5, 0, 10, 18); stairsZ(-2.5, 2.5, 18, 24, 0, 3, 10);
 // B. Margin Court
-ground(-13, 13, 3, 24, 46); s('stone', -14, -2.5, DEEP, 11, 23, 24); s('stone', 2.5, 14, DEEP, 11, 23, 24); s('stone', -20, -13, DEEP, 15, 23, 48, { deco: 'facadeE' });
+ground(-13, 13, 3, 24, 46); s('stone', -14, -2.5, DEEP, 11, 23, 24); s('stone', 2.5, 14, DEEP, 11, 23, 24); s('stone', -20, -13, DEEP, 15, 23, 38, { deco: 'facadeE' }); s('stone', -20, -13, DEEP, 15, 41, 48, { deco: 'facadeE' }); s('stone', -20, -13, 7.5, 15, 38, 41); ground(-20, -13, 3, 38, 41);
 s('stone', 13, 15, DEEP, 12, 24, 36, { deco: 'facadeW' }); s('stone', 13, 15, DEEP, 12, 42, 46); s('stone', -14, -2.5, DEEP, 12, 46, 48, { deco: 'facadeS' }); s('stone', 2.5, 15, DEEP, 12, 46, 48, { deco: 'facadeS' }); s('stone', -2.5, 2.5, 8, 12, 46, 48);
 ground(-2.5, 2.5, 3, 46, 48); s('stone', 13, 15, 8.4, 12, 36, 42); ground(13, 15, 3, 36, 42);
 // C. Ruled Street
 ground(15, 68, 3, 34, 44); s('stone', 15, 31, DEEP, 16, 26, 34, { deco: 'facadeN' }); s('stone', 35, 68, DEEP, 18, 26, 34, { deco: 'facadeN' }); s('stone', 15, 57, DEEP, 17, 44, 54, { deco: 'facadeS' }); s('stone', 68, 72, DEEP, 16, 26, 58, { deco: 'facadeW' });
 s('stone', 65, 68, DEEP, 15, 44, 58, { deco: 'facadeW' }); s('stone', 15, 57, DEEP, 9.6, 54, 58);
-ground(31, 35, 3, 26, 34); ground(26, 40, 3, 12, 26); s('stone', 24, 26, DEEP, 11, 10, 28); s('stone', 40, 42, DEEP, 11, 10, 28); s('stone', 24, 42, DEEP, 12, 10, 12, { deco: 'facadeN' });
+ground(31, 35, 3, 26, 34); ground(26, 40, 3, 12, 26); s('stone', 24, 26, DEEP, 11, 10, 28); s('stone', 40, 42, DEEP, 11, 10, 28); s('stone', 24, 31, DEEP, 12, 10, 12, { deco: 'facadeN' }); s('stone', 35, 42, DEEP, 12, 10, 12, { deco: 'facadeN' }); s('stone', 31, 35, 7.6, 12, 10, 12); ground(31, 35, 3, 10, 12);
 stairsZ(57, 65, 44, 58, 3, 9, 20);
 // D. The Terrace
-ground(52, 74, 9, 58, 80); s('stone', 52, 57, DEEP, 10.1, 57.4, 58); s('stone', 65, 74.6, DEEP, 16, 57, 58, { deco: 'facadeN' }); s('stone', 74, 74.6, DEEP, 10.1, 58, 80); s('stone', 52, 74.6, DEEP, 10.1, 80, 80.6); s('stone', 51.4, 52, DEEP, 10.1, 57.4, 67.2); s('stone', 51.4, 52, DEEP, 10.1, 69.8, 80.6);
+ground(52, 74, 9, 58, 80); s('stone', 52, 57, DEEP, 10.1, 57.4, 58); s('stone', 65, 74.6, DEEP, 16, 57, 58, { deco: 'facadeN' }); s('stone', 74, 74.6, DEEP, 10.1, 58, 66.4); s('stone', 74, 74.6, DEEP, 10.1, 69.6, 80); s('stone', 74, 74.6, DEEP, 9, 66.4, 69.6); s('stone', 52, 74.6, DEEP, 10.1, 80, 80.6); s('stone', 51.4, 52, DEEP, 10.1, 57.4, 67.2); s('stone', 51.4, 52, DEEP, 10.1, 69.8, 80.6);
 // E. The ruler bridge
 s('wood', 30, 52, 8.55, 9, 67.2, 69.8);
 // F. Compass Tower: in at the top, down round the inside, out at the bottom
@@ -56,15 +44,14 @@ for (const [x0, x1, y, h, z0, z1] of [[37.2, 39, 3, 1.5, 34.3, 36], [39, 40.2, 3
 export const graves: [number, number, number][] = [[-4, 3, 53], [-7.5, 3, 61], [5.5, 3, 62], [-6, 3, 72], [4.8, 3, 74], [-8.5, 3, 36], [-9.5, 3, 32.5], [57, 9, 63], [69, 9, 72], [29, 3, 20], [37.5, 3, 21]];
 for (const [x, y, z] of graves) s('none', x - 0.4, x + 0.4, y, y + 1.2, z - 0.2, z + 0.2, { cam: false });
 
-export const gate: Solid = { m: 'none', x0: -2.5, x1: 2.5, y0: 3, y1: 8, z0: 46.8, z1: 47.2, id: 'gate' };
-export const fogWall: Solid = { m: 'none', x0: -3, x1: 3, y0: 9, y1: 15, z0: 98.2, z1: 98.8, id: 'fog' };
-export const lamps = [{ id: 'court', name: 'MARGIN COURT', x: 0, y: 3, z: 33 }, { id: 'nave', name: "THE VANISHING POINT", x: 0, y: 9, z: 119 }];
+gates.push({ id: 'gate', look: 'bars', box: shut('gate', -2.5, 2.5, 3, 8, 46.8, 47.2), lever: { x: 1.6, y: 3, z: 48.6 }, label: 'Raise the gate', said: 'THE WAY BACK IS OPEN', shut: { x: 0, y: 3, z: 45.6, text: 'Does not open from this side.' } });
+fogs.push({ k: 'first', box: shut('fog', -3, 3, 9, 15, 98.2, 98.8), at: [0, 9, 97.2], to: [0, 9, 101], yaw: 0, needs: (s) => ['rule', 'bleed', 'slate'].every((k) => s.downed.includes(k)), text: 'Nothing is written on it. Three smudges, where three colours ought to go: a yellow, a blue and a red.' });
+lamps.push({ id: 'court', name: 'MARGIN COURT', x: 0, y: 3, z: 33 }, { id: 'nave', name: 'THE VANISHING POINT', x: 0, y: 9, z: 119, after: 'first' });
 export const START = { x: 0, y: 0, z: -6, yaw: 0 };
-export const LEVER = { x: 1.6, y: 3, z: 48.6 };
 export const VANISH = { x: 0, y: 30, z: 142 };
 export const PIT = -9;
 
-export const spawns: Spawn[] = [
+spawns.push(
   { k: 'sketch', x: 0.6, y: 0, z: 7, yaw: 180, idle: 'slump', id: 's0' }, { k: 'sketch', x: 8, y: 3, z: 40, yaw: -140, idle: 'stand', id: 's1' },
   { k: 'sketch', x: 25, y: 3, z: 37, yaw: -90, idle: 'stand', id: 's2' }, { k: 'sketch', x: 28.5, y: 3, z: 41.5, yaw: -100, idle: 'slump', id: 's3' }, { k: 'sketch', x: 40.4, y: 3, z: 36.6, yaw: 0, idle: 'stand', id: 's4' },
   { k: 'quill', x: 46.6, y: 4.9, z: 42.7, yaw: -110, id: 'q1' }, { k: 'hatcher', x: 52, y: 3, z: 38.5, yaw: -90, id: 'h1' },
@@ -72,11 +59,14 @@ export const spawns: Spawn[] = [
   { k: 'sketch', x: 60, y: 9, z: 59.5, yaw: 180, idle: 'stand', id: 's5' }, { k: 'eraser', x: 62, y: 9, z: 69.5, yaw: 180, id: 'e1' }, { k: 'quill', x: 71.5, y: 9, z: 77.5, yaw: -150, id: 'q2' },
   { k: 'blot', x: 41, y: 9, z: 68.5, yaw: 90, id: 'b4' }, { k: 'quill', x: 28, y: 9, z: 68.5, yaw: 90, id: 'q3' }, { k: 'hatcher', x: 25.5, y: 9, z: 75, yaw: 150, id: 'h2' }, { k: 'sketch', x: 16, y: 3, z: 74, yaw: 180, idle: 'slump', id: 's6' }, { k: 'sketch', x: 16.4, y: 3, z: 61.4, yaw: 40, idle: 'stand', id: 's7' },
   { k: 'proof', x: 0, y: 3, z: 69, yaw: 90, id: 'proof' }, { k: 'first', x: 0, y: 9, z: 128, yaw: 180, id: 'first' },
-];
-export const items: Item[] = [
+);
+items.push(
   { id: 'i1', kind: 'flask', x: 33, y: 3, z: 13.4 }, { id: 'i2', kind: 'shard', x: 72.4, y: 9, z: 60 }, { id: 'i3', kind: 'cells', x: 16, y: 3, z: 76.6 }, { id: 'i4', kind: 'ink', x: 66.6, y: 3, z: 35.6, n: 150 }, { id: 'i5', kind: 'shard', x: -12, y: 3, z: 80 }, { id: 'i6', kind: 'ink', x: 28.6, y: 9, z: 61.4, n: 250 }, { id: 'i7', kind: 'flask', x: 11, y: 3, z: 50 },
-];
-export const notes: Note[] = [
+  { id: 't1', kind: 'trinket', tr: 'pin', x: 53.4, y: 9, z: 59.4 }, { id: 'n1', kind: 'corner', x: 73, y: 9, z: 79 },
+  { id: 'w1', kind: 'weapon', w: 'scalpel', x: 38.6, y: 3, z: 13.6 }, { id: 'w2', kind: 'weapon', w: 'compass', x: 28.6, y: 9, z: 76.6 },
+
+);
+notes.push(
   { x: -1.4, y: 0, z: -2.5, text: 'If you can read this you have gone through the page. Nobody was meant to see down here. These are only my first tries.' },
   { x: -1.8, y: 0, z: 12, text: 'I gave them no faces, so they could not mind. Then I crossed them out. I think they minded.' },
   { x: 4.5, y: 3, z: 35, text: 'I leave a lamp on when I mean to come back.' },
@@ -85,7 +75,10 @@ export const notes: Note[] = [
   { x: 53.5, y: 9, z: 71.6, text: 'Bridge: twenty-two metres. I measured it with itself.' },
   { x: 11.4, y: 3, z: 69.2, text: 'He checks my work. He has never once said it was good.' },
   { x: 4, y: 9, z: 96.4, text: 'The first one had his arms on the wrong way round and no colour and I loved him. I drew over him the same night.' },
-];
-export const areas: { name: string; x0: number; x1: number; z0: number; z1: number }[] = [
-  { name: 'The Landing', x0: -9, x1: 9, z0: -12, z1: 22 }, { name: 'Margin Court', x0: -13, x1: 13, z0: 24, z1: 46 }, { name: 'Ruled Street', x0: 16, x1: 68, z0: 34, z1: 44 }, { name: 'The Spill', x0: 26, x1: 40, z0: 12, z1: 25 }, { name: 'The Terrace', x0: 52, x1: 74, z0: 58, z1: 80 }, { name: 'Compass Tower', x0: 14, x1: 30, z0: 60, z1: 78 }, { name: 'Vanishing Square', x0: -14, x1: 12.6, z0: 49, z1: 82 },
-];
+  { x: 7.6, y: 9, z: 131.6, text: 'I tore the corners off so that I would not be able to turn it over again.' },
+
+);
+areas.push(
+  { name: 'The Landing', x0: -9, x1: 9, z0: -12, z1: 22 }, { name: 'Margin Court', x0: -13, x1: 13, z0: 24, z1: 46 }, { name: 'Ruled Street', x0: 16, x1: 68, z0: 34, z1: 44 }, { name: 'The Spill', x0: 26, x1: 40, z0: 12, z1: 25 }, { name: 'The Terrace', x0: 52, x1: 74, z0: 58, z1: 80 }, { name: 'Compass Tower', x0: 14, x1: 30, z0: 60, z1: 78 }, { name: 'Vanishing Square', x0: -14, x1: 12.6, z0: 49, z1: 82 }, { name: 'The Vanishing Point', x0: -17, x1: 17, z0: 100, z1: 140 },
+
+);

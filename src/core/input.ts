@@ -1,13 +1,13 @@
 // Keyboard, mouse and pad, read as the same set of actions. The pad's laid out the way these games always are.
-export type Act = 'attack' | 'heavy' | 'dodge' | 'guard' | 'shoot' | 'heal' | 'use' | 'lock' | 'pause' | 'sprint' | 'up' | 'down' | 'ok' | 'back' | 'left' | 'right';
-const KEYS: Record<string, Act[]> = { Space: ['dodge'], ShiftLeft: ['sprint'], ShiftRight: ['sprint'], KeyF: ['shoot'], KeyR: ['heal'], KeyE: ['use', 'ok'], KeyQ: ['lock'], Tab: ['lock'], Escape: ['pause', 'back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], Enter: ['ok'], KeyJ: ['attack'], KeyK: ['heavy'], KeyL: ['guard'] };
-const PAD: [number, Act[]][] = [[0, ['use', 'ok']], [1, ['dodge', 'sprint', 'back']], [2, ['heal']], [3, ['heal']], [4, ['guard']], [5, ['attack']], [6, ['shoot']], [7, ['heavy']], [11, ['lock']], [9, ['pause']], [12, ['up']], [13, ['down']], [14, ['left']], [15, ['right']]];
+export type Act = 'attack' | 'heavy' | 'dodge' | 'guard' | 'shoot' | 'heal' | 'use' | 'lock' | 'pause' | 'sprint' | 'up' | 'down' | 'ok' | 'back' | 'left' | 'right' | 'swap' | 'art';
+const KEYS: Record<string, Act[]> = { Space: ['dodge'], ShiftLeft: ['sprint'], ShiftRight: ['sprint'], KeyF: ['shoot'], KeyR: ['heal'], KeyE: ['use', 'ok'], KeyQ: ['lock'], Tab: ['lock'], Escape: ['pause', 'back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], Enter: ['ok'], KeyJ: ['attack'], KeyK: ['heavy'], KeyL: ['guard'], KeyG: ['art'], KeyV: ['art'], KeyX: ['swap'], KeyC: ['swap'] };
+const PAD: [number, Act[]][] = [[0, ['use', 'ok']], [1, ['dodge', 'sprint', 'back']], [2, ['heal']], [3, ['art']], [4, ['guard']], [5, ['attack']], [6, ['shoot']], [7, ['heavy']], [11, ['lock']], [9, ['pause']], [12, ['up']], [13, ['down']], [14, ['left']], [15, ['right', 'swap']]];
 
 export class Input {
   moveX = 0; moveY = 0; lookX = 0; lookY = 0; pad = false; flick = 0;
   private readonly down = new Set<Act>(); private readonly hit = new Set<Act>(); private readonly since = new Map<Act, number>();
   private readonly codes = new Set<string>(); private mx = 0; private my = 0; private flicked = false; private readonly padDown = new Set<number>(); private readonly kb = new Map<Act, number>(); private time = 0;
-  sens = 1; locked = false; onPointer: (locked: boolean) => void = () => {};
+  private wheelT = 0; sens = 1; locked = false; onPointer: (locked: boolean) => void = () => {};
   /** For tests: fakes held actions. */
   readonly fake = new Set<Act>(); fakeMove: [number, number] | null = null;
   constructor(private readonly el: HTMLElement) {
@@ -16,6 +16,7 @@ export class Input {
     el.addEventListener('mousedown', (e) => { if (!this.locked) return; this.pad = false; const a = this.btn(e.button); if (a) this.press(a); });
     addEventListener('mouseup', (e) => { const a = this.btn(e.button); if (a && (this.kb.get(a) ?? 0) > 0) this.release(a); });
     addEventListener('mousemove', (e) => { if (this.locked) { this.mx += e.movementX; this.my += e.movementY; } });
+    addEventListener('wheel', (e) => { const n = performance.now(); if (this.locked && Math.abs(e.deltaY) > 8 && n - this.wheelT > 380) { this.wheelT = n; this.tap('swap'); } }, { passive: true });
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('blur', () => { this.codes.clear(); this.down.clear(); this.kb.clear(); });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; this.onPointer(this.locked); });

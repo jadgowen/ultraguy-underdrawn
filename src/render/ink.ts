@@ -4,14 +4,14 @@ import * as THREE from 'three';
 
 export const INK = {
   ink: new THREE.Color('#0b0912'), paper: new THREE.Color('#d8cbb0'), fog: new THREE.Color('#4a4a5e'),
-  red: new THREE.Color('#ff2a1c'), orange: new THREE.Color('#f28c28'), mint: new THREE.Color('#5ef0c8'),
+  red: new THREE.Color('#ff2a1c'), orange: new THREE.Color('#f28c28'), mint: new THREE.Color('#5ef0c8'), blue: new THREE.Color('#3b78d8'),
 };
 export const inkUniforms = {
   uFog: { value: INK.fog.clone() }, uFogD: { value: 0.0125 }, uInk: { value: INK.ink }, uTime: { value: 0 },
 };
 
-export type Pattern = 'none' | 'stone' | 'flag' | 'wood' | 'page';
-const PATTERN: Record<Pattern, number> = { none: 0, stone: 1, flag: 2, wood: 3, page: 4 };
+export type Pattern = 'none' | 'stone' | 'flag' | 'wood' | 'page' | 'wash';
+const PATTERN: Record<Pattern, number> = { none: 0, stone: 1, flag: 2, wood: 3, page: 4, wash: 5 };
 
 export interface InkOpts { color: THREE.ColorRepresentation; pattern?: Pattern; world?: boolean; emissive?: THREE.ColorRepresentation; glow?: number; side?: THREE.Side }
 
@@ -41,7 +41,7 @@ const FRAG_MAIN = `
 {
   vec3 hn=abs(normalize(vHN)); vec2 uv = hn.y>.62 ? vHP.xz : (hn.x>hn.z ? vHP.zy : vHP.xy);
   float dist=length(vViewPosition);
-  float line=0., tint=1.; float fadeD=1.-smoothstep(16.,60.,dist);
+  vec3 wc=vec3(1.); float line=0., tint=1.; float fadeD=1.-smoothstep(16.,60.,dist);
   if(uPattern>.5 && uPattern<1.5){ // courses of stone
     if(hn.y<=.62){ float row=floor(uv.y/.62); float x=uv.x+mod(row,2.)*.7+h21(vec2(row,3.))*.3; float col=floor(x/1.4);
       vec2 c=vec2(abs(fract(x/1.4)-.5)*1.4, abs(fract(uv.y/.62)-.5)*.62); vec2 e=vec2(.7,.31)-c; float id=h21(vec2(col,row));
@@ -56,15 +56,18 @@ const FRAG_MAIN = `
   } else if(uPattern<3.5 && uPattern>2.5){ // planks
     float y=uv.y/.34; float id=h21(vec2(floor(y),1.)); line=seam((.5-abs(fract(y)-.5))*.34,.008);
     line=max(line,.6*seam((vn(vec2(uv.x*.7,uv.y*22.))-.5)*.05,.002)); tint=.8+.3*id;
-  } else if(uPattern>3.5){ // a written page
+  } else if(uPattern>3.5 && uPattern<4.5){ // a written page
     float y=uv.y/.16; line=.35*seam((.5-abs(fract(y)-.5))*.16,.004);
     float w=vn(vec2(uv.x*17.,floor(y)*5.)); line=max(line,.8*step(.52,w)*smoothstep(.1,.02,abs(fract(y)-.55+vn(vec2(uv.x*30.,floor(y)))*.2-.1))); tint=.92+.12*vn(uv);
+  } else if(uPattern>4.5){ // put on wet: pools, and a dark edge where each one dried
+    float a=vn(uv*.45+vn(uv*.9)*1.6)*.65+vn(uv*1.7+3.)*.35; tint=.72+.55*a; line=.5*seam(a-.5,.004)+.3*seam(a-.66,.003);
+    wc=mix(vec3(.80,.92,1.22),vec3(1.22,.86,.98),smoothstep(.35,.65,vn(uv*.21+11.))); wc=mix(wc,vec3(1.15,1.05,.78),smoothstep(.6,.8,vn(uv*.17+31.)));
   }
   float alb=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),.04);
   vec3 base=(outgoingLight-totalEmissiveRadiance);
   float I=dot(base,vec3(.3,.59,.11))/alb;
   float band=.5*I+.5*(smoothstep(.06,.14,I)*.16+smoothstep(.26,.36,I)*.26+smoothstep(.6,.75,I)*.34+smoothstep(1.1,1.5,I)*.5);
-  vec3 c=base*(band/max(I,.001))*tint;
+  vec3 c=base*(band/max(I,.001))*tint*wc;
   c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.12,1.02,.86),uFade);
   float h=hatch(uv,I*tint+BODY*.17,dist)*(1.-BODY*.5);
   c=mix(c,uInk,h*.78*(1.-smoothstep(40.,90.,dist)));

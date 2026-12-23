@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { inkUniforms } from './ink';
 
-export function makeSky(vanish: THREE.Vector3): { mesh: THREE.Mesh; update(cam: THREE.Vector3, t: number): void } {
-  const u = { ...inkUniforms, vp: { value: new THREE.Vector3(0, 0.2, 1) }, t: { value: 0 } };
+export function makeSky(vanish: THREE.Vector3): { mesh: THREE.Mesh; update(cam: THREE.Vector3, t: number): void; white: { value: number } } {
+  const u = { ...inkUniforms, vp: { value: new THREE.Vector3(0, 0.2, 1) }, t: { value: 0 }, white: { value: 0 } };
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: u,
     vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 vp,uFog,uInk; uniform float t;
+    fragmentShader: `varying vec3 d; uniform vec3 vp,uFog,uInk; uniform float t,white;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ return vn(p)*.5+vn(p*2.1+3.)*.25+vn(p*4.3+7.)*.125+vn(p*8.7)*.06; }
@@ -25,8 +25,8 @@ export function makeSky(vanish: THREE.Vector3): { mesh: THREE.Mesh; update(cam: 
       vec2 q=vec2(dot(n,r),dot(n,up)); float a=atan(q.y,q.x); float k=a/6.28318*36.; float id=floor(k+.5);
       float g=ln((k-id)*length(q)*.17,.0005)*step(.35,h(vec2(id,2.)))*smoothstep(.02,.15,length(q));
       col+=vec3(.78,.73,.62)*g*(.10+.16*h(vec2(id,5.)))*smoothstep(-.05,.04,n.y)*smoothstep(-.6,.6,z);
-      gl_FragColor=vec4(col,1.); }`,
+      col=mix(col,uFog*(.92+.12*fbm(n.xy*9.+n.z*4.)),white); gl_FragColor=vec4(col,1.); }`,
   }));
   mesh.renderOrder = -10; mesh.frustumCulled = false;
-  return { mesh, update(cam, t) { mesh.position.copy(cam); u.vp.value.copy(vanish).sub(cam).normalize(); u.t.value = t; } };
+  return { mesh, white: u.white, update(cam, t) { mesh.position.copy(cam); u.vp.value.copy(vanish).sub(cam).normalize(); u.t.value = t; } };
 }

@@ -41,3 +41,8 @@ menu { list-style: none; padding: 0; margin: 14px 0 0; max-width: 540px; } menu 
 @media (prefers-reduced-motion: reduce) { .banner.go, .area.go { animation-timing-function: step-end; } }
 
 .catch{position:fixed;left:50%;top:20%;transform:translateX(-50%);font-size:20px;font-style:italic;color:#efe6d2;text-shadow:0 1px 6px #000,0 0 2px #000;opacity:0;transition:opacity .4s;pointer-events:none;z-index:4}.catch.on{opacity:.9}
+
+.bar.ultra { height: 6px; width: 150px; } .bar.ultra .fill { background: #d8fff4; } .bar.ultra .ghost { display: none; } .bar.ultra.full { box-shadow: 0 0 14px var(--mint); border-color: var(--mint); } .bar.ultra.full .fill { background: var(--mint); }
+.wpn { padding-bottom: 4px; } .wpn p { font: 21px var(--caps); } .wpn small { font: italic 16px var(--serif); color: var(--dim); } .wpn kbd { font-size: 13px; min-width: 20px; padding: 0 6px 1px; margin-right: 6px; }
+
+#hud.pale { text-shadow: none; } #hud.pale :is(.boss p, .ink, .say, .area, .wpn p) { color: #1a1420; } #hud.pale :is(.boss p span, .ink small, .wpn small) { color: #4a3f48; } #hud.pale .area { border-color: #1a1420; } #hud.pale .bar { background: #0b091255; }

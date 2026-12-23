@@ -33,16 +33,27 @@ The theme's the same one: what nobody sees still matters. So the last boss isn't
 Rules the numbers keep to (tests/fight.test.ts): nothing opens faster than 0.65 s; red ones take at least a second;
 everything leaves an opening; nothing kills you from full.
 
+## The way through
+
+The Proofreader keeps the Bindery shut. Past him, three places each hold a **colour**, and the way up to the First Draft
+wants all three:
+
+| Place | What it does to you | Boss | Colour |
+|---|---|---|---|
+| **The Bindery**: books for buildings | presses, the gutter | **THE STRAIGHTEDGE**, *Who Would Not Bend* | yellow |
+| **The Wash**: watercolour, never dry | a tide; ring the bell, find high ground | **THE RUNNING COLOUR** | blue |
+| **The Eraser Mill**: where mistakes went | belts, rolling drums | **THE CLEAN SLATE**, *Who Makes It Never Was* (it rubs out the floor) | red |
+
+Then **THE FIRST DRAFT**, *He Who Was Drawn Over*. Then, if you've found four torn corners, there's a page by the pillar that
+can be turned over, and on the other side of it **THE DOUBT**, *Who Crossed Them Out*: not a person, only what he thought at the end of the day.
+
 ## Who's down here
 
-Roughs (mannequins, crossed out in red) · Hatchers (a steel rule, ground to a scythe) · Quills (throw nibs) · Blots
-(spilt ink that got up) · The Rubber (an eraser with a hammer) · **THE PROOFREADER**, *Who Marks What Is Wrong* ·
-**THE FIRST DRAFT**, *He Who Was Drawn Over*: UltraGuy, as he was drawn the first time.
+Roughs (mannequins, crossed out in red) · Hatchers · Quills · Blots · The Rubber · Stitchers and Folios (Bindery; one's a mimic) ·
+Runners and Blooms (Wash) · Shavers and Crumbs (Mill). Not everybody's after you: **SCRATCH**; **DOG-EAR**, a page corner that sat up and
+sells things; **NUMBER NINE**, who was never crossed out because the telephone rang.
 
-## Where it could go
+## What you can carry
 
-- **More places:** The Bindery (vertical, books for buildings), The Wash (watercolour, floods), The Eraser Mill.
-- **More drafts as bosses:** first tries at the other games' cast. EDGE when he was a ruler. RAY as a desk lamp, one that isn't kind.
-- **Weapons:** the compass (slow, two-legged, great reach), the scalpel (fast). A moveset each.
-- **Cannon heads:** from the first game's boss weapons, instead of the plain parry shot.
-- **A second lamp's worth of story** for Scratch, who ought to get to be finished too.
+Four weapons, each with a moveset and an **Ultra** move (the meter fills by hitting and by last-moment guards): the Edge Blade
+(*Three Strokes*), the Scalpel (*Cross-Hatching*), the Compass (*Full Circle*), the Straightedge (*Draw the Line*). Eleven trinkets, two worn at once.
