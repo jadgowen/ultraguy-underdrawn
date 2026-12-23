@@ -15,6 +15,7 @@ import { zones, areas, fogs, gates, items, type Kind, lamps, notes, belts, DRUM,
 import { Enemy } from './enemy';
 import { CHAPTERS, stateOf } from './chapters';
 import { Guide } from './guide';
+import { areaAt, Atlas, find, remember } from './atlas';
 import { Margin } from './margin';
 import { type Prize, PRIZES } from './prizes';
 import { SWING } from '../rig/anims';
@@ -80,7 +81,7 @@ export class Game {
 
   /** Everything drawn again as it was; him at the last lamp he sat by. */
   reset(place: boolean, who: Kind | '' = ''): void {
-    this.recalled = who; this.margin?.end(); this.margin = null; for (const e of this.enemies) e.dispose(); this.enemies = spawns.filter((s) => !this.down(s.k)).map((s) => new Enemy(this, s));
+    remember(this.save); this.recalled = who; this.margin?.end(); this.margin = null; for (const e of this.enemies) e.dispose(); this.enemies = spawns.filter((s) => !this.down(s.k)).map((s) => new Enemy(this, s));
     for (const s of this.shots) this.scene.remove(s.m); this.shots.length = 0; if (this.guest) { this.guest = null; this.hud.meet('', ''); } for (const w of this.waves) this.scene.remove(w.m); this.waves.length = 0; for (const w of this.mine) this.scene.remove(w.m); this.mine.length = 0; for (const w of this.pulses) this.scene.remove(w.m); this.pulses.length = 0; this.tilesBack(); this.pop.clear(); for (const q of this.echoes) this.rub(q); this.echoes.length = 0; for (const q of this.pages) this.scene.remove(q.m); this.pages.length = 0; this.ringing = null; for (const q of this.helps) this.scene.remove(q.f.h.root, q.tr.mesh); this.helps.length = 0; this.lines.length = 0; this.timers.length = 0; for (const q of this.lobs) this.scene.remove(q.m); this.lobs.length = 0; for (const m of this.lobbed) this.scene.remove(m); this.lobbed.length = 0; for (const q of this.beams) this.scene.remove(q.m); this.beams.length = 0; this.watch = null; this.slow = 0; this.fx.clear(); this.lock = null; this.boss = null; this.inBoss = ''; this.white = 0; this.post.u.white.value = 0; this.hud.boss(null); this.audio.music(''); this.dieT = -1; this.endT = -1;
     for (const g of this.city.gates) { const o = this.save.open.includes(g.g.id); this.shutBox.get(g.g.id)!.off = o; g.k = o ? 1 : 0; } this.fogState(); (this.city.portrait.material as THREE.ShaderMaterial).uniforms.done.value = this.down('first') ? 1 : 0; for (const [id, g] of this.loot) g.visible = !this.save.items.includes(id);
     this.player.wield(this.save.weapon); this.player.coat(this.save.coat);
@@ -101,7 +102,7 @@ export class Game {
       if (under(pl.b) && !pl.dead) { const z = pl.b.z; out(pl.b); pl.take(48 * this.hardDmg, 0, { x: pl.b.x, z: (p.z0 + p.z1) / 2 + (z < (p.z0 + p.z1) / 2 ? 0.1 : -0.1) }, { red: true, big: true }); } for (const e of this.enemies) if (e.alive && under(e.b)) { out(e.b); e.hurt(90, 60, { x: e.b.x, z: (p.z0 + p.z1) / 2 }); }
     });
   }
-  private clock = 0; readonly pop: PopUp; readonly guide: Guide;
+  private clock = 0; readonly pop: PopUp; readonly guide: Guide; readonly atlas = new Atlas();
   /** Turns round everything that's in the air there, and says how much of it there was. */
   sendBack(on: (x: number, z: number) => boolean): number { let n = 0; for (const s of this.shots) { if (!s.from || s.back || !on(s.x, s.z)) continue; const h = s.from.head(V), l = Math.hypot(h.x - s.x, h.y - s.y, h.z - s.z) / 26 || 1; s.vx = (h.x - s.x) / l; s.vy = (h.y - s.y) / l; s.vz = (h.z - s.z) / l; s.back = true; s.pull = false; s.t = 0; s.dmg = Math.max(s.dmg, 34) * this.player.dmgMul; n++; } return n; }
   // --- the Flipbook: pages that come and go, corners that throw you, and somebody who does everything twice
@@ -340,7 +341,7 @@ export class Game {
     const sx = 1.7 + Math.sin(t * 0.5) * 0.4, sz = 34.2 + Math.cos(t * 0.4) * 0.4; this.scratch.position.set(sx, 4.6 + Math.sin(t * 1.4) * 0.12, sz); this.scratch.lookAt(p.b.x, p.b.y + 1.4, p.b.z);
     for (const s of c.sheets) { const a = s.geometry.attributes.position, o = s.userData.p0 as Float32Array, h = s.userData.h as number; if (Math.abs(s.position.z - p.b.z) > 40) continue; for (let i = 0; i < a.count; i++) { const k = 0.5 - o[i * 3 + 1] / h; a.setX(i, o[i * 3] + Math.sin(t * 1.3 + o[i * 3 + 1] * 1.4 + s.position.x) * 0.28 * k); } a.needsUpdate = true; }
     if (Math.random() < dt * 9) { const a = Math.random() * 6.28, r = 3 + Math.random() * 12; this.fx.mote(V.set(p.b.x + Math.cos(a) * r, p.b.y + Math.random() * 5, p.b.z + Math.sin(a) * r).clone(), INK.paper, -0.25, 0.022, 5); }
-    const ar = areas.find((q) => p.b.x > q.x0 && p.b.x < q.x1 && p.b.z > q.z0 && p.b.z < q.z1); if (this.playing && ar && ar.name !== this.area) { this.area = ar.name; this.hud.area(ar.name); }
+    const ar = areas.find((q) => p.b.x > q.x0 && p.b.x < q.x1 && p.b.z > q.z0 && p.b.z < q.z1); if (this.playing && ar && ar.name !== this.area) { this.area = ar.name; const nw = find(this.save, areaAt(p.b.x, p.b.z)); if (nw) { this.persist(); this.audio.scratch(); } this.hud.area(ar.name, nw); }
   }
 
   /** Whatever's about that's worth a glance. */

@@ -51,6 +51,9 @@ export class Way {
   private put(b: Body, by: number): void {
     const k = key(b); if (this.at.has(k)) return; this.at.set(k, b); this.from.set(k, by); this.q.push(b); if (!this.to) return; const d = Math.hypot(b.x - this.to[0], b.z - this.to[2]) + Math.abs(b.y - this.to[1]) * 3 + (this.z && (b.x < this.z.x0 || b.x > this.z.x1 || b.z < this.z.z0 || b.z > this.z.z1) ? 5000 : 0); if (d < this.bd) { this.bd = d; this.best = k; } if (d < 1) this.got = true;
   }
+  /** Somewhere else to start from as well. */
+  also(p: P3): void { this.put({ x: p[0], y: p[1], z: p[2], vy: 0, r: 0.36, h: 1.7, grounded: true }, -1); }
+  cells(): Iterable<Body> { return this.at.values(); }
   /** Goes on with it for so many milliseconds. True once there's an answer. */
   work(ms: number): boolean {
     const t = performance.now(); while (!this.done) {

@@ -38,6 +38,7 @@ Testing note: `fake` keys don't count as held for any time; set `input.since` as
 - [x] A way of carrying each weapon (`CARRY`), a way of standing for each enemy (`WAYS`), and flinches that depend which side it came from (`anims.ts`)
 - [x] Tests split up so they run side by side (`tests/reach-*.test.ts`)
 - [x] Every boss proved reachable in order from a fresh game, three ways round (`tests/onward-*.test.ts`, `tests/progress.test.ts`)
+- [x] A map that starts blank and is drawn as places are found, and a compass (`tests/atlas.test.ts`)
 - [x] What each win opens, said out loud; footprints to follow (N); lights over open doors; a pool of ink back from every boss; Where to next
 
 ## Balance, as it stands (bot, at the level and kit a player would have)
