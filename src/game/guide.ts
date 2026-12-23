@@ -10,7 +10,7 @@ const V = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion
 /** A sole and a heel. */
 const boot = (): THREE.BufferGeometry => { const s = new THREE.Shape(); s.absellipse(0, 0.09, 0.085, 0.14, 0, Math.PI * 2, false, 0); const h = new THREE.Shape(); h.absellipse(0, -0.13, 0.065, 0.065, 0, Math.PI * 2, false, 0); return new THREE.ShapeGeometry([s, h], 10).rotateX(Math.PI / 2); };
 export class Guide {
-  private way: Way | null = null; private marks: { x: number; y: number; z: number; yaw: number; s: number }[] = []; private t = 99; private at = 0; private news: { k: Kind; t: number } | null = null; private slow = 0;
+  private way: Way | null = null; private marks: { x: number; y: number; z: number; yaw: number; s: number }[] = []; private t = 99; private at = 0; private news: { k: Kind; t: number } | null = null; private slow = 0; private clock = 0;
   private readonly prints: THREE.InstancedMesh; private readonly beams: { m: THREE.Mesh; mat: THREE.MeshBasicMaterial }[] = []; private readonly pools: { k: Kind; m: THREE.Mesh; x: number; y: number; z: number }[] = [];
   constructor(private readonly g: Game) {
     this.prints = new THREE.InstancedMesh(boot(), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), PRINTS); this.prints.frustumCulled = false; this.prints.count = 0; this.prints.setColorAt(0, HOT.set(1, 1, 1)); g.scene.add(this.prints);
@@ -25,7 +25,7 @@ export class Guide {
   quiet(): void { this.way = null; this.marks = []; this.t = 99; }
   /** Shows him. */
   ask(): void {
-    const g = this.g, p = g.player, c = this.next; if (g.trial || g.inBoss || p.dead || p.b.z > 300 && p.b.z < 600) { g.hud.say('NOT FROM HERE'); return; } if (!c) { g.hud.say('THERE IS NOBODY LEFT'); return; }
+    const g = this.g, p = g.player, c = this.next; if (g.trial || g.inBoss || p.dead || p.b.z > 300 && p.b.z < 600) { g.hud.say('NOT FROM HERE'); return; } if (!c) { g.hud.say('THERE IS NOBODY LEFT'); return; } if (this.way) return;
     this.marks = []; this.t = 99; this.slow = 0; this.way = new Way(plan(g.save.open, g.save.downed), [p.b.x, p.b.y, p.b.z], goalOf(c), g.save.downed); g.hud.news('Where next', [c], true); g.audio.play('select', 0.3, 0.8);
   }
   private lay(): void {
@@ -34,8 +34,8 @@ export class Guide {
   }
   update(dt: number): void {
     const g = this.g, p = g.player, b = p.b, d = g.save.downed; if (this.news && g.playing && !p.dead && !g.trial && !g.fighting && (this.news.t -= dt) < 0) { const l = opens(this.news.k, d), n = this.next; this.news = null; if (l.length) { g.hud.news(l.length > 1 ? 'These are open to you now' : 'This is open to you now', l); g.audio.play('checkpoint', 0.4, 0.8); } else if (n) g.hud.news('Still waiting', [n]); }
-    // working it out, a few milliseconds of every frame
-    if (this.way?.work(5)) this.lay(); else if (this.way && (this.slow += dt) > 12) this.quiet();
+    // working it out, a bit every frame: more of it when the frames are long, so a slow machine isn't left waiting
+    const now = performance.now(), spare = Math.max(5, Math.min(60, (now - this.clock) * 0.3)); this.clock = now; if (this.way?.work(spare)) this.lay(); else if (this.way && (this.slow += dt) > 12) this.quiet();
     this.t += dt; let n = 0; if (this.marks.length && this.t < LAST) {
       let bd = 1e9, bi = this.at; for (let i = Math.max(0, this.at - 12); i < Math.min(this.marks.length, this.at + 40); i++) { const m = this.marks[i], q = Math.hypot(m.x - b.x, m.z - b.z) + Math.abs(m.y - b.y); if (q < bd) { bd = q; bi = i; } } if (bi > this.at) this.at = bi; if (bi >= this.marks.length - 2 && bd < 3) this.t = Math.max(this.t, LAST - 1.5);
       const out = Math.min(1, (LAST - this.t) / 1.5); for (let i = this.at; i < Math.min(this.marks.length, this.at + AHEAD) && n < PRINTS; i++) { const m = this.marks[i], k = Math.min(1, (this.t * 16 - (i - this.at)) / 3) * out * Math.min(1, (this.at + AHEAD - i) / 6); if (k <= 0.02) continue; const s = 1.35 * (0.5 + 0.5 * k), w = 0.75 + 0.5 * Math.sin(this.t * 5 - i * 0.55); M.compose(V.set(m.x, m.y + 0.035, m.z), Q.setFromAxisAngle(UP, m.yaw), S.set(s, 1, s)); this.prints.setMatrixAt(n, M); this.prints.setColorAt(n, HOT.set('#ff9a30').multiplyScalar((1.1 + w) * k)); n++; }
