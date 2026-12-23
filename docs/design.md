@@ -86,6 +86,11 @@ He can jump, slide, dash and come down on people, so there are places that ask h
 - **The War Fan**: quick and wide, and the heavy blow is a wind that takes whatever's coming back where it came from.
 - Everybody stands like themselves now, and he carries each thing the way you'd carry it.
 
+## The ninth version: things she'd remember
+- **The Fish Tank**, won at a fair. You can go up as well as along, and you've only got so much breath. The Goldfish has never met you before, every time.
+- **The Funnies**, off the back page. Nobody moves till you're in their panel. The Punchline had to be funny by Thursday, and it's a long time since he was.
+- **The Fridge Door**, where her drawings went. The last of them is him, by her, aged four and three quarters, and he's better than the real one, because she never thought he'd lose.
+
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
 - Each place has its own air, echo and floor. You should know where you are with your eyes shut.

@@ -31,6 +31,18 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 9: the Fish Tank, the Funnies and the Fridge Door (live)
+- [x] **The Fish Tank** (a tank in the Spill; `zones/tank.ts`, `world/aquarium.ts`, `game/tank.ts`, `rig/fish.ts`): under water, so jump is a stroke and you come down slowly (`SWIM`); air runs out and you get it back standing in bubbles (`stones`). Tetras, Divers. Somebody looks in
+- [x] **The Goldfish** (`goldfish`): sucks you in (and your air), blows bubbles, and every so often forgets who you are. Hit him then
+- [x] A Short Memory (some of what hurt you comes back if nothing else does), the Airstone, Fairground Gold
+- [x] **The Funnies** (a newspaper in Vanishing Square; `zones/funnies.ts`, `world/strips.ts`, `game/funnies.ts`, `rig/comic.ts`): a week in six panels, where nobody moves till you're in theirs (`still`), and the noises fall on you. Extras, Balloons
+- [x] **The Punchline** (`punch`): says he's going to do it, and then does it late. Skins on the floor: he slips on them as well
+- [x] The Exclamation Mark (every third is a word), BIFF, POW, AND SO ON, the Staple, Newsprint
+- [x] **The Fridge Door** (a fridge on the Landing; `zones/fridge.ts`, `world/crayon.ts`, `game/fridge.ts`, `rig/wax.ts`): her drawings, all of them. The floor is lava on a clock (`lavaAt`), cushions aren't. Sticks, Pups
+- [x] **UltraGuy, By Her** (`dad`): shouts what he's doing. A shield you go round, tag (hit him and he's It), and at half his sword is bigger
+- [x] Her dog, who comes with you; the Gold Star; Burnt Orange
+- [x] The map and the route-finder pack a grid square into one number: `32768` a column now. It was `8192`, and the world had gone past it
+
 ## Version 8: the Cabinet, Dead Letters and the Snow Globe (live)
 - [x] **The Cabinet** (opens after Fully Posable, a coin machine in the Landing; `zones/arcade.ts`, `world/cabinet.ts`, `game/arcade.ts`, `rig/coin.ts`): shots down five lanes with shields to stand behind (`boltAt`), a maze of dots that gives you something if you eat every one, Bytes, Invaders
 - [x] **Player Two** (`p2`): drawn at a dozen frames a second, lights up the squares of the board, drops blocks on yours, conjures Bytes at half. When he's down he counts from nine: hit him, or he puts in another coin
@@ -94,6 +106,8 @@ Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty),
 | Lamp | 29 | 9 | 7 |
 | First Draft | 31 | 10 | 5 |
 | The Doubt | 34 | 7 | 0 |
+
+Only a handful of runs each, wins out of runs: the Goldfish (level 29) careful 4 of 5, mashing 2 of 5; the Punchline (30) careful 5 of 5, mashing 0 of 5; UltraGuy, By Her (33) careful 4 of 6, mashing 2 of 6.
 
 A swing gets one go at you: dodge it and the tail end can't clip you (`deal` in `enemy.ts`). The Lamp and the First Draft swat you off if you stand there hitting them (`crowd` in `moves.ts`).
 The Running Colour is still nearly even, and the Slate and the Lamp are still the easiest to mash. The gun is the strongest way to play: watch that. The bot doesn't use the bag.

@@ -10,8 +10,8 @@ export const inkUniforms = {
   uFog: { value: INK.fog.clone() }, uFogD: { value: 0.0125 }, uInk: { value: INK.ink }, uTime: { value: 0 },
 };
 
-export type Pattern = 'none' | 'stone' | 'flag' | 'wood' | 'page' | 'wash';
-const PATTERN: Record<Pattern, number> = { none: 0, stone: 1, flag: 2, wood: 3, page: 4, wash: 5 };
+export type Pattern = 'none' | 'stone' | 'flag' | 'wood' | 'page' | 'wash' | 'dots' | 'wax';
+const PATTERN: Record<Pattern, number> = { none: 0, stone: 1, flag: 2, wood: 3, page: 4, wash: 5, dots: 6, wax: 7 };
 
 export interface InkOpts { color: THREE.ColorRepresentation; pattern?: Pattern; world?: boolean; emissive?: THREE.ColorRepresentation; glow?: number; side?: THREE.Side }
 
@@ -59,9 +59,13 @@ const FRAG_MAIN = `
   } else if(uPattern>3.5 && uPattern<4.5){ // a written page
     float y=uv.y/.16; line=.35*seam((.5-abs(fract(y)-.5))*.16,.004);
     float w=vn(vec2(uv.x*17.,floor(y)*5.)); line=max(line,.8*step(.52,w)*smoothstep(.1,.02,abs(fract(y)-.55+vn(vec2(uv.x*30.,floor(y)))*.2-.1))); tint=.92+.12*vn(uv);
-  } else if(uPattern>4.5){ // put on wet: pools, and a dark edge where each one dried
+  } else if(uPattern>4.5 && uPattern<5.5){ // put on wet: pools, and a dark edge where each one dried
     float a=vn(uv*.45+vn(uv*.9)*1.6)*.65+vn(uv*1.7+3.)*.35; tint=.72+.55*a; line=.5*seam(a-.5,.004)+.3*seam(a-.66,.003);
     wc=mix(vec3(.80,.92,1.22),vec3(1.22,.86,.98),smoothstep(.35,.65,vn(uv*.21+11.))); wc=mix(wc,vec3(1.15,1.05,.78),smoothstep(.6,.8,vn(uv*.17+31.)));
+  } else if(uPattern>5.5 && uPattern<6.5){ // newsprint: a screen of dots, and what's come through from the other side
+    vec2 q=mat2(.707,.707,-.707,.707)*uv/.17; float r=length(fract(q)-.5), a=fwidth(q.x)+.02; float v=vn(uv*.33)*.24+.12; line=.5*(1.-smoothstep(v-a,v+a,r))*(1.-smoothstep(.35,.8,a)); tint=.95+.1*vn(uv*3.);
+  } else if(uPattern>6.5){ // wax, on sugar paper, by somebody in a hurry
+    float a=.5+.45*sin(floor(uv.x*.35)*7.); vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*uv; float w=vn(vec2(q.x*9.,q.y*.9)); float z=q.x/.16+vn(vec2(q.y*1.3,floor(q.x/.16)))*.9; float s=abs(fract(z)-.5)*2.; tint=.84+.3*w; wc=mix(vec3(1.),vec3(1.32,1.28,1.2),smoothstep(.55,.95,s)*smoothstep(.25,.6,vn(uv*21.))*.75*fadeD); line=.12*step(.8,vn(uv*34.));
   }
   float alb=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),.04);
   vec3 base=(outgoingLight-totalEmissiveRadiance);

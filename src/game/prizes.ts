@@ -18,6 +18,9 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   p2: { banner: 'GAME OVER', gives: 'combo', cells: 2, item: ['TEN IN A ROW', 'He had been counting them for you. Every tenth cut that lands, in a row, gives you all of your breath back, and a cell. And two more cells.'] },
   postmaster: { banner: 'SIGNED FOR', weapon: 'mallet', cells: 1 },
   thaw: { banner: 'ALL MELTED', gives: 'scarf', flask: true, item: ['THE SCARF', 'You lent it to him. Hold jump on the way down, and it will hold you up for a while. And his hat was full of something to drink.'] },
+  goldfish: { banner: 'NICE TO HAVE MET YOU', gives: 'memory', flask: true, item: ['A SHORT MEMORY', 'He had one to spare. Go three seconds without being hurt again, and you forget some of the last one. And there was something at the bottom of the castle to drink.'] },
+  punch: { banner: 'AND THAT WAS THAT', weapon: 'bang', cells: 1 },
+  dad: { banner: 'STUCK UP ON THE FRIDGE', gives: 'pup', flask: true, item: ['DOG', 'She said that he can come with you. He bites. He has five legs. And there was some orange squash.'] },
   dragon: { banner: 'ON THE MAP', gives: 'ember', flask: true, cells: 1, item: ['A WARM COAL', 'It was all he had in there. Hold a heavy cut right back to the end, and where it goes stays alight. And something to drink, after.'] },
   doubt: { banner: 'NO MORE DOUBT' },
   first: { banner: 'DRAFT FINISHED' },
@@ -26,5 +29,5 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
 export const POWERS: Record<string, [string, string]> = {
   eight: ['His Other Half', 'Get out of the way with nothing to spare, and Number Eight cuts for you.'], frame: ['The Missing Frame', 'Jump again, in the air.'],
   ember: ['A Warm Coal', 'Hold a heavy cut right back to the end, and where it goes stays alight.'], take2: ['Take Two', 'If you are rubbed out, you go again from just before it. Once, until you next sit down.'],
-  combo: ['Ten in a Row', 'Every tenth cut that lands without anybody touching you gives you all of your breath back, and a cell.'], scarf: ['The Scarf', 'Hold jump on the way down, and it holds you up.'],
+  combo: ['Ten in a Row', 'Every tenth cut that lands without anybody touching you gives you all of your breath back, and a cell.'], scarf: ['The Scarf', 'Hold jump on the way down, and it holds you up.'], memory: ['A Short Memory', 'Three seconds without being hurt again, and you forget some of the last one.'], pup: ['Dog', 'He comes with you, and every few seconds he bites somebody.'],
 };

@@ -18,3 +18,6 @@ export * from './zones/cuts';
 export * from './zones/arcade';
 export * from './zones/post';
 export * from './zones/globe';
+export * from './zones/tank';
+export * from './zones/funnies';
+export * from './zones/fridge';
