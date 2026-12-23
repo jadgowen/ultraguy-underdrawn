@@ -1,0 +1,54 @@
+// The people out of the Score. The one with the stick isn't looking at you. He's looking at where the orchestra would be.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { INK, type InkMat, inkMat } from '../render/ink';
+import type { Humanoid } from './humanoid';
+import type { Bone } from './pose';
+import type { Pose, Weapon } from './bodies';
+
+type G = THREE.BufferGeometry; type XY = [number, number];
+type Put = (h: Humanoid, b: Bone, mat: InkMat, ...gs: G[]) => void; type Arm = (h: Humanoid, side: 'L' | 'R', parts: [InkMat, G[]][], base: number, tip: number, edge: InkMat) => Weapon;
+const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); return x; };
+const ell = (rx: number, ry: number, rz: number, x = 0, y = 0, z = 0): G => ni(new THREE.SphereGeometry(1, 14, 10).scale(rx, ry, rz).translate(x, y, z)), cyl = (a: number, b: number, h: number, x = 0, y = 0, z = 0, n = 10): G => ni(new THREE.CylinderGeometry(a, b, h, n).translate(x, y, z)), box = (w: number, h: number, d: number, x = 0, y = 0, z = 0): G => ni(new THREE.BoxGeometry(w, h, d).translate(x, y, z));
+const cut = (p: XY[], z: number, d = 0.02): G => ni(new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y))), { depth: d, bevelEnabled: false }).translate(0, 0, z - d / 2));
+
+/** A white stick with a cork on the end. It has never touched anybody, up to now. */
+export function baton(h: Humanoid, side: 'L' | 'R', arm: Arm, L: number, stick: InkMat, cork: InkMat, edge: InkMat): Weapon {
+  return arm(h, side, [[stick, [ni(new THREE.CylinderGeometry(0.02, 0.011, L, 7).translate(0, -0.1 - L / 2, 0))]], [cork, [ell(0.042, 0.09, 0.042, 0, 0.01, 0), cyl(0.026, 0.02, 0.1, 0, -0.1, 0)]], [edge, [ni(new THREE.ConeGeometry(0.02, 0.24, 6).rotateX(Math.PI).translate(0, -0.2 - L, 0)), cyl(0.024, 0.024, 0.02, 0, -L * 0.55, 0), cyl(0.022, 0.022, 0.02, 0, -L * 0.75, 0)]]], 0.25, L + 0.4, edge);
+}
+
+/** THE CONDUCTOR: evening dress, and a metronome where he'd have had to have an opinion. */
+export function maestro(h: Humanoid, put: Put, arm: Arm): { weapon: Weapon; tick: THREE.Object3D } {
+  const c = (k: string, e?: string, glow = 0) => inkMat({ color: k, side: THREE.DoubleSide, emissive: e, glow }), black = c('#2a2536'), lining = c('#7a2230'), shirt = c('#e6dec8'), wood = inkMat({ color: '#7a4632', pattern: 'wood' }), brass = c('#c79a3c', '#8a5a10', 0.25), skin = c('#b9ab8e'), red = c('#5a0a06', '#ff2a1c', 1.8);
+  put(h, 'hips', black, ell(0.13, 0.11, 0.1)); put(h, 'spine', black, ell(0.12, 0.14, 0.09, 0, 0.06), ell(0.19, 0.2, 0.125, 0, 0.28), ell(0.09, 0.05, 0.08, 0.17, 0.4), ell(0.09, 0.05, 0.08, -0.17, 0.4)); put(h, 'spine', shirt, cut([[0, 0.02], [-0.085, 0.36], [-0.05, 0.47], [0.05, 0.47], [0.085, 0.36]], 0.128, 0.03), box(0.17, 0.07, 0.13, 0, 0.475, 0.02)); put(h, 'spine', lining, cut([[0, 0], [-0.09, 0.33], [-0.16, 0.42], [-0.13, 0.24], [-0.02, -0.02]], 0.136, 0.02), cut([[0, 0], [0.02, -0.02], [0.13, 0.24], [0.16, 0.42], [0.09, 0.33]], 0.136, 0.02)); put(h, 'spine', black, cut([[0, 0.455], [-0.085, 0.5], [-0.085, 0.41]], 0.15, 0.025), cut([[0, 0.455], [0.085, 0.41], [0.085, 0.5]], 0.15, 0.025)); put(h, 'spine', brass, ...[0.1, 0.18, 0.26].map((y) => ell(0.011, 0.011, 0.011, 0, y, 0.15)));
+  // tails, to the backs of his knees and a bit further than there's any call for
+  for (const s of [-1, 1]) { const t = (o: number, z: number): G => { const g = new THREE.PlaneGeometry(0.24 - o, 1.02 - o, 3, 8).toNonIndexed(); g.deleteAttribute('uv'); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) - 0.5, x = p.getX(i) * (1 + y * 0.42); p.setXYZ(i, x + s * (0.1 - y * 0.05), y + 0.12, z - 0.02 - y * y * 0.3 - Math.abs(x) * 0.12); } g.computeVertexNormals(); return g; }; put(h, 'hips', black, t(0, -0.1)); put(h, 'hips', lining, t(0.02, -0.085)); }
+  for (const s of ['L', 'R'] as const) { put(h, `upperArm${s}`, black, ell(0.066, 0.066, 0.066), cyl(0.058, 0.05, 0.27, 0, -0.15)); put(h, `foreArm${s}`, black, ell(0.05, 0.05, 0.05), cyl(0.048, 0.056, 0.2, 0, -0.12)); put(h, `foreArm${s}`, shirt, cyl(0.054, 0.06, 0.05, 0, -0.245)); put(h, `foreArm${s}`, skin, ell(0.036, 0.06, 0.046, 0, -0.31)); put(h, `foreArm${s}`, brass, ell(0.014, 0.014, 0.014, 0.05, -0.245, 0.03)); put(h, `thigh${s}`, black, ell(0.068, 0.068, 0.068), cyl(0.068, 0.052, 0.4, 0, -0.21)); put(h, `shin${s}`, black, ell(0.052, 0.052, 0.052), cyl(0.052, 0.046, 0.38, 0, -0.22), ell(0.05, 0.045, 0.14, 0, -0.45, 0.07)); }
+  // the head's a metronome with the front off
+  put(h, 'head', wood, ni(new THREE.CylinderGeometry(0.075, 0.185, 0.5, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.78).translate(0, 0.27, 0)), box(0.3, 0.05, 0.24, 0, 0.02, 0)); put(h, 'head', brass, box(0.31, 0.02, 0.25, 0, 0.055, 0), ell(0.028, 0.03, 0.028, 0, 0.545, 0)); put(h, 'head', shirt, cut([[-0.09, 0.08], [-0.045, 0.46], [0.045, 0.46], [0.09, 0.08]], 0.1, 0.012)); put(h, 'head', black, ...Array.from({ length: 9 }, (_, i) => box(0.05 - (i % 2) * 0.02, 0.006, 0.01, 0, 0.13 + i * 0.036, 0.108)));
+  for (const m of [red, brass]) if (!h.mats.includes(m)) h.mats.push(m);
+  const tick = new THREE.Group(); tick.position.set(0, 0.09, 0.122); const rod = new THREE.Mesh(cyl(0.008, 0.008, 0.52, 0, 0.26, 0, 6), brass), bob = new THREE.Mesh(ni(new THREE.CylinderGeometry(0.03, 0.045, 0.075, 4).rotateY(Math.PI / 4).translate(0, 0.33, 0)), red); tick.add(rod, bob); h.bones.head.add(tick);
+  return { weapon: baton(h, 'R', arm, 1.15, shirt, c('#a8743c'), c('#ffd98a', '#ffb14a', 0.8)), tick };
+}
+
+/** A SECOND FIDDLE: strung, tuned, and stood at the back. */
+export function fiddle(h: Humanoid, put: Put, arm: Arm): { weapon: Weapon } {
+  const var_ = inkMat({ color: '#b5652e', pattern: 'wood' }), pale = inkMat({ color: '#d29a58', pattern: 'wood' }), dark = inkMat({ color: '#2a2230' }), red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.4 }), str = inkMat({ color: '#d8d2c4' });
+  const body = (o: number, z: number, d: number): G => { const s = new THREE.Shape(), k = 1 + o; s.moveTo(0, -0.1 * k); s.bezierCurveTo(0.3 * k, -0.12 * k, 0.32 * k, 0.12, 0.17 * k, 0.17); s.bezierCurveTo(0.11 * k, 0.2, 0.11 * k, 0.28, 0.16 * k, 0.31); s.bezierCurveTo(0.28 * k, 0.4, 0.2 * k, 0.56 * k, 0, 0.54 * k); s.bezierCurveTo(-0.2 * k, 0.56 * k, -0.28 * k, 0.4, -0.16 * k, 0.31); s.bezierCurveTo(-0.11 * k, 0.28, -0.11 * k, 0.2, -0.17 * k, 0.17); s.bezierCurveTo(-0.32 * k, 0.12, -0.3 * k, -0.12 * k, 0, -0.1 * k); return ni(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 7 }).translate(0, 0, z)); };
+  put(h, 'spine', var_, body(0, -0.07, 0.14)); put(h, 'spine', pale, body(-0.06, 0.07, 0.014), body(-0.06, -0.084, 0.014)); for (const s of [-1, 1]) put(h, 'spine', dark, ni(new THREE.TorusGeometry(0.035, 0.009, 5, 8, 3.6).translate(s * 0.1, 0.27, 0.088)), ni(new THREE.TorusGeometry(0.035, 0.009, 5, 8, 3.6).rotateZ(Math.PI).translate(s * 0.085, 0.2, 0.088))); put(h, 'spine', dark, box(0.045, 0.32, 0.02, 0, 0.44, 0.1), box(0.05, 0.13, 0.02, 0, -0.01, 0.1)); put(h, 'spine', str, ...[-1.5, -0.5, 0.5, 1.5].map((k) => box(0.005, 0.56, 0.005, k * 0.012, 0.3, 0.118)), box(0.08, 0.03, 0.02, 0, 0.15, 0.1));
+  put(h, 'hips', var_, ell(0.1, 0.08, 0.08)); put(h, 'head', var_, box(0.055, 0.32, 0.06, 0, 0.12, 0), ni(new THREE.TorusGeometry(0.052, 0.03, 8, 14, 5).rotateY(Math.PI / 2).translate(0, 0.31, 0.035)), ni(new THREE.CylinderGeometry(0.03, 0.03, 0.09, 10).rotateZ(Math.PI / 2).translate(0, 0.31, 0.035))); put(h, 'head', dark, ...[0.13, 0.17, 0.21, 0.25].map((y, i) => ni(new THREE.CylinderGeometry(0.01, 0.022, 0.12, 7).rotateZ((i % 2 ? 1 : -1) * Math.PI / 2).translate((i % 2 ? 1 : -1) * 0.08, y, 0)))); { const a = box(0.016, 0.1, 0.012), b = a.clone(); put(h, 'head', red, a.rotateZ(0.7).translate(0, 0.17, 0.04), b.rotateZ(-0.7).translate(0, 0.17, 0.04)); }
+  for (const s of ['L', 'R'] as const) { put(h, `upperArm${s}`, dark, ell(0.042, 0.042, 0.042)); put(h, `upperArm${s}`, var_, cyl(0.03, 0.026, 0.25, 0, -0.15)); put(h, `foreArm${s}`, dark, ell(0.034, 0.034, 0.034)); put(h, `foreArm${s}`, pale, cyl(0.028, 0.022, 0.22, 0, -0.14), ell(0.032, 0.05, 0.036, 0, -0.29)); put(h, `thigh${s}`, dark, ell(0.05, 0.05, 0.05)); put(h, `thigh${s}`, var_, cyl(0.045, 0.034, 0.38, 0, -0.21)); put(h, `shin${s}`, dark, ell(0.04, 0.04, 0.04)); put(h, `shin${s}`, pale, cyl(0.036, 0.024, 0.38, 0, -0.22), ell(0.04, 0.03, 0.09, 0, -0.45, 0.04)); }
+  const L = 1.35, e = inkMat({ color: '#e8dfc8', emissive: '#ffd9a0', glow: 0.2 }), bow = new THREE.CatmullRomCurve3([[0, 0.12, 0], [0.05, -0.4, 0], [0.055, -0.9, 0], [0, -L - 0.06, 0]].map((v) => new THREE.Vector3(...(v as [number, number, number]))));
+  return { weapon: arm(h, 'R', [[var_, [ni(new THREE.TubeGeometry(bow, 16, 0.013, 6))]], [dark, [box(0.06, 0.1, 0.03, -0.01, 0.03, 0)]], [e, [box(0.008, L + 0.08, 0.03, -0.035, -L / 2 + 0.02, 0)]]], 0.4, L + 0.1, e) };
+}
+
+/** A CROTCHET: one beat long. It hops, because that's all the choice it was given. */
+export function makeCrotchet(): { root: THREE.Group; mat: InkMat; pose(p: Pose): void } {
+  const root = new THREE.Group(), b = new THREE.Group(), mat = inkMat({ color: '#2f2a3e' }), red = inkMat({ color: '#5a0a06', emissive: INK.red, glow: 1.5 }), cream = inkMat({ color: '#e6dec8' }), add = (m: InkMat, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.castShadow = true; b.add(x); };
+  const f = new THREE.Shape(); f.moveTo(0, 0); f.bezierCurveTo(0.06, -0.24, 0.42, -0.3, 0.3, -0.76); f.bezierCurveTo(0.34, -0.46, 0.1, -0.42, 0, -0.34);
+  add(mat, ni(new THREE.SphereGeometry(1, 18, 12).scale(0.46, 0.33, 0.34).rotateZ(0.34).translate(0, 0.42, 0)), cyl(0.035, 0.035, 1.2, 0.38, 1.08, 0), ni(new THREE.ExtrudeGeometry(f, { depth: 0.05, bevelEnabled: false, curveSegments: 6 }).translate(0.38, 1.68, -0.025)), ell(0.13, 0.06, 0.17, 0, 0.06, 0.04)); { const a = box(0.05, 0.26, 0.02), c = a.clone(); add(red, a.rotateZ(0.7).translate(-0.04, 0.43, 0.335), c.rotateZ(-0.7).translate(-0.04, 0.43, 0.335)); } void cream; root.add(b); let y = 0, rx = 0, sq = 1, ry = 0;
+  return { root, mat, pose({ state, t, wind, hit, tm, dt }) {
+    const at = state === 'attack', w = at && t < wind, st = at && t >= wind && t < hit + 0.14, dn = state === 'dead' || state === 'broken' || state === 'impaled', k = Math.min(1, dt * 16), q = (tm * 1.6667) % 1, hop = Math.min(1, q / 0.6);
+    y += ((dn || at ? (st ? 0.35 : 0) : state === 'idle' ? 0 : Math.sin(hop * Math.PI) * 0.5) - y) * k; rx += ((dn ? 1.5 : w ? -0.7 : st ? 1.15 : 0) - rx) * k; sq += ((dn ? 0.8 : w ? 0.72 : st ? 1.2 : state === 'idle' ? 1 + Math.sin(tm * 10.47) * 0.05 : q > 0.6 ? 0.78 : 1.08) - sq) * k; ry += ((state === 'chase' ? Math.sin(tm * 5.236) * 0.3 : 0) - ry) * k; b.position.y = y; b.rotation.set(rx, 0, ry * 0.4); b.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+  } };
+}

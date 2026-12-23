@@ -11,3 +11,5 @@ export * from './zones/wires';
 export * from './zones/eight';
 export * from './zones/margin';
 export * from './zones/popup';
+export * from './zones/score';
+export * from './zones/edge';

@@ -3,19 +3,21 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { INK, inkMat } from '../render/ink';
+import { makeDragon } from '../rig/beast';
 import { makeCrane } from '../rig/paper';
-import { claps, inPop, SPREAD } from '../world/level';
+import { claps, inPop, LAIR, SPREAD } from '../world/level';
 import type { Enemy } from './enemy';
 import type { Game } from './game';
 
 const V = new THREE.Vector3(), HOLE = 1.95, wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 interface Flat { side: 1 | -1; hx: number; hz: number; t: number; wait: number; dmg: number; by: Enemy; m: THREE.Group; mark: THREE.Group; down: boolean }
 interface Spike { m: THREE.Mesh; t: number }
-interface Dive { ax: number; az: number; bx: number; bz: number; y: number; t: number; wait: number; dmg: number; by: Enemy; c: ReturnType<typeof makeCrane>; hit: boolean; cry: boolean }
+interface Dive { ax: number; az: number; bx: number; bz: number; y: number; t: number; wait: number; dmg: number; by: Enemy; c: Flyer; hit: boolean; cry: boolean }
+interface Flyer { root: THREE.Group; pose: ReturnType<typeof makeCrane>['pose']; big?: boolean }
 interface Bird { x: number; y: number; z: number; vx: number; vy: number; vz: number; e: Enemy | null; t: number; dmg: number; post: number; m: THREE.Mesh }
 
 export class PopUp {
-  private flats: Flat[] = []; private spikes: Spike[] = []; private dives: Dive[] = []; private birds: Bird[] = []; private idle: ReturnType<typeof makeCrane>[] = [];
+  private flats: Flat[] = []; private spikes: Spike[] = []; private dives: Dive[] = []; private birds: Bird[] = []; private idle: Flyer[] = [];
   private readonly cone = new THREE.ConeGeometry(0.52, 2.1, 4).toNonIndexed().rotateY(Math.PI / 4).translate(0, 1.05, 0); private readonly paper = inkMat({ color: '#e6dabb', pattern: 'page', emissive: '#c99a2e', glow: 0.12 });
   private readonly cream = inkMat({ color: '#e9dfc4' });
   private readonly bird = (() => { const g = new THREE.BufferGeometry(), v = [0, 0, 0.32, 0.4, 0.12, -0.05, 0, 0, -0.12, 0, 0, 0.32, 0, 0, -0.12, -0.4, 0.12, -0.05, 0, 0, -0.1, 0.03, 0, 0.1, 0, 0.22, -0.4, 0, 0, 0.2, 0.03, 0, 0.1, 0, 0.24, 0.42]; g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; })(); private readonly birdMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 2.1, 1.7), side: THREE.DoubleSide });
@@ -75,16 +77,16 @@ export class PopUp {
 
   // --- and up he goes
   dive(by: Enemy, yaw: number, dmg: number, wait: number): { x: number; z: number } {
-    const g = this.g, S = SPREAD, b = g.player.b, fx = Math.sin(yaw), fz = Math.cos(yaw), far = (s: number): number => { let l = 0; while (l < 24 && Math.abs(b.x + fx * s * (l + 1) - S.x) < S.w - 1.5 && Math.abs(b.z + fz * s * (l + 1) - S.z) < S.d - 1.5) l++; return Math.max(3, Math.min(13, l)) * s; }, l0 = far(-1), l1 = far(1); const ax = b.x + fx * l0, az = b.z + fz * l0, bx = b.x + fx * l1, bz = b.z + fz * l1, y = by.b.y;
-    for (const o of [-1.45, 0, 1.45]) g.fx.line(ax + fz * o, az - fx * o, bx + fz * o, bz - fx * o, y, o ? 0.07 : 0.16, INK.red, wait + 0.3); g.audio.scratch();
-    const c = this.idle.pop() ?? makeCrane(true); c.root.scale.setScalar(2.5); g.scene.add(c.root); this.dives.push({ ax, az, bx, bz, y, t: 0, wait, dmg, by, c, hit: false, cry: false }); return { x: bx, z: bz };
+    const g = this.g, big = by.s.k === 'dragon', S = big ? LAIR : SPREAD, b = g.player.b, fx = Math.sin(yaw), fz = Math.cos(yaw), far = (s: number): number => { let l = 0; while (l < 24 && Math.abs(b.x + fx * s * (l + 1) - S.x) < S.w - 1.5 && Math.abs(b.z + fz * s * (l + 1) - S.z) < S.d - 1.5) l++; return Math.max(3, Math.min(13, l)) * s; }, l0 = far(-1), l1 = far(1); const ax = b.x + fx * l0, az = b.z + fz * l0, bx = b.x + fx * l1, bz = b.z + fz * l1, y = by.b.y;
+    for (const o of big ? [-2.1, 0, 2.1] : [-1.45, 0, 1.45]) g.fx.line(ax + fz * o, az - fx * o, bx + fz * o, bz - fx * o, y, o ? 0.07 : 0.16, INK.red, wait + 0.3); g.audio.scratch();
+    const at = this.idle.findIndex((q) => !!q.big === big), c: Flyer = at >= 0 ? this.idle.splice(at, 1)[0] : big ? { ...makeDragon(), big } : makeCrane(true); c.root.scale.setScalar(big ? 1 : 2.5); g.scene.add(c.root); this.dives.push({ ax, az, bx, bz, y, t: 0, wait, dmg, by, c, hit: false, cry: false }); return { x: bx, z: bz };
   }
   private diving(dt: number): void {
     const g = this.g, p = g.player, D = 0.36; for (let i = this.dives.length - 1; i >= 0; i--) {
       const q = this.dives[i], t = (q.t += dt), yaw = Math.atan2(q.bx - q.ax, q.bz - q.az), k = (t - q.wait) / D, r = q.c.root; r.rotation.set(0, yaw, 0); const s = Math.max(0, 1 - t / q.wait), up = Math.max(0, k - 1); const f = Math.max(0, k), x = q.ax + (q.bx - q.ax) * f, z = q.az + (q.bz - q.az) * f;
-      r.position.set(x - Math.sin(yaw) * s * 9, q.y + s ** 1.4 * 11 + up ** 1.5 * 7 - 2.3, z - Math.cos(yaw) * s * 9); q.c.pose({ state: k > 0 && k < 1 ? 'dive' : 'chase', t, wind: 1, hit: 1, tm: t * 1.2, dt }); r.rotation.x = s > 0 ? 0.55 : k > 1 ? -0.5 : 0;
-      if (!q.cry && t > q.wait - 0.34) { q.cry = true; g.audio.play('pip_trill', 0.5, 0.45); g.audio.play('whoosh', 0.8, 0.6); g.fx.glint(V.copy(r.position).setY(r.position.y + 2).clone(), '#ff3020', 2.6); }
-      if (k > 0 && k < 1.05) { for (let j = 0; j < 2; j++) g.fx.burst(V.set(x + (Math.random() - 0.5) * 2, q.y + 0.4, z + (Math.random() - 0.5) * 2), j ? INK.paper : INK.red, 2, { speed: 2, up: 1.6, size: 0.06, life: 0.4 }); if (!q.hit && p.b.y < q.y + 2.1) { const L = Math.hypot(q.bx - q.ax, q.bz - q.az), u = (p.b.x - q.ax) * Math.sin(yaw) + (p.b.z - q.az) * Math.cos(yaw), w = Math.abs((p.b.x - q.ax) * Math.cos(yaw) - (p.b.z - q.az) * Math.sin(yaw)); if (w < 1.6 && Math.abs(u - f * L) < 1.5 && p.take(q.dmg * g.hardDmg, 30, { x: p.b.x - Math.sin(yaw), z: p.b.z - Math.cos(yaw) }, { red: true, by: q.by, big: true }) !== 'safe') q.hit = true; } }
+      r.position.set(x - Math.sin(yaw) * s * 9, q.y + s ** 1.4 * 11 + up ** 1.5 * 7 - (q.c.big ? 0.75 : 2.3), z - Math.cos(yaw) * s * 9); q.c.pose({ state: k > 0 && k < 1 ? 'dive' : 'chase', t, wind: 1, hit: 1, tm: t * 1.2, dt }); r.rotation.x = s > 0 ? 0.55 : k > 1 ? -0.5 : 0;
+      if (!q.cry && t > q.wait - 0.34) { q.cry = true; if (q.c.big) g.audio.play('quake', 0.6, 1.4); else g.audio.play('pip_trill', 0.5, 0.45); g.audio.play('whoosh', 0.8, 0.6); g.fx.glint(V.copy(r.position).setY(r.position.y + 2).clone(), '#ff3020', 2.6); }
+      if (k > 0 && k < 1.05) { for (let j = 0; j < 2; j++) g.fx.burst(V.set(x + (Math.random() - 0.5) * 2, q.y + 0.4, z + (Math.random() - 0.5) * 2), j ? INK.paper : INK.red, 2, { speed: 2, up: 1.6, size: 0.06, life: 0.4 }); if (!q.hit && p.b.y < q.y + 2.1) { const L = Math.hypot(q.bx - q.ax, q.bz - q.az), u = (p.b.x - q.ax) * Math.sin(yaw) + (p.b.z - q.az) * Math.cos(yaw), w = Math.abs((p.b.x - q.ax) * Math.cos(yaw) - (p.b.z - q.az) * Math.sin(yaw)); if (w < (q.c.big ? 2.2 : 1.6) && Math.abs(u - f * L) < 1.5 && p.take(q.dmg * g.hardDmg, 30, { x: p.b.x - Math.sin(yaw), z: p.b.z - Math.cos(yaw) }, { red: true, by: q.by, big: true }) !== 'safe') q.hit = true; } }
       if (k > 2.6 || (!q.by.alive && t < q.wait)) { g.scene.remove(r); this.idle.push(q.c); this.dives.splice(i, 1); }
     }
   }

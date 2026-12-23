@@ -10,6 +10,7 @@ export const BEDS: Record<string, { len: number; wet: number; wind: number; low:
   hours: { len: 3.2, wet: 0.3, wind: 0.035, low: 1.1, bits: [['tick', 1, 0.09], ['creak', 17, 0.09], ['sigh', 19, 0.07]] }, flip: { len: 0.7, wet: 0.1, wind: 0.09, low: 0.2, bits: [['page', 1.6, 0.16], ['pencil', 9, 0.1]] },
   wires: { len: 2, wet: 0.24, wind: 0.04, low: 0.7, hum: 0.05, bits: [['far', 15, 0.05], ['spark', 4, 0.09], ['sigh', 21, 0.06]] }, eight: { len: 2.6, wet: 0.32, wind: 0.05, low: 1.2, bits: [['rub', 3.4, 0.2], ['sigh', 9, 0.1]] },
   popup: { len: 1.3, wet: 0.2, wind: 0.05, low: 0.35, bits: [['box', 12, 0.075], ['page', 4.5, 0.13], ['creak', 14, 0.05]] },
+  score: { len: 2.7, wet: 0.38, wind: 0.02, low: 0.45, bits: [['page', 9, 0.08], ['creak', 11, 0.07], ['pencil', 14, 0.06]] }, edge: { len: 0.8, wet: 0.08, wind: 0.34, low: 0.3, bits: [['gull', 7, 0.05], ['page', 6, 0.1], ['creak', 8, 0.08]] },
   margin: { len: 0.9, wet: 0.12, wind: 0.1, low: 0.4, bits: [['pencil', 3.5, 0.13], ['tick', 1, 0.04], ['page', 11, 0.09]] }, verso: { len: 4.2, wet: 0.45, wind: 0.11, low: 0.5, bits: [['pencil', 17, 0.09], ['sigh', 11, 0.09]] },
 };
 /** What's underfoot. */
@@ -66,6 +67,14 @@ export class Audio {
   private async load(n: string): Promise<void> { try { const r = await fetch(`./audio/${n}.mp3`); if (!r.ok) return; this.buf.set(n, await this.ctx!.decodeAudioData(await r.arrayBuffer())); if (this.want === n) { this.want = ''; this.music(n); } } catch { /* silent */ } }
   play(n: Sfx, v = 1, rate = 1): void { const b = this.buf.get(n), c = this.ctx; if (!b || !c) return; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate * (0.95 + Math.random() * 0.1); const g = c.createGain(); g.gain.value = v; s.connect(g).connect(this.out()); s.start(); }
   private hiss(f0: number, f1: number, dur: number, v: number, q = 1.2, at = 0): void { const c = this.ctx; if (!c) return; const t = c.currentTime + at, s = c.createBufferSource(); s.buffer = this.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(this.out()); s.start(t, Math.random() * 2, dur + 0.05); }
+  /** One, two, three, four. */
+  count(v: number, one: boolean): void { this.hiss(one ? 3100 : 2300, 1500, 0.03, v, 5); this.tone(one ? 1180 : 820, one ? 900 : 640, 0.045, v * 0.7, 'triangle'); if (v > 0.15) this.tone(one ? 98 : 73, one ? 60 : 50, 0.12, v * 1.2); }
+  /** A string, so many semitones up from the one in the middle. */
+  pluck(v: number, n: number): void { const f = 220 * 2 ** (n / 12); this.tone(f, f, 0.9, v * 0.4, 'triangle'); this.tone(f * 2, f * 2, 0.4, v * 0.16); this.tone(f * 3.01, f * 3, 0.18, v * 0.08); this.hiss(f * 6, f * 3, 0.02, v * 0.3, 2); }
+  /** Five keys at once, with an elbow. */
+  chord(v: number, odd: number): void { for (const n of odd ? [-14, -7, -2, 1, 5] : [-12, -5, 0, 3, 7]) this.pluck(v * 0.6, n); }
+  /** The wind, or a fire: so long, and so loud. In, or out. */
+  gust(d: number, v: number, inn = false): void { this.hiss(inn ? 380 : 900, inn ? 1500 : 260, d, v, 0.8); this.hiss(inn ? 180 : 420, inn ? 500 : 140, d, v * 0.7, 1.3, 0.04); }
   swish(p = 1): void { this.hiss(900 * p, 2600 * p, 0.2, 0.5); }
   /** Boots, on whatever it is. */
   step(v = 1, on: Floor = 'stone'): void {

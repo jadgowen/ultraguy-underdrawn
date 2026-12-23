@@ -76,6 +76,8 @@ He can jump, slide, dash and come down on people, so there are places that ask h
 
 ## The fifth version: a present
 - **The Pop-Up**, a book in the Stacks with its face to the wall. It was for somebody's birthday. Everything in it gets up when he comes near, and now and then a page remembers it's meant to shut. The people are cut out of a string of paper dolls: from the side there's nothing there to hit. At the end, one sheet, four hundred folds, and no scissors: the King of One Sheet, who drops a castle on him. There's always a window. *I made sure.*
+- **The Score**, a framed march in the Long Gallery, which nobody was to play until she'd got down. Everything in it keeps time: the notes along the lines, the keys, and the man at the end with a stick and no orchestra. He wrote UltraGuy a tune once. It was never used, and the Conductor's been counting it in ever since. *A rest is not the bit where nothing is happening.*
+- **The Edge of the Map**, folded in four hundred times by the King so nobody'd see how far it went. Wind with a face, a sea with nothing under it, a bit he'd ruled and not drawn, and a dragon, because he didn't know what came next and didn't want to be asked. It doesn't know either.
 - **The War Fan**: quick and wide, and the heavy blow is a wind that takes whatever's coming back where it came from.
 - Everybody stands like themselves now, and he carries each thing the way you'd carry it.
 

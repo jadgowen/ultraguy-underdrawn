@@ -1,6 +1,9 @@
 // A table with a lamp over it. Things get put on it and drawn, in the same pen as everything else: small, once, for the
 // squares they sit in; and large, turning, for whoever's looking at one.
 import * as THREE from 'three';
+import { makeDragon, makeRose, makeSerpent } from '../rig/beast';
+import { makeCrane } from '../rig/paper';
+import { makeCrotchet } from '../rig/song';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { COATS } from '../game/items';
 import { DEFS, setOf } from '../game/moves';
@@ -14,8 +17,8 @@ import { PROPS } from './props';
 export function paint(mats: THREE.MeshStandardMaterial[], main: string): void { const k = new THREE.Color(), q = { h: 0, s: 0, l: 0 }; for (const m of mats) { m.userData.c0 ??= m.color.clone(); m.color.copy(m.userData.c0 as THREE.Color); if (!main) continue; m.color.getHSL(q); if (q.s > 0.45 && q.h > 0.01 && q.h < 0.16 && q.l > 0.08) { const l = q.l; k.set(main); m.color.copy(k).multiplyScalar(Math.min(1.5, 0.45 + l * 1.3)); } } }
 
 interface Thing { root: THREE.Object3D; /** Where to look, and how much of it. */ c: THREE.Vector3; r: number; bust?: { c: THREE.Vector3; r: number }; h?: Humanoid; kind?: Kind; yaw: number; tick?: (t: number, dt: number) => void }
-const ARMS: WeaponId[] = ['edge', 'scalpel', 'compass', 'rule', 'brush', 'pencil', 'shears', 'phone', 'fan'];
-const SMALL: Partial<Record<Kind, () => { root: THREE.Group; pose?: (p: never) => void }>> = { blot: makeBlot, folio: makeFolio, bloom: makeBloom, crumb: makeCrumb, moth: makeMoth, dart: makeDart, ringer: makeRinger };
+const ARMS: WeaponId[] = ['edge', 'scalpel', 'compass', 'rule', 'brush', 'pencil', 'shears', 'phone', 'fan', 'baton'];
+const SMALL: Partial<Record<Kind, () => { root: THREE.Group; pose?: (p: never) => void }>> = { blot: makeBlot, folio: makeFolio, bloom: makeBloom, crumb: makeCrumb, moth: makeMoth, dart: makeDart, ringer: makeRinger, crane: makeCrane, crotchet: makeCrotchet, rose: makeRose, serpent: makeSerpent, dragon: makeDragon };
 const UP = 60; // well clear of the ink mist, which knows how high up things are
 export class Studio {
   private readonly scene = new THREE.Scene(); private readonly cam = new THREE.PerspectiveCamera(24, 1, 0.05, 60); private readonly key = new THREE.DirectionalLight('#ffe6bd', 3.7); private readonly things = new Map<string, Thing>(); private readonly done = new Map<string, HTMLCanvasElement>(); private readonly urls = new Map<string, string>(); private queue: string[] = []; private hero: ReturnType<typeof makeHero> | null = null; private now = ''; private t = 0; private act = 2.2; private n = 0;
@@ -45,7 +48,7 @@ export class Studio {
   private thing(id: string): Thing {
     let t = this.things.get(id); if (t) return t; const root = new THREE.Group(); const fit = (o: THREE.Object3D): { c: THREE.Vector3; r: number } => { o.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(o, true), s = b.getBoundingSphere(new THREE.Sphere()); return { c: s.center, r: s.radius }; };
     if (id.startsWith('who:')) {
-      const k = id.slice(4) as Kind, d = DEFS[k], sm = SMALL[k]; if (sm) { const q = sm(); root.add(q.root); const f = fit(q.root); let a = 0; t = { root, ...f, r: f.r * 1.02, kind: k, yaw: 0.45, tick: q.pose ? (_, dt) => q.pose!({ state: 'idle', t: (a += dt), wind: 1, hit: 0, tm: 0, dt } as never) : undefined }; }
+      const k = id.slice(4) as Kind, d = DEFS[k], sm = SMALL[k]; if (sm) { const q = sm(); root.add(q.root); const f = fit(q.root); let a = 0; t = { root, ...f, r: f.r * (k === 'dragon' ? 0.66 : k === 'rose' || k === 'crane' ? 0.8 : 1.02), kind: k, yaw: 0.45, tick: q.pose ? (_, dt) => q.pose!({ state: 'idle', t: (a += dt), wind: 1, hit: 0, tm: 0, dt } as never) : undefined }; }
       else { const b = makeBody(k as Look), set = setOf(k, b.side); b.h.setStance(set.stance, 0.01); root.add(b.h.root); b.h.update(0.2, { speed: 0, rel: 0, run: 5 }); root.updateWorldMatrix(true, true); const head = b.h.at('head'), hip = b.h.at('hips'), tall = Math.max(1.4, head.y + 0.3); t = { root, c: new THREE.Vector3(0, tall * 0.53, 0), r: tall * 0.68 * (d.boss ? 1.12 : 1), bust: { c: new THREE.Vector3(head.x * 0.7, head.y - (head.y - hip.y) * 0.24, head.z * 0.6), r: (head.y - hip.y) * 0.92 }, h: b.h, kind: k, yaw: 0.5 }; }
     } else if (id.startsWith('coat:')) { const q = makeHero(); for (const w of Object.values(q.arms)) w.group.visible = false; for (const w of Object.values(q.arms)) if (w.twin) w.twin.group.visible = false; q.flask.visible = false; paint(q.h.mats, COATS[id.slice(5)]?.main ?? ''); q.h.stanceW = 0; root.add(q.h.root); q.h.update(0.2, { speed: 0, rel: 0, run: 5 }); root.updateWorldMatrix(true, true); const hd = q.h.at('head'); t = { root, c: new THREE.Vector3(0, 0.92, 0), r: 1.02, bust: { c: new THREE.Vector3(0, hd.y - 0.12, 0), r: 0.56 }, h: q.h, yaw: 0.55 }; }
     else if (ARMS.includes(id as WeaponId)) { this.hero ??= makeHero(); const w = this.hero.arms[id as WeaponId], g = new THREE.Group(); const put = (o: THREE.Object3D, rz: number, z = 0): void => { const c = o.clone(true); c.visible = true; c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(1); const box = new THREE.Box3().setFromObject(c), m = box.getCenter(new THREE.Vector3()), h = new THREE.Group(), s = new THREE.Group(); c.position.sub(m); h.add(c); h.rotation.y = 0.5; s.add(h); s.rotation.z = rz; s.position.z = z; g.add(s); }; if (w.twin) { put(w.group, 2.5, 0.05); put(w.twin.group, -2.5, -0.05); } else put(w.group, 2.42); root.add(g); const f = fit(g); t = { root, c: f.c, r: f.r * 0.94, yaw: 0 }; }

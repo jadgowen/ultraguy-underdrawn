@@ -31,7 +31,16 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
-## Version 5: the Pop-Up (live)
+## Version 6: the Score and the Edge of the Map (live)
+- [x] **The Score** (opens after the Sitter, a sheet of music in the Long Gallery; `zones/score.ts`, `world/tune.ts`, `game/score.ts`): everything keeps to one beat (`BEAT`). Notes come down the lines of the Stave, piano keys play themselves, Crotchets and Second Fiddles. Cuts that land on the beat go deeper in here
+- [x] **The Conductor** (`maestro`): waits for the beat before he starts, so every swing lands on it (`cue`, `hold`); five red lines to stand between; a rest where you mustn't move; quicker at half
+- [x] The Baton (keeps the beat wherever you take it), FOUR FOUR TIME, the Tuning Fork, Ivory Key
+- [x] **The Edge of the Map** (opens after the King, a map at the top of Compass Tower; `zones/edge.ts`, `world/chart.ts`, `game/edge.ts`): a wind that takes a breath first and mountains to hide behind, a paper sea, Compass Roses, Something in the Sea
+- [x] **Here Be Dragons** (`dragon`, `rig/beast.ts`): the first boss that isn't a person. Bites, claws, a tail if you crowd it, a sweep of fire, rings, flyovers, and burning paper that stays burning
+- [x] A Warm Coal (a full heavy leaves fire behind it), the Cork Lifebelt, Vermilion
+- [x] Portraits for everything small in the bag's Who page
+
+## Version 5: the Pop-Up
 - [x] The Pop-Up (opens after the Clean Slate, a book on a shelf in the Stacks): scenery that folds up as you come near (`src/world/fold.ts`), pages that shut on you (`claps`, `clapAt` in `zones/popup.ts`), Paper Dolls and Cranes
 - [x] **The King of One Sheet** (`king`): rows of teeth, folds into a crane and dives, drops a castle wall with one window in it (`src/game/popup.ts`)
 - [x] The War Fan (its heavy blow sends shots back; A THOUSAND CRANES), the Bone Folder, Sugar Paper
@@ -50,11 +59,13 @@ Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty),
 | Straightedge | 18 | 10 | 1 |
 | Number Eight | 20 | 9 | 4 |
 | Sitter | 21 | 8 | 4 |
+| Conductor | 23 | 10 | 7 |
 | Running Colour | 22 | 4 | 3 |
 | Inbetween | 23 | 9 | 0 |
 | Clean Slate | 25 | 10 | 7 |
 | Telephone | 26 | 9 | 4 |
 | King of One Sheet | 28 | 7 | 2 |
+| Here Be Dragons | 30 | 9 | 4 |
 | Lamp | 29 | 9 | 7 |
 | First Draft | 31 | 10 | 5 |
 | The Doubt | 34 | 7 | 0 |

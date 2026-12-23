@@ -94,6 +94,7 @@ export const CARRY = {
   pencil: held({ spine: [8, 10, 0], armL: [-22, 20, 0], elbL: [72, 0, 0], hndL: [34, 0, 0] }, { armL: [-18, 20, 0], hndL: [29, 0, 0], spine: [5, 10, 0] }, 3.2),
   shears: held({ spine: [14, -6, 0], armL: [16, 46, 0], elbL: [44, 0, 0], hndL: [30, -26, 0], armR: [16, 46, 0], elbR: [44, 0, 0], hndR: [30, -26, 0] }, { armL: [20, 50, 0], armR: [12, 42, 0], spine: [11, -2, 0] }, 2.4),
   phone: held({ spine: [6, 0, 0], armL: [4, 34, 0], elbL: [62, 0, 0], hndL: [6, 0, 0] }, { armL: [8, 36, 0], elbL: [56, 0, 0], hndL: [16, 0, 0] }, 1.8),
+  baton: held({ hips: [2, 40, 0], spine: [0, -6, 0], head: [-4, -30, 0], armL: [52, 16, 0], elbL: [58, 0, 0], hndL: [66, 0, 0], armR: [-22, 20, 0], elbR: [64, 0, 0] }, { armL: [56, 17, 0], elbL: [52, 0, 0], hndL: [58, 0, 0], spine: [-2, -6, 0] }, 2.4),
   fan: held({ hips: [2, 34, 0], spine: [2, -4, 0], head: [-6, -26, 0], armL: [34, 34, 0], elbL: [92, 0, 0], hndL: [44, 0, 30] }, { armL: [38, 36, 0], elbL: [84, 0, 0], hndL: [54, 0, 30], spine: [-1, -4, 0] }, 2.6),
 };
 /** The drafts carry in their right hand; the First Draft (UltraGuy's own body) in his left. `S` writes a swing for either. */
@@ -170,6 +171,8 @@ const WAYS: Record<string, [Pose, Pose, number]> = {
   proof: [{ hips: [0, -30, 0], spine: [2, 14, 0], head: [10, 16, 0], armR: [22, 30, 0], elbR: [96, 0, 0], hndR: [36, 0, 0], armL: [-28, 6, 0], elbL: [54, 0, 0], legR: [-6, 6, 0], kneeR: 8, legL: [14, 8, 0], kneeL: 16 }, { armR: [30, 26, 0], hndR: [50, 0, 0], head: [14, 8, 6] }, 2.6],
   rule: [{ hips: [0, 0, 0], spine: [0, 0, 0], head: [-6, 0, 0], armR: [44, 0, 0], elbR: [60, 0, 0], hndR: [76, 0, 0], armL: [-20, 0, 0], elbL: [40, 0, 0], legR: [0, 6, 0], kneeR: 0, legL: [0, 6, 0], kneeL: 0 }, { head: [-6, 10, 0], armR: [47, 0, 0] }, 3.6],
   slate: [{ hips: [14, -8, 0], spine: [26, 2, 0], head: [-26, 4, 0], armR: [14, 40, 0], elbR: [30, 0, 0], armL: [18, 46, 0], elbL: [34, 0, 0], legR: [6, 16, 0], kneeR: 30, legL: [26, 16, 0], kneeL: 40 }, { spine: [32, -2, 0], armR: [8, 46, 0], armL: [12, 50, 0] }, 3.2],
+  maestro: [{ hips: [0, -14, 0], spine: [-7, 6, 0], head: [-6, 8, 0], armR: [58, 34, 0], elbR: [62, 0, 0], hndR: [58, 0, 0], armL: [46, 40, 0], elbL: [70, 0, 0], legR: [-4, 6, 0], kneeR: 6, legL: [8, 6, 0], kneeL: 8 }, { armR: [82, 44, 0], elbR: [40, 0, 0], hndR: [70, 0, 0], armL: [66, 54, 0], elbL: [50, 0, 0], spine: [-10, 4, 0] }, 2.4],
+  fiddle: [{ hips: [8, -30, 0], spine: [12, 6, 0], head: [-8, 26, 0], armR: [26, 38, 0], elbR: [70, 0, 0], hndR: [30, 0, 0], armL: [64, 6, 0], elbL: [96, 0, 0], legR: [-8, 8, 0], kneeR: 14, legL: [16, 8, 0], kneeL: 22 }, { armR: [34, 50, 0], elbR: [46, 0, 0], spine: [8, 12, 0] }, 1.2],
   king: [{ hips: [0, -26, 0], spine: [-4, 10, 0], head: [-4, 14, 0], armR: [16, 56, 0], elbR: [40, 0, 0], hndR: [16, 0, 0], armL: [-26, 10, 0], elbL: [66, 0, 0], legR: [-6, 8, 0], kneeR: 8, legL: [14, 8, 0], kneeL: 16 }, { armR: [26, 64, 0], elbR: [52, 0, 0], hndR: [34, 0, 0], spine: [-8, 6, 0], head: [-10, 6, 0] }, 3],
 };
 /** Theirs, over what they'd all do otherwise. */

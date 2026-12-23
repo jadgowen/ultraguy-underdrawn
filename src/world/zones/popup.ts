@@ -3,7 +3,7 @@
 // shut -> up the Concertina -> the Castle Yard -> and the last thing in it, which was going to be a surprise.
 import { areas, DEEP, fogs, inZone, items, lamps, notes, pictures, s, shut, spawns, stairsZ } from '../kit';
 inZone({ id: 'popup', x0: -40, x1: 40, z0: 1380, z1: 1530 });
-export const inPop = (b: { z: number }): boolean => b.z > 1370;
+export const inPop = (b: { z: number }): boolean => b.z > 1370 && b.z < 1555;
 /** The last page: where he stands, and how much of it there is either way. */
 export const SPREAD = { x: 0, y: 6, z: 1500, w: 18, d: 17.5 };
 /** Something that folds up out of the page when you get near it. */
