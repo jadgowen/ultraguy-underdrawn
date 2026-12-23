@@ -13,6 +13,7 @@ export const AIR: Record<string, Kind[]> = {
   wires: [{ n: 30, c: ['#ffb050', '#ffe0a0'], w: 0.02, h: 0.06, wind: [0.1, 0], fall: 2.8, flap: 0.3, spin: 0 }, { n: 60, c: ['#7fa8ac'], w: 0.016, h: 0.016, wind: [0.1, 0.1], fall: 0.05, flap: 0.2, spin: 1 }],
   // rubbings-out, going back up
   eight: [{ n: 80, c: ['#e79a92', '#c86a60', '#f2c4b8'], w: 0.045, h: 0.03, wind: [0.1, 0.1], fall: -0.5, flap: 0.4, spin: 2.4 }],
+  popup: [{ n: 44, c: ['#c9705c', '#d6a34a', '#5f938c', '#e9dfc4', '#8a6aa0'], w: 0.075, h: 0.05, wind: [0.25, 0.1], fall: 0.34, flap: 0.9, spin: 3 }, { n: 40, c: ['#fff4d8'], w: 0.016, h: 0.016, wind: [0.08, 0.05], fall: 0.03, flap: 0.2, spin: 1 }],
   margin: [{ n: 40, c: ['#3b5aa8', '#c9301f', '#5a5266'], w: 0.09, h: 0.014, wind: [0.3, 0.1], fall: 0.22, flap: 0.5, spin: 1.6 }],
   verso: [{ n: 60, c: ['#17121c', '#4a4048'], w: 0.03, h: 0.03, wind: [0.05, 0.05], fall: -0.28, flap: 0.5, spin: 1.4 }],
 };

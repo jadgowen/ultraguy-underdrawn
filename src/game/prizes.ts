@@ -11,6 +11,7 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   eight: { banner: 'LET GO', gives: 'eight', flask: true, item: ['HIS OTHER HALF', 'When you get out of the way with nothing to spare, he cuts for you. And his flask. He had hardly touched it.'] },
   tween: { banner: 'INKED IN', gives: 'frame', cells: 2, item: ['THE MISSING FRAME', 'The one between going up and coming down. Jump again, in the air. And two more cells.'] },
   lamp: { banner: 'LIGHTS OUT', cells: 2, flask: true, item: ['A WARM BULB', 'Two more cells, and one more to drink from. Somebody can go to bed now.'] },
+  king: { banner: 'LAID FLAT', weapon: 'fan', cells: 2 },
   doubt: { banner: 'NO MORE DOUBT' },
   first: { banner: 'DRAFT FINISHED' },
 };

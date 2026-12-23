@@ -1,6 +1,6 @@
 # Where this is up to
 
-For picking the work back up. Version 4 is the live game.
+For picking the work back up. Version 5 is the live game.
 
 ## Done
 1. [x] Zones, gates, boss rooms as data (`src/world/kit.ts`, `src/world/zones/`)
@@ -19,7 +19,7 @@ For picking the work back up. Version 4 is the live game.
 13. [x] The Small Hours (opens after the Clean Slate), candles to light, and **The Lamp Left On**
 14. [x] Balance pass by bot over all eight bosses
 
-## Version 4: more of it, and nearer (live)
+## Version 4: more of it, and nearer
 - [x] How he moves: momentum, combos that survive a dodge, jump, air cuts, plunge, slide and rising cut, side-step then roll, air dash, last-moment dodge (`FLOW`, `DODGE` in `moves.ts`)
 - [x] The Flipbook (built for jumping) and its boss `tween`; the Shears
 - [x] The Eighth Sheet and Number Eight (`eight`); the Exchange, its operators and ringers, and the Telephone (`phone`); the Receiver
@@ -31,24 +31,32 @@ For picking the work back up. Version 4 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 5: the Pop-Up (live)
+- [x] The Pop-Up (opens after the Clean Slate, a book on a shelf in the Stacks): scenery that folds up as you come near (`src/world/fold.ts`), pages that shut on you (`claps`, `clapAt` in `zones/popup.ts`), Paper Dolls and Cranes
+- [x] **The King of One Sheet** (`king`): rows of teeth, folds into a crane and dives, drops a castle wall with one window in it (`src/game/popup.ts`)
+- [x] The War Fan (its heavy blow sends shots back; A THOUSAND CRANES), the Bone Folder, Sugar Paper
+- [x] A way of carrying each weapon (`CARRY`), a way of standing for each enemy (`WAYS`), and flinches that depend which side it came from (`anims.ts`)
+- [x] Tests split up so they run side by side (`tests/reach-*.test.ts`)
+
 ## Balance, as it stands (bot, at the level and kit a player would have)
-Wins out of ten, careful bot then button-masher. Ten fights each (Straightedge, Slate, First Draft: twenty and sixteen), so give or take two.
+Wins out of ten, careful bot then button-masher. Ten fights each (Straightedge, Slate, First Draft: twenty and sixteen; King, Lamp: twenty), so give or take two.
 
 | Boss | Level | Careful | Mashing |
 |---|---|---|---|
-| Proofreader | 9 | 10 | 8 |
+| Proofreader | 8 | 10 | 3 |
 | Straightedge | 18 | 8 | 2 |
 | Number Eight | 20 | 10 | 2 |
 | Sitter | 21 | 7 | 2 |
-| Running Colour | 22 | 3 | 5 |
+| Running Colour | 22 | 5 | 1 |
 | Inbetween | 23 | 8 | 2 |
 | Clean Slate | 25 | 9 | 4 |
 | Telephone | 26 | 8 | 3 |
-| Lamp | 29 | 7 | 6 |
+| King of One Sheet | 28 | 6 | 1 |
+| Lamp | 29 | 6 | 6 |
 | First Draft | 31 | 7 | 5 |
 | The Doubt | 34 | 6 | 4 |
 
-The Running Colour is the odd one: the careful bot stands off, and that's where the colour is. The gun is the strongest way to play: watch that. The bot doesn't use the bag.
+The Lamp is the odd one: mashing does as well as being careful. Making him tougher hurt the careful bot more, so it wants a new move, not bigger numbers. The gun is the strongest way to play: watch that. The bot doesn't use the bag.
 
 ## Not tested (needs a person)
 A real mouse or pad, how it sounds, frame rate on a visible screen (a frame costs about 10 ms at 1440 by 810 here), jumping sweeps in a real fight, whether a first-time player finds their way.

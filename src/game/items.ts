@@ -22,7 +22,7 @@ export const USABLE = Object.keys(ITEMS).filter((k) => ITEMS[k].how !== 'stuff')
 export const DROPS: Partial<Record<Kind, [number, string[]]>> = {
   sketch: [0.3, ['pins', 'pins', 'bottle', 'coffee']], quill: [0.35, ['pins', 'pins', 'blue']], hatcher: [0.4, ['filing', 'filing', 'bottle']], eraser: [0.8, ['filing', 'varnish', 'jar']], blot: [0.18, ['bottle', 'bomb']],
   stitch: [0.35, ['filing', 'coffee', 'pins']], folio: [1, ['jar', 'gilt', 'plane']], runner: [0.35, ['fluid', 'bottle', 'fluid']], bloom: [0.45, ['coffee', 'varnish', 'blue']], shaver: [0.5, ['filing', 'filing', 'cell']], crumb: [0.2, ['bomb']],
-  still: [0.4, ['filing', 'gilt', 'fluid']], bearer: [0.6, ['gilt', 'varnish', 'filing']], moth: [0.22, ['match', 'blue']], wick: [0.45, ['match', 'match', 'coffee', 'cell']], oper: [0.4, ['filing', 'coffee', 'cell']], ringer: [0.2, ['bomb']], key: [0.35, ['filing', 'coffee', 'pins']], dart: [0.3, ['pins', 'bottle', 'plane']], smudge: [0.4, ['bomb', 'jar', 'filing']],
+  still: [0.4, ['filing', 'gilt', 'fluid']], bearer: [0.6, ['gilt', 'varnish', 'filing']], moth: [0.22, ['match', 'blue']], wick: [0.45, ['match', 'match', 'coffee', 'cell']], crane: [0.25, ['blue', 'pins', 'plane']], doll: [0.4, ['pins', 'filing', 'gilt', 'varnish']], oper: [0.4, ['filing', 'coffee', 'cell']], ringer: [0.2, ['bomb']], key: [0.35, ['filing', 'coffee', 'pins']], dart: [0.3, ['pins', 'bottle', 'plane']], smudge: [0.4, ['bomb', 'jar', 'filing']],
 };
 export const TEMPER_MAX = 6;
 export const temperCost = (n: number): { filing: number; ink: number } => ({ filing: n + 1, ink: Math.round(220 * (n + 1) ** 1.7) });
@@ -39,6 +39,7 @@ export const COATS: Record<string, Coat> = {
   black: { name: 'Bakelite', text: 'You can see yourself in it. You look engaged.', after: 'phone', main: '#2b2835' },
   blue2: { name: 'Blue Pencil', text: 'The camera cannot see it. You could be anywhere.', after: 'tween', main: '#7fa8ea' },
   margin: { name: 'Biro', text: 'Whatever was nearest. Ten pages down the side, and still going.', main: '#3a3f8f', far: true },
+  sugar: { name: 'Sugar Paper', text: 'What they gave you to draw on when you were small. It fades if you leave it by the window.', after: 'king', main: '#4c8f94' },
   draft: { name: 'First Draft', text: 'No colour at all. He wears it for a friend.', after: 'first', main: '#cbbd9f' },
   night: { name: 'Small Hours', text: 'Hard to see, except for the lights.', after: 'lamp', main: '#2a2840' },
 };

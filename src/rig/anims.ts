@@ -83,6 +83,19 @@ export const HERO = {
   dead: H(2.4, [{ t: 0, p: { spine: [-10, 0, 0] } }, { t: 0.5, p: { hips: [6, 0, 0], spine: [34, 0, 0], head: [30, 0, 0], armL: [10, 10, 0], elbL: [10, 0, 0], armR: [10, 10, 0], elbR: [10, 0, 0], legL: [10, 8, 0], kneeL: 100, legR: [-2, 8, 0], kneeR: 92 }, e: 'in' }, { t: 1.2, p: {} }, { t: 1.75, p: { hips: [86, 0, 0], spine: [2, 0, 0], head: [6, 50, 0], armL: [70, 40, 0], legL: [2, 8, 0], kneeL: 8, legR: [6, 8, 0], kneeR: 14, y: -0.06 }, e: 'in' }]),
 };
 
+/** How he carries each of them about: up on a shoulder, tucked under an arm, dragged. He breathes, so they do. */
+const held = (p: Pose, b: Pose, dur = 3): Anim => H(dur, [{ t: 0, p }, { t: dur * 0.45, p: { ...p, ...b } }, { t: dur, p }], { upper: true, loop: true });
+export const CARRY = {
+  edge: held({ armL: [-6, 24, 0], elbL: [34, 0, 0], hndL: [40, -20, 0] }, { armL: [-3, 27, 0], hndL: [36, -20, 0], spine: [6, -8, 0] }),
+  scalpel: held({ hips: [6, 26, 0], spine: [12, -10, 0], armL: [30, 18, 0], elbL: [92, 0, 0], hndL: [34, 0, 0] }, { armL: [34, 20, 0], elbL: [86, 0, 0], hndL: [26, 0, 0], spine: [9, -10, 0] }, 2.2),
+  compass: held({ spine: [6, 6, 0], armL: [30, 22, 0], elbL: [122, 0, 0], hndL: [100, 0, 0] }, { armL: [34, 22, 0], hndL: [94, 0, 0], spine: [2, 6, 0] }, 3.6),
+  rule: held({ spine: [6, 4, 0], armL: [22, 26, 0], elbL: [128, 0, 0], hndL: [98, 0, 0] }, { armL: [26, 26, 0], hndL: [92, 0, 0], spine: [2, 4, 0] }, 3.4),
+  brush: held({ spine: [12, 12, 0], armL: [-34, 24, 0], elbL: [14, 0, 0], hndL: [-26, 0, 0] }, { armL: [-30, 26, 0], spine: [8, 12, 0] }, 3.6),
+  pencil: held({ spine: [8, 10, 0], armL: [-22, 20, 0], elbL: [72, 0, 0], hndL: [34, 0, 0] }, { armL: [-18, 20, 0], hndL: [29, 0, 0], spine: [5, 10, 0] }, 3.2),
+  shears: held({ spine: [14, -6, 0], armL: [16, 46, 0], elbL: [44, 0, 0], hndL: [30, -26, 0], armR: [16, 46, 0], elbR: [44, 0, 0], hndR: [30, -26, 0] }, { armL: [20, 50, 0], armR: [12, 42, 0], spine: [11, -2, 0] }, 2.4),
+  phone: held({ spine: [6, 0, 0], armL: [4, 34, 0], elbL: [62, 0, 0], hndL: [6, 0, 0] }, { armL: [8, 36, 0], elbL: [56, 0, 0], hndL: [16, 0, 0] }, 1.8),
+  fan: held({ hips: [2, 34, 0], spine: [2, -4, 0], head: [-6, -26, 0], armL: [34, 34, 0], elbL: [92, 0, 0], hndL: [44, 0, 30] }, { armL: [38, 36, 0], elbL: [84, 0, 0], hndL: [54, 0, 30], spine: [-1, -4, 0] }, 2.6),
+};
 /** The drafts carry in their right hand; the First Draft (UltraGuy's own body) in his left. `S` writes a swing for either. */
 export type Side = 'L' | 'R';
 const mir = (p: Pose, s: Side): Pose => {
@@ -138,6 +151,26 @@ export const draftSet = (s: Side) => ({
   impaled: anim(mir(DRAFT, s), 1.6, [{ t: 0, p: {} }, { t: 0.1, p: mir({ hips: [10, 0, 0], spine: [40, 0, 0], head: [-20, 0, 0], armR: [50, 30, 0], armL: [50, 30, 0], ...back }, s), e: 'snap' }, { t: 0.7, p: {} }, { t: 0.82, p: mir({ hips: [-40, 0, 0], spine: [-20, 0, 0], armR: [90, 70, 0], armL: [90, 70, 0] }, s), e: 'snap' }, { t: 1.05, p: mir({ hips: [-82, 0, 0], spine: [0, 0, 0], legR: [20, 8, 0], kneeR: 30, legL: [10, 8, 0], kneeL: 10, y: -0.05 }, s), e: 'in' }, { t: 1.6, p: {} }]),
   getup: anim(mir(DRAFT, s), 1, [{ t: 0, p: mir({ hips: [-82, 0, 0], spine: [0, 0, 0] }, s) }, { t: 0.5, p: mir({ hips: [20, 0, 0], spine: [40, 0, 0], legR: [100, 8, 0], kneeR: 110, legL: [0, 8, 0], kneeL: 90 }, s) }, { t: 1, p: mir(DRAFT, s) }]),
   dead: anim(mir(DRAFT, s), 1.4, [{ t: 0, p: {} }, { t: 0.12, p: mir({ spine: [-34, 0, 14], head: [-30, 0, 0], armR: [60, 80, 0], armL: [60, 80, 0], ...back }, s), e: 'snap' }, { t: 0.5, p: mir({ hips: [0, 0, 0], spine: [20, 0, 0], head: [40, 0, 0], armR: [6, 8, 0], armL: [6, 8, 0], legR: [4, 8, 0], kneeR: 96, legL: [4, 8, 0], kneeL: 96 }, s), e: 'in' }, { t: 1, p: mir({ hips: [86, 0, 0], spine: [0, 0, 0], head: [0, 50, 0], armR: [40, 40, 0], armL: [70, 40, 0], legR: [2, 8, 0], kneeR: 6, legL: [6, 8, 0], kneeL: 14, y: -0.06 }, s), e: 'in' }]),
+  /** Knocked the other way; and knocked from behind. */
+  hurtL: anim(mir(DRAFT, s), 0.5, [{ t: 0, p: {} }, { t: 0.08, p: mir({ hips: [-6, 16, 0], spine: [-14, 40, -10], head: [14, -26, 0], armR: [50, 10, 0], elbR: [70, 0, 0], armL: [10, 76, 0], ...front }, s), e: 'snap' }, { t: 0.5, p: mir(DRAFT, s) }]),
+  hurtB: anim(mir(DRAFT, s), 0.54, [{ t: 0, p: {} }, { t: 0.08, p: mir({ hips: [18, 0, 0], spine: [-24, 8, 0], head: [-34, 0, 0], armR: [-30, 60, 0], elbR: [20, 0, 0], armL: [-30, 60, 0], elbL: [20, 0, 0], ...front }, s), e: 'snap' }, { t: 0.22, p: mir({ hips: [22, 0, 0], spine: [34, 4, 0], head: [20, 0, 0], armR: [30, 40, 0], armL: [40, 40, 0] }, s) }, { t: 0.54, p: mir(DRAFT, s) }]),
   kneel: anim(mir(DRAFT, s), 6, [{ t: 0, p: {} }, { t: 1, p: mir({ hips: [6, 0, 0], spine: [34, 0, 0], head: [30, 0, 0], armR: [20, 0, 0], elbR: [20, 0, 0], armL: [20, 6, 0], elbL: [20, 0, 0], legR: [0, 8, 0], kneeR: 92, legL: [80, 8, 0], kneeL: 90 }, s) }, { t: 3, p: {} }, { t: 4.4, p: mir({ spine: [4, 0, 0], head: [-6, 0, 0], armL: [70, 0, 0], elbL: [40, 0, 0] }, s) }, { t: 6, p: mir({ spine: [0, 0, 0], head: [-26, 0, 0], armL: [30, 0, 0] }, s) }]),
 });
 export type DraftSet = ReturnType<typeof draftSet>;
+/** How everybody stands when nobody's hitting them: what they do, what they do next, and how long it takes them. */
+const WAYS: Record<string, [Pose, Pose, number]> = {
+  quill: [{ hips: [0, -40, 0], spine: [-6, 18, 0], head: [-14, 22, 0], armR: [34, 34, 0], elbR: [84, 0, 0], hndR: [30, 0, 0], armL: [-26, 14, 0], elbL: [58, 0, 0], legR: [-4, 4, 0], kneeR: 6, legL: [10, 6, 0], kneeL: 10 }, { armR: [44, 30, 0], hndR: [44, 0, 0], head: [-18, 14, 4] }, 2.8],
+  hatcher: [{ hips: [20, -10, 0], spine: [34, 4, 0], head: [-34, 6, 0], armR: [22, 34, 0], elbR: [26, 0, 0], hndR: [20, 0, 0], armL: [30, 42, 0], elbL: [30, 0, 0], legR: [16, 16, 0], kneeR: 46, legL: [40, 16, 0], kneeL: 62 }, { spine: [40, -4, 0], head: [-38, -6, 0], armR: [16, 40, 0] }, 3],
+  eraser: [{ hips: [2, 0, 0], spine: [8, 0, 0], head: [6, 0, 0], armR: [6, 40, 0], elbR: [34, 0, 0], armL: [6, 44, 0], elbL: [40, 0, 0], legR: [-4, 16, 0], kneeR: 10, legL: [10, 16, 0], kneeL: 14 }, { spine: [2, 6, 0], armR: [10, 48, 0], armL: [10, 50, 0] }, 3.6],
+  smudge: [{ hips: [26, -14, 0], spine: [30, 10, 0], head: [-46, 8, 10], armR: [50, 26, 0], elbR: [30, 0, 0], armL: [44, 22, 0], elbL: [24, 0, 0], legR: [20, 14, 0], kneeR: 66, legL: [58, 14, 0], kneeL: 84 }, { spine: [36, -8, 0], head: [-50, -10, -12] }, 1.9],
+  wick: [{ hips: [2, -8, 0], spine: [16, -6, 6], head: [4, 12, -10], armR: [40, -6, 0], elbR: [74, 0, 0], hndR: [40, 0, 0], armL: [46, -14, 0], elbL: [86, 0, 0], legR: [-4, 3, 0], kneeR: 12, legL: [12, 3, 0], kneeL: 16 }, { spine: [20, 6, -6], head: [8, -8, 8] }, 2.2],
+  key: [{ hips: [8, -56, 0], spine: [4, 20, 0], head: [-4, 38, 0], armR: [56, 10, 0], elbR: [30, 0, 0], hndR: [10, 0, 0], armL: [60, 90, 0], elbL: [80, 0, 0], legR: [28, 10, 0], kneeR: 40, legL: [10, 14, 0], kneeL: 40 }, { armR: [62, 8, 0], hips: [6, -52, 0] }, 1.2],
+  oper: [{ hips: [0, 0, 0], spine: [-4, 0, 0], head: [2, 0, 12], armR: [22, -4, 0], elbR: [70, 0, 0], hndR: [30, 0, 0], armL: [24, -14, 0], elbL: [84, 0, 0], legR: [0, 2, 0], kneeR: 2, legL: [4, 2, 0], kneeL: 4 }, { head: [2, 0, -12], spine: [-2, 6, 0] }, 2.6],
+  doll: [{ hips: [2, -6, 4], spine: [2, 6, -7], head: [14, 0, 14], armR: [14, 62, 0], elbR: [64, 0, 0], hndR: [-60, 0, 0], armL: [10, 70, 0], elbL: [82, 0, 0], legR: [14, 5, 0], kneeR: 26, legL: [-6, 5, 0], kneeL: 6 }, { hips: [2, 6, -4], spine: [4, -6, 8], head: [18, 0, -14], armR: [22, 78, 0], armL: [4, 56, 0], legR: [-6, 5, 0], kneeR: 6, legL: [14, 5, 0], kneeL: 26 }, 2],
+  proof: [{ hips: [0, -30, 0], spine: [2, 14, 0], head: [10, 16, 0], armR: [22, 30, 0], elbR: [96, 0, 0], hndR: [36, 0, 0], armL: [-28, 6, 0], elbL: [54, 0, 0], legR: [-6, 6, 0], kneeR: 8, legL: [14, 8, 0], kneeL: 16 }, { armR: [30, 26, 0], hndR: [50, 0, 0], head: [14, 8, 6] }, 2.6],
+  rule: [{ hips: [0, 0, 0], spine: [0, 0, 0], head: [-6, 0, 0], armR: [44, 0, 0], elbR: [60, 0, 0], hndR: [76, 0, 0], armL: [-20, 0, 0], elbL: [40, 0, 0], legR: [0, 6, 0], kneeR: 0, legL: [0, 6, 0], kneeL: 0 }, { head: [-6, 10, 0], armR: [47, 0, 0] }, 3.6],
+  slate: [{ hips: [14, -8, 0], spine: [26, 2, 0], head: [-26, 4, 0], armR: [14, 40, 0], elbR: [30, 0, 0], armL: [18, 46, 0], elbL: [34, 0, 0], legR: [6, 16, 0], kneeR: 30, legL: [26, 16, 0], kneeL: 40 }, { spine: [32, -2, 0], armR: [8, 46, 0], armL: [12, 50, 0] }, 3.2],
+  king: [{ hips: [0, -26, 0], spine: [-4, 10, 0], head: [-4, 14, 0], armR: [16, 56, 0], elbR: [40, 0, 0], hndR: [16, 0, 0], armL: [-26, 10, 0], elbL: [66, 0, 0], legR: [-6, 8, 0], kneeR: 8, legL: [14, 8, 0], kneeL: 16 }, { armR: [26, 64, 0], elbR: [52, 0, 0], hndR: [34, 0, 0], spine: [-8, 6, 0], head: [-10, 6, 0] }, 3],
+};
+/** Theirs, over what they'd all do otherwise. */
+export const manner = (k: string, s: Side): DraftSet | null => { const w = WAYS[k]; if (!w) return null; const [a, b, d] = w, st = anim(mir(DRAFT, s), d, [{ t: 0, p: mir(a, s) }, { t: d / 2, p: mir({ ...a, ...b }, s) }, { t: d, p: mir(a, s) }], { loop: true }); return { ...draftSet(s), stance: st }; };

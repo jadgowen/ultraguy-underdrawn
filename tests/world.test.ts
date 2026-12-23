@@ -1,24 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type Body, CLIMB, World } from '../src/world/collide';
-import { PHONES, curls, FLICK, inFlip, leafAt, leaves, belts, DRUM, drumAt, drums, fogs, gates, ISLE, items, lamps, notes, pressAt, presses, PRESS, pictures, solids, wicks, spawns, START, TIDE, tideAt, TILE, TURN, VERSO } from '../src/world/level';
+import { type Body } from '../src/world/collide';
+import { PHONES, FLICK, leafAt, belts, DRUM, drumAt, drums, gates, ISLE, items, lamps, notes, pressAt, presses, PRESS, pictures, wicks, spawns, START, TIDE, tideAt, TURN, VERSO } from '../src/world/level';
 import { CORNERS, TRINKETS } from '../src/game/trinkets';
-import { nineAt } from '../src/game/words';
 import { ITEMS } from '../src/game/items';
 import { WEAPON_ORDER } from '../src/game/moves';
 import { PRIZES } from '../src/game/prizes';
-
-const build = (...open: string[]): World => { const w = new World(); for (const s of solids) w.add({ ...s }); w.add({ x0: TILE.x0, x1: TILE.x0 + TILE.n * TILE.size, z0: TILE.z0, z1: TILE.z0 + TILE.n * TILE.size, y0: 14, y1: TILE.y }); for (const l of leaves) w.add({ x0: l.x0, x1: l.x1, y0: l.y - 0.4, y1: l.y, z0: l.z0, z1: l.z1, hop: true }); for (const b of [...gates.map((g) => g.box), ...fogs.map((f) => f.box)]) w.add({ ...b, off: open.includes(b.id!) }); return w; };
-type P = [number, number] | [number, number, number];
-/** Walks in straight lines from point to point (a third number checks how high up it's got); says where it got stuck. */
-function walk(w: World, from: { x: number; y: number; z: number }, path: P[]): { b: Body; stuck: string | null } {
-  const b: Body = { x: from.x, y: from.y, z: from.z, vy: 0, r: 0.36, h: 1.7, grounded: true };
-  for (const [x, z, y] of path) { let t = 0; while (Math.hypot(x - b.x, z - b.z) > 0.4) { const l = Math.hypot(x - b.x, z - b.z); w.slide(b, ((x - b.x) / l) * 5 / 60, ((z - b.z) / l) * 5 / 60); w.fall(b, 1 / 60); if (++t > 60 * 30 || b.y < -7) return { b, stuck: `on the way to ${x},${z}: at ${b.x.toFixed(1)},${b.y.toFixed(1)},${b.z.toFixed(1)}` }; } if (y !== undefined && Math.abs(b.y - y) > 0.5) return { b, stuck: `at ${x},${z} but ${b.y.toFixed(1)} up, not ${y}` }; }
-  return { b, stuck: null };
-}
-const lamp = (id: string) => lamps.find((l) => l.id === id)!;
-const at = (id: string) => gates.find((g) => g.id === id)!;
-const LOOP: P[] = [[0, 8], [0, 28], [8, 39], [33, 39], [61, 40], [61, 60], [60, 68.5], [29, 68.5], [25, 77], [20, 77], [20, 61], [16, 61], [16, 66], [8, 66], [1.6, 50]];
-const near = (b: Body, p: { x: number; z: number }) => Math.hypot(b.x - p.x, b.z - p.z);
+import { at, build, lamp, LOOP, near, type P, walk } from './ways';
 
 describe('the hub', () => {
   it('goes from where he lands all the way to the lever, with the gate shut', () => { const r = walk(build(), START, LOOP); expect(r.stuck).toBeNull(); expect(near(r.b, at('gate').lever!)).toBeLessThan(2); });
@@ -67,52 +54,8 @@ describe('everything', () => {
   it('starts outside of walls', () => { const w = build(); for (const s of [...spawns, ...lamps.map((l) => ({ ...l, z: l.z - 2.1 }))]) { const b: Body = { x: s.x, y: s.y, z: s.z, vy: 0, r: 0.4, h: 1.7, grounded: true }; w.slide(b, 0.0001, 0); expect(Math.hypot(b.x - s.x, b.z - s.z), s.id).toBeLessThan(0.1); } });
   it('has a name of its own', () => { for (const l of [spawns, items, lamps, gates]) { const ids = l.map((q) => q.id); expect(new Set(ids).size).toBe(ids.length); } });
 });
-const flood = (w: World): Body[] => {
-  const G = 0.5; const seen = new Map<string, Body>(); const key = (b: Body) => `${Math.round(b.x / G)},${Math.round(b.y)},${Math.round(b.z / G)}`;
-  const q: Body[] = [{ x: START.x, y: START.y, z: START.z, vy: 0, r: 0.36, h: 1.7, grounded: true }]; seen.set(key(q[0]), q[0]);
-  while (q.length) { const b = q.pop()!; for (const p of pictures) if (Math.hypot(p.at[0] - b.x, p.at[2] - b.z) < 1 && Math.abs(p.at[1] - b.y) < 1) { const n = { ...b, x: p.to[0], y: p.to[1], z: p.to[2] }, k = key(n); if (!seen.has(k)) { seen.set(k, n); q.push(n); } } for (const [dx, dz] of [[G, 0], [-G, 0], [0, G], [0, -G]]) { const n = { ...b }; for (let i = 0; i < 6; i++) { w.slide(n, dx / 6, dz / 6); w.fall(n, 1 / 60); } for (let i = 0; i < 90 && !n.grounded && n.y > -7; i++) w.fall(n, 1 / 60); if (n.y < -7) continue; const k = key(n); if (!seen.has(k)) { seen.set(k, n); q.push(n); } } }
-  return [...seen.values()];
-};
-/** The same, but he can run, jump, and dash once in the air. Only tries it where walking won't do. */
-const leaps = (w: World, twice = false): Body[] => {
-  const G = 0.5, seen = new Map<string, Body>(), key = (b: Body) => `${Math.round(b.x / G)},${Math.round(b.y)},${Math.round(b.z / G)}`, tried = new Set<string>(); const q: Body[] = [{ x: START.x, y: START.y, z: START.z, vy: 0, r: 0.36, h: 1.7, grounded: true }]; seen.set(key(q[0]), q[0]);
-  const add = (n: Body) => { if (n.y < -7 || !n.grounded) return; n.lim = undefined; const k = key(n); if (!seen.has(k)) { seen.set(k, n); q.push(n); } };
-  while (q.length) {
-    const b = q.pop()!; for (const p of pictures) if (Math.hypot(p.at[0] - b.x, p.at[2] - b.z) < 1 && Math.abs(p.at[1] - b.y) < 1) add({ ...b, x: p.to[0], y: p.to[1], z: p.to[2] });
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const n = { ...b }; for (let i = 0; i < 6; i++) { w.slide(n, (dx * G) / 6, (dz * G) / 6); w.fall(n, 1 / 60); } const plain = n.grounded && Math.hypot(n.x - b.x, n.z - b.z) > 0.4; for (let i = 0; i < 90 && !n.grounded && n.y > -7; i++) w.fall(n, 1 / 60); add(n);
-      if (plain && !curls.some((c) => Math.hypot(c.x - b.x, c.z - b.z) < c.r && Math.abs(c.y - b.y) < 0.4)) continue; const tk = `${Math.round(b.x)},${Math.round(b.y)},${Math.round(b.z)},${dx},${dz}`; if (tried.has(tk)) continue; tried.add(tk);
-      const up = curls.find((c) => Math.hypot(c.x - b.x, c.z - b.z) < c.r && Math.abs(c.y - b.y) < 0.4)?.v;
-      for (const dashAt of [99, 12, 26]) for (const a of [0, 0.5, -0.5]) { const j = { ...b, vy: up ?? 7.6, grounded: false, lim: b.y + CLIMB }, c = Math.cos(a), s = Math.sin(a), ux = dx * c - dz * s, uz = dx * s + dz * c; for (let i = 0; i < 190 && !j.grounded && j.y > -7; i++) { if (twice && i === 32) j.vy = 7.6; const d = i >= dashAt && i < dashAt + 16; if (d) j.vy = Math.max(0, i < dashAt + 12 ? 0.2 : j.vy); const v = (d ? 14.2 : 8.4) / 60; w.slide(j, ux * v, uz * v); w.fall(j, 1 / 60); } add(j); }
-    }
-  }
-  return [...seen.values()];
-};
 describe('what there is to find', () => {
-  it('is shut away until each boss is dealt with, and no sooner', () => {
-    const got = (...o: string[]) => { const c = flood(build(...o)); return (['stacks', 'outfall', 'yard', 'hall', 'hours', 'nave'] as const).filter((id) => { const l = lamp(id); return c.some((b) => Math.hypot(b.x - l.x, b.z - l.z) < 1.3 && Math.abs(b.y - l.y) < 1); }); };
-    expect(got()).toEqual([]); expect(got('bind')).toEqual(['stacks']); expect(got('bind', 'plug')).toEqual(['stacks', 'outfall']); expect(got('bind', 'plug', 'milldoor')).toEqual(['stacks', 'outfall', 'yard']); expect(got('gallery')).toEqual(['hall']); expect(got('night')).toEqual(['hours']);
-  }, 60000);
-  it('cannot be jumped to early, either', () => {
-    const got = (...o: string[]) => { const c = leaps(build(...o)); return (['stacks', 'outfall', 'yard', 'hall', 'hours', 'nave'] as const).filter((id) => { const l = lamp(id); return c.some((b) => Math.hypot(b.x - l.x, b.z - l.z) < 1.3 && Math.abs(b.y - l.y) < 1); }); };
-    expect(got()).toEqual([]); expect(got('bind')).toEqual(['stacks']); expect(got('bind', 'plug')).toEqual(['stacks', 'outfall']); expect(got('gallery')).toEqual(['hall']); expect(got('night')).toEqual(['hours']);
-  }, 120000);
-  it('cannot be jumped to early with the second jump, either', () => {
-    const got = (...o: string[]) => { const c = leaps(build(...o), true); return (['yard', 'hall', 'hours', 'nave'] as const).filter((id) => { const l = lamp(id); return c.some((b) => Math.hypot(b.x - l.x, b.z - l.z) < 1.3 && Math.abs(b.y - l.y) < 1); }); };
-    expect(got('bind', 'plug', 'fog2', 'fog3')).toEqual([]);
-    const c = leaps(build(...gates.map((g) => g.box.id!)), true); for (const f of fogs) if (f.k !== 'proof') expect(c.some((b) => Math.hypot(b.x - f.to[0], b.z - f.to[2]) < 2 && Math.abs(b.y - f.to[1]) < 1.5), f.k).toBe(false);
-  }, 180000);
-  it('has a way through the Flipbook, without a second jump', () => {
-    const c = leaps(build()), here = [...spawns, ...items, ...notes, ...lamps].filter((q) => inFlip(q) && !('k' in q && q.k === 'tween')); expect(here.length).toBeGreaterThan(20);
-    expect(here.filter((q) => !c.some((b) => Math.hypot(b.x - q.x, b.z - q.z) < 1.3 && Math.abs(b.y - q.y) < 1)).map((q) => JSON.stringify(q))).toEqual([]);
-  }, 120000);
   it('has time to get from page to page', () => { for (let t = 0; t < FLICK.period; t += 0.01) expect(leafAt(0, t).on || leafAt(1, t).on).toBe(true); let both = 0; for (let t = 0; t < FLICK.period; t += 0.01) if (leafAt(0, t).on && leafAt(1, t).on) both += 0.01; expect(both).toBeGreaterThan(0.7); });
-  it('has no way round a boss, over the top', () => { const c = leaps(build(...gates.map((g) => g.box.id!))); for (const f of fogs) if (f.k !== 'proof') expect(c.some((b) => Math.hypot(b.x - f.to[0], b.z - f.to[2]) < 2 && Math.abs(b.y - f.to[1]) < 1.5), f.k).toBe(false); }, 60000);
-  it('can all be walked to, with everything open', () => {
-    const cells = flood(build(...gates.map((g) => g.box.id!), ...fogs.map((f) => f.box.id!))); const nine = [0, 1, 2, 3].map((colours) => nineAt({ colours, first: false, doubt: false, corners: 0, met9: 0 })).concat([nineAt({ colours: 3, first: true, doubt: false, corners: 4, met9: 0 })]).map(([x, y, z]) => ({ id: 'nine', x, y, z }));
-    const lost = [...wicks, ...pictures.map((p) => ({ id: p.id, x: p.at[0], y: p.at[1], z: p.at[2] })), { id: 'stand', x: 58, y: 9, z: 86.2 }, ...items, ...lamps, ...notes, ...nine, ...gates.flatMap((g) => (g.lever ? [{ id: g.id, ...g.lever }] : [])), ...spawns.filter((q) => q.k !== 'quill' && q.k !== 'doubt'), { id: 'dog', x: -10.4, y: 3, z: 34.6 }, { id: 'page', x: TURN.at[0], y: TURN.at[1], z: TURN.at[2] }].filter((q) => !inFlip(q) && !cells.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < 1.3 && Math.abs(c.y - q.y) < 1));
-    expect(lost.map((q) => JSON.stringify(q))).toEqual([]);
-  }, 60000);
   it('is all there: every trinket is somewhere, and there are enough corners', () => { const found = items.filter((i) => i.kind === 'trinket').map((i) => i.tr!); expect(new Set(found).size).toBe(found.length); for (const [id, t] of Object.entries(TRINKETS)) expect(found.includes(id) !== !!t.price, id).toBe(true); expect(items.filter((i) => i.kind === 'corner').length + 1).toBe(CORNERS); });
   it('has every weapon somewhere, and nothing in the bag that is not a thing', () => { for (const w of WEAPON_ORDER) expect(w === 'edge' || items.some((i) => i.w === w) || Object.values(PRIZES).some((p) => p.weapon === w), w).toBe(true); for (const i of items) if (i.kind === 'bag') expect(ITEMS[i.b!], i.id).toBeTruthy(); });
   it('has edges, on the other side', () => { const w = build(); for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283; const b: Body = { x: TURN.to[0], y: 9, z: TURN.to[2], vy: 0, r: 0.36, h: 1.7, grounded: true }; for (let t = 0; t < 900; t++) { w.slide(b, Math.cos(a) * 0.08, Math.sin(a) * 0.08); w.fall(b, 1 / 60); } expect(Math.hypot(b.x - VERSO.x, b.z - VERSO.z)).toBeLessThan(VERSO.r + 4); expect(b.y).toBeCloseTo(9, 1); } });

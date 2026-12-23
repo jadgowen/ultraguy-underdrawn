@@ -1,12 +1,12 @@
 // UltraGuy, down here: slower, heavier, and everything he does costs him.
 import * as THREE from 'three';
 import { edgeAt, makeHero, sway } from '../rig/bodies';
-import { HERO } from '../rig/anims';
+import { CARRY, HERO } from '../rig/anims';
 import { Trail } from '../render/fx';
 import { INK } from '../render/ink';
 import { type Body, CLIMB } from '../world/collide';
 import type { Enemy } from './enemy';
-import { inFlip, inWires } from '../world/level';
+import { inFlip, inPop, inWires } from '../world/level';
 import type { Game } from './game';
 import { ARTS, type Dodge, DODGE, type Flow, FLOW, type HeroMove, RULES, type WeaponDef, WEAPONS } from './moves';
 import type { WeaponId } from '../world/kit';
@@ -24,7 +24,7 @@ export class Player {
   hp = 100; ghost = 100; private ghostT = 0; stam = 100; private stamT = 0; flasks = 4; cells = 6;
   state: PState = 'free'; t = 0; private dur = 0; guarding = false; private guardT = 9; private guardGap = 9; private mv: HeroMove | null = null; private combo = 0; private comboT = 0; private pw = 0; private readonly struck = new Set<Enemy>();
   private buf: { a: Buf; t: number } | null = null; private dirX = 0; private dirZ = 1; private how: Dodge = 'roll'; private stepped = 9; private vx = 0; private vz = 0; private airT = 0; private jumped = false; private dashed = false; private twice = false; private drunk = 0; private rung = 0; private airN = 0; private fallFrom = 0; private aim: Enemy | null = null; private haired = false; /** Seconds left to make something of a dodge that only just worked. */ counter = 0; private legs = 0; speed = 0; private rel = 0; private smoothY = 0; private stepT = 0; private foot = 1; private soaked = 0; private flash = 0; private did = false; victim: Enemy | null = null; sprinting = false; private sprintLock = false; quiet = false; safeAt = new THREE.Vector3(); private safeT = 0; pushV = new THREE.Vector3(); private onDone: (() => void) | null = null; fell = false; wp: WeaponDef = WEAPONS.edge; /** 0..1: what he's got saved up. */ ultra = 0; private artN = 0; private heavyOn = false;
-  constructor(readonly g: Game) { g.scene.add(this.rig.h.root, this.trail.mesh, this.trail2.mesh); this.rig.h.setStance(HERO.carry); this.rig.h.stanceW = 0.75; }
+  constructor(readonly g: Game) { g.scene.add(this.rig.h.root, this.trail.mesh, this.trail2.mesh); this.rig.h.setStance(CARRY.edge); this.rig.h.stanceW = 0.75; }
   get maxHp(): number { return RULES.hp + (this.g.save.stats.line - 1) * 11 + this.g.boon('line') * 20; }
   get maxStam(): number { return RULES.stamina + (this.g.save.stats.weight - 1) * 7; }
   get maxFlasks(): number { return RULES.flasks + this.g.save.flasks; }
@@ -41,7 +41,8 @@ export class Player {
   /** Repaints him. */
   coat(id: string): void { paint(this.rig.h.mats, (COATS[id] ?? COATS.own).main); }
   /** Changes what's in his hand. */
-  wield(id: WeaponId): void { const w = this.rig.arms[id]; if (!w) return; this.rig.w.group.visible = false; this.rig.w = w; w.group.visible = true; for (const q of Object.values(this.rig.arms)) if (q.twin) q.twin.group.visible = q === w; this.wp = WEAPONS[id]; this.combo = 0; }
+  private inHand: WeaponId = 'edge';
+  wield(id: WeaponId): void { const w = this.rig.arms[id]; if (!w) return; this.inHand = id; this.rig.w.group.visible = false; this.rig.w = w; w.group.visible = true; for (const q of Object.values(this.rig.arms)) if (q.twin) q.twin.group.visible = q === w; this.wp = WEAPONS[id]; this.combo = 0; }
   charge(n: number): void { if (this.dead) return; const was = this.ultra; this.ultra = Math.min(1, this.ultra + n * (1 + (this.g.save.stats.flourish - 1) * 0.07) * (this.g.wears('carbon') ? 1.5 : 1) * (1 + this.g.boon('blue') * 0.35)); if (was < 1 && this.ultra >= 1) { this.g.audio.play('powerUp', 0.4, 1.3); this.g.fx.glint(this.chest(V), '#5ef0c8', 1.6); } }
   refill(): void { this.hp = this.ghost = this.maxHp; this.stam = this.maxStam; this.flasks = this.maxFlasks; this.cells = this.maxCells; this.sealed = false; }
   put(x: number, y: number, z: number, yaw: number): void { Object.assign(this.b, { x, y, z, vy: 0, grounded: true, lim: undefined }); this.yaw = yaw; this.smoothY = y; this.safeAt.set(x, y, z); this.pushV.set(0, 0, 0); this.vx = this.vz = 0; this.fell = false; }
@@ -58,7 +59,7 @@ export class Player {
     if (this.guarding && front && !o.red) {
       const at = this.chest(V).add(W.set(Math.sin(a) * 0.6, 0, Math.cos(a) * 0.6)).clone();
       if (this.guardT < RULES.perfect + (g.wears('clip') ? 0.06 : 0)) { // steel on steel
-        this.rig.h.play(HERO.parry, 0.02); this.guardGap = 9; this.stam = Math.min(this.maxStam, this.stam + 14); g.stats.perfect++; g.margin?.close(); this.charge(0.09); g.audio.clang(1.1, 1); g.fx.glint(at, '#fff0c8', 2); g.fx.burst(at, new THREE.Color('#ffe2a0'), 26, { speed: 7, size: 0.035, life: 0.4 }); g.stop(0.075); g.fx.shake = Math.max(g.fx.shake, 0.22); g.input.rumble(0.6, 90); if (!o.shot) o.by?.addPosture(post * 1.15 + 8); this.guardT = 0.02; if (g.wears('magnet') && ++this.turned % 3 === 0) this.cells = Math.min(this.maxCells, this.cells + 1); return 'perfect';
+        this.rig.h.play(HERO.parry, 0.02); this.guardGap = 9; this.stam = Math.min(this.maxStam, this.stam + 14); g.stats.perfect++; g.margin?.close(); this.charge(0.09); g.audio.clang(1.1, 1); g.fx.glint(at, '#fff0c8', 2); g.fx.burst(at, new THREE.Color('#ffe2a0'), 26, { speed: 7, size: 0.035, life: 0.4 }); g.stop(0.075); g.fx.shake = Math.max(g.fx.shake, 0.22); g.input.rumble(0.6, 90); if (!o.shot) o.by?.addPosture(post * 1.15 + 8); this.guardT = 0.02; if (g.wears('folder') && !o.shot && o.by?.alive) o.by.hurt((6 + dmg * 0.4) * this.dmgMul, 4, this.b, { shot: true }); if (g.wears('magnet') && ++this.turned % 3 === 0) this.cells = Math.min(this.maxCells, this.cells + 1); return 'perfect';
       }
       this.stam -= (dmg * 0.95 * (g.wears('thimble') ? 0.67 : 1)) / (1 + (g.save.stats.stock - 1) * 0.04); this.stamT = RULES.regenDelay * 1.4; this.lose(dmg * 0.22, 1); this.push(a + Math.PI, 3.4); g.audio.clang(0.5, 0.7); g.audio.thud(0.4); g.fx.burst(at, new THREE.Color('#ffd890'), 9, { speed: 4, size: 0.03, life: 0.3 }); g.fx.shake = Math.max(g.fx.shake, 0.2);
       if (this.hp <= 0) this.die(); else if (this.stam <= 0) { this.stam = 0; this.go('hurt', 1.25); this.guarding = false; this.rig.h.play(HERO.gbreak, 0.05); g.audio.play('weakHit', 0.8, 0.6); g.hud.say('GUARD BROKEN'); } return 'blocked';
@@ -141,7 +142,7 @@ export class Player {
         if (this.t > s0 && this.t < s1) { // the step goes where he's pushing it: round them, or away
           let d = sd, a = this.yaw; if (pushing) { const o = wrap(g.moveYaw - this.yaw); if (Math.abs(o) < 2) a += o * 0.55; else d *= -0.55; } if (e && d > 0) { const gap = e.dist() - e.b.r - m.reach * 0.8; if (gap > sd) d += Math.min(this.counter > 0 ? 4.2 : big ? 1 : 1.7, gap - sd); else if (gap < 0) d *= 0.35; } this.advance((d / (s1 - s0)) * dt, a);
         }
-        if (this.t >= m.on[0] && this.t <= m.on[1]) { if (!this.did) { this.did = true; if (this.wp.throws && this.heavyOn) g.myWave(b.x + Math.sin(this.yaw), b.y, b.z + Math.cos(this.yaw), this.yaw, m.dmg * 0.8 * this.dmgMul * (1 + this.pw * 0.9), 14); g.audio.swish(this.wp.poise ? 0.55 : this.heavyOn ? 0.7 : this.wp.bleed ? 1.4 : 1); if (this.wp.quake && this.heavyOn) { const x = b.x + Math.sin(this.yaw) * 1.9, z = b.z + Math.cos(this.yaw) * 1.9; g.fx.shock(x, b.y, z, this.wp.quake, INK.mint, 0.35); g.fx.shake = Math.max(g.fx.shake, 0.6); g.audio.thud(1); g.audio.play('titanCrush', 0.5, 1); g.blast(x, b.y, z, this.wp.quake, m.dmg * 0.55 * this.dmgMul, m.post * 0.5, this.struck); } } this.cut(m); }
+        if (this.t >= m.on[0] && this.t <= m.on[1]) { if (!this.did) { this.did = true; if (this.wp.gusts && this.heavyOn) g.pop.gust(b.x, b.y, b.z, this.yaw, this.pw, m.dmg * 0.45 * this.dmgMul); if (this.wp.throws && this.heavyOn) g.myWave(b.x + Math.sin(this.yaw), b.y, b.z + Math.cos(this.yaw), this.yaw, m.dmg * 0.8 * this.dmgMul * (1 + this.pw * 0.9), 14); g.audio.swish(this.wp.poise ? 0.55 : this.heavyOn ? 0.7 : this.wp.bleed ? 1.4 : 1); if (this.wp.quake && this.heavyOn) { const x = b.x + Math.sin(this.yaw) * 1.9, z = b.z + Math.cos(this.yaw) * 1.9; g.fx.shock(x, b.y, z, this.wp.quake, INK.mint, 0.35); g.fx.shake = Math.max(g.fx.shake, 0.6); g.audio.thud(1); g.audio.play('titanCrush', 0.5, 1); g.blast(x, b.y, z, this.wp.quake, m.dmg * 0.55 * this.dmgMul, m.post * 0.5, this.struck); } } this.cut(m); }
         // held on: it's a heavy one
         if (this.combo === 1 && m === this.wp.moves.light1 && this.t < m.on[0] * 0.93 && this.t + dt >= m.on[0] * 0.93 && i.held('attack')) { this.stam += m.stam * 0.5; this.go('charge', 9); this.rig.h.play(this.wp.charge, 0.14); break; }
         // out of it again: as it goes back, or once it's been. A cut that lands lets go of him sooner
@@ -163,11 +164,11 @@ export class Player {
       case 'dead': break;
     }
     if (this.pushV.lengthSq() > 0.05) { this.move(this.pushV.x * dt, this.pushV.z * dt, true); this.pushV.multiplyScalar(Math.exp(-dt * 7)); }
-    if (!(this.dead && this.fell && b.y < -30)) { const land = g.world.fall(b, dt); if (land > 13 && !inFlip(b) && !inWires(b) && !this.dead && !(this.state === 'plunge' && this.fallFrom - b.y < 9)) { this.lose((land - 13) * 9, 0.2); g.audio.thud(1); g.fx.shake = 0.5; if (this.hp <= 0) this.die(); } else if (land > 3) { g.audio.play('land', land > 9 ? 0.4 : 0.22); } } if (b.y < -7.4 && !this.dead) { g.audio.play('splash', 0.9, 0.7); g.fx.burst(V.set(b.x, -7.5, b.z), INK.ink, 60, { speed: 6, up: 7, size: 0.13 }); this.die(true); }
+    if (!(this.dead && this.fell && b.y < -30)) { const land = g.world.fall(b, dt); if (land > 13 && !inFlip(b) && !inWires(b) && !inPop(b) && !this.dead && !(this.state === 'plunge' && this.fallFrom - b.y < 9)) { this.lose((land - 13) * 9, 0.2); g.audio.thud(1); g.fx.shake = 0.5; if (this.hp <= 0) this.die(); } else if (land > 3) { g.audio.play('land', land > 9 ? 0.4 : 0.22); } } if (b.y < -7.4 && !this.dead) { g.audio.play('splash', 0.9, 0.7); g.fx.burst(V.set(b.x, -7.5, b.z), INK.ink, 60, { speed: 6, up: 7, size: 0.13 }); this.die(true); }
     if (b.grounded && !this.dead && (this.safeT += dt) > 0.4) { this.safeT = 0; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([x, z]) => g.world.floor(b.x + x, b.z + z, b.y) > b.y - 0.8)) this.safeAt.set(b.x, b.y, b.z); }
     this.smoothY = b.grounded ? this.smoothY + (b.y - this.smoothY) * Math.min(1, dt * 16) : b.y; this.draw(dt);
   }
-  private move(dx: number, dz: number, careful = false): void { const b = this.b, w = this.g.world; if (careful && b.grounded && w.floor(b.x + dx * 4, b.z + dz * 4, b.y) < b.y - 1.5) return; w.slide(b, dx, dz); for (const e of this.g.enemies) if (e.alive && this.state !== 'crit' && Math.abs(e.b.y - b.y) < 1.4) { const ex = b.x - e.b.x, ez = b.z - e.b.z, l = Math.hypot(ex, ez), r = b.r + e.b.r; if (l < r && l > 0.001) w.slide(b, (ex / l) * (r - l), (ez / l) * (r - l)); } }
+  private move(dx: number, dz: number, careful = false): void { const b = this.b, w = this.g.world; if (careful && b.grounded && w.floor(b.x + dx * 4, b.z + dz * 4, b.y) < b.y - 1.5) return; w.slide(b, dx, dz); for (const e of this.g.enemies) if (e.alive && !e.cut && this.state !== 'crit' && Math.abs(e.b.y - b.y) < 1.4) { const ex = b.x - e.b.x, ez = b.z - e.b.z, l = Math.hypot(ex, ez), r = b.r + e.b.r; if (l < r && l > 0.001) w.slide(b, (ex / l) * (r - l), (ez / l) * (r - l)); } }
   /** The step into a swing: never off an edge, and not through who you're hitting. */
   private advance(d: number, a = this.yaw): void { const l = this.aim ?? this.g.lock; if (l && d > 0 && Math.abs(wrap(a - this.yaw)) < 0.6 && Math.hypot(l.b.x - this.b.x, l.b.z - this.b.z) < l.b.r + 1.05) return; this.move(Math.sin(a) * d, Math.cos(a) * d, this.b.grounded); }
   private beat(q: (typeof ARTS)[WeaponId]['beats'][number]): void {
@@ -176,6 +177,7 @@ export class Player {
     if (q.k === 'cut') { this.cut({ ...this.wp.moves.light1, dmg: q.dmg * fl, post: q.post, reach: 3, arc: 100 }); g.fx.glint(V.set(b.x + fx * 1.4 + (Math.random() - 0.5), b.y + 0.7 + Math.random(), b.z + fz * 1.4 + (Math.random() - 0.5)), '#5ef0c8', 1.6); }
     if (q.k === 'fan') { for (const a of [-0.7, -0.35, 0, 0.35, 0.7]) { const y = this.yaw + a; g.myWave(b.x + Math.sin(y), b.y, b.z + Math.cos(y), y, d * 0.72, q.post * 0.7); } g.fx.shake = Math.max(g.fx.shake, 0.35); }
     if (q.k === 'rain') { const to = g.enemies.filter((e) => e.alive && e.aware && e.dist() < 13).sort((x, y) => x.dist() - y.dist()).slice(0, 5); for (let i = 0; i < 12; i++) g.after(i * 0.09, () => { const e = to.length ? to[i % to.length] : null, a = Math.random() * 6.28, r = Math.random() * (e ? 0.9 : 3); g.spike((e ? e.b.x : b.x + fx * 4) + Math.sin(a) * r, e ? e.b.y : b.y, (e ? e.b.z : b.z + fz * 4) + Math.cos(a) * r, d, q.post); }); }
+    if (q.k === 'flock') g.pop.flock(7, d, q.post);
     if (q.k === 'ring') { g.fx.shock(b.x, b.y, b.z, 6, INK.mint, 0.5); g.fx.disc(b.x, b.y, b.z, 5.6, INK.mint, 0.9); g.blast(b.x, b.y, b.z, 5.6, d, q.post, this.struck); g.fx.shake = 0.8; g.audio.thud(1); g.audio.play('titanCrush', 0.6, 1.1); }
     if (q.k === 'line') { const x0 = b.x, z0 = b.z; for (let i = 0; i < 24; i++) { const nx = b.x + fx * 0.45, nz = b.z + fz * 0.45; if (g.world.floor(nx, nz, b.y) < b.y - 1.2) break; g.world.slide(b, fx * 0.45, fz * 0.45); } const x1 = b.x, z1 = b.z; g.fx.line(x0, z0, x1, z1, b.y, 0.1, INK.mint, 0.6); g.after(0.42, () => { g.fx.line(x0, z0, x1, z1, b.y, 1, INK.mint, 0.35); g.audio.play('explode', 0.6, 1.2); g.fx.shake = Math.max(g.fx.shake, 0.6); g.strip(x0, z0, x1, z1, b.y, 1.3, d, q.post); }); }
   }
@@ -196,7 +198,7 @@ export class Player {
   }
   private eyeT = 0; private eye: { x: number; y: number; z: number } | null = null;
   private draw(dt: number): void {
-    const h = this.rig.h; if (this.guarding) h.setStance(HERO.guard, 0.07); else h.setStance(HERO.carry, 0.14); h.stanceW = this.guarding ? 1 : this.speed > 6 ? 0.45 : 0.75;
+    const h = this.rig.h; if (this.guarding) h.setStance(HERO.guard, 0.07); else h.setStance(CARRY[this.inHand], 0.14); h.stanceW = this.guarding ? 1 : this.speed > 6 ? 0.45 : 0.75;
     this.gaze(dt); h.root.position.set(this.b.x, this.smoothY, this.b.z); h.root.rotation.y = this.yaw; h.update(dt, { speed: this.speed, rel: this.rel, run: 6, legs: this.legs }); this.stepT += this.speed * dt; if (this.stepT > (this.sprinting ? 2.3 : 1.75)) { this.stepT = 0; this.foot = -this.foot; const g = this.g, on = g.floor(this.b), sx = this.b.x - Math.cos(this.yaw) * 0.15 * this.foot, sz = this.b.z + Math.sin(this.yaw) * 0.15 * this.foot; g.audio.step(this.quiet ? 0.4 : this.sprinting ? 1.4 : 1, on);
       if (on === 'wet') { this.soaked = 9; g.fx.burst(V.set(sx, this.b.y + 0.05, sz), INK.blue, this.sprinting ? 9 : 4, { speed: 1.3, up: 2.2, size: 0.03, life: 0.4 }); } else if (this.soaked > 0) { g.fx.print(sx, this.b.y, sz, this.yaw, INK.blue, 0.045 * this.soaked--); } else if (on === 'grit') g.fx.print(sx, this.b.y, sz, this.yaw, INK.ink, 0.22);
       if (this.sprinting && on !== 'wet') g.fx.burst(V.set(sx, this.b.y + 0.05, sz), INK.paper, 3, { speed: 0.9, up: 0.9, size: 0.024, life: 0.45, grav: 3 }); }

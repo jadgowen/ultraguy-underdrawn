@@ -5,6 +5,7 @@ import { INK, type InkMat, inkMat } from '../render/ink';
 import { Humanoid } from './humanoid';
 import type { Bone } from './pose';
 import type { WeaponId } from '../world/kit';
+import { doll, fan, king } from './paper';
 
 type G = THREE.BufferGeometry;
 const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); return x; };
@@ -65,7 +66,7 @@ function skirt(r0: number, r1: number, len: number, y: number, seed: number, ope
 }
 
 export interface Body { h: Humanoid; weapon: Weapon; side: 'L' | 'R'; /** Comes out later. */ second?: Weapon }
-export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper';
+export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king';
 const PAPER = '#b9ab8e', GREY = '#77717a', DARK = '#26222e';
 
 /** A steel rule, pointing down from the hand, cut to an angle; and the marks along it. */
@@ -90,9 +91,10 @@ export function makeHero(): { h: Humanoid; w: Weapon; arms: Record<WeaponId, Wea
   // a pair of scissors, come apart at the rivet
   const e7 = mint(), half = (sd: 'L' | 'R', k: number): Weapon => { const q = new THREE.Shape(); q.moveTo(-0.05 * k, 0); q.lineTo(0.035 * k, 0); q.quadraticCurveTo(0.06 * k, -0.45, 0.012 * k, -0.86); q.lineTo(-0.02 * k, -0.84); q.closePath(); return weapon(h, sd, [[steel, [ni(new THREE.ExtrudeGeometry(q, { depth: 0.02, bevelEnabled: false }).translate(0, -0.16, -0.01)), ni(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 12).rotateX(Math.PI / 2).translate(0, -0.2, 0))]], [inkMat({ color: '#a83a2c' }), [ni(new THREE.TorusGeometry(0.075, 0.022, 7, 18).scale(0.8, 1.3, 1).translate(k * 0.03, 0.02, 0))]], [e7, [box(0.012, 0.74, 0.03, -0.028 * k, -0.6, 0), ni(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 10).rotateX(Math.PI / 2).translate(0, -0.2, 0))]]], 0.25, 1, e7); }; const shears = half('L', 1), sh2 = half('R', -1); shears.twin = sh2; sh2.group.visible = false;
   const e8 = mint(), phone = handset(h, 'L', 1.35, 1, inkMat({ color: '#1f1b28' }), inkMat({ color: '#b08d3c' }), e8);
-  for (const x of [scalpel, compass, rule, brush, long, shears, phone]) x.group.visible = false;
+  const e9 = mint(), folded = fan(h, 'L', weapon, 0.98, 1.75, inkMat({ color: '#e9dfc4', pattern: 'page', side: THREE.DoubleSide }), inkMat({ color: '#6a3560' }), e9, inkMat({ color: '#c4604e', side: THREE.DoubleSide })); e9.side = THREE.DoubleSide;
+  for (const x of [scalpel, compass, rule, brush, long, shears, phone, folded]) x.group.visible = false;
   const flask = new THREE.Mesh(mergeGeometries([cyl(0.05, 0.07, 0.11, 0, 0, 0, 8), cyl(0.026, 0.03, 0.05, 0, 0.08, 0)]), inkMat({ color: '#e07820', emissive: '#ff8a20', glow: 1.2 })); flask.position.set(0, -0.06, 0.06); flask.visible = false; h.bones.handL.add(flask);
-  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone }, flask };
+  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded }, flask };
 }
 
 export function makeBody(look: Look): Body {
@@ -127,6 +129,8 @@ export function makeBody(look: Look): Body {
     return { h, side: 'L', weapon: weapon(h, 'L', [[st, [blade, chip]], [dk, [cyl(0.02, 0.022, 0.26, 0, -0.03, 0), box(0.3, 0.045, 0.06, 0, -0.18, 0)]], [e, [box(0.014, 0.98, 0.045, 0, -0.74, 0), ell(0.034, 0.034, 0.034, 0, 0.12, 0)]]], 0.2, 1.42, e) };
   }
   const h = new Humanoid(false);
+  if (look === 'king') return { h, side: 'R', ...king(h, put, weapon) };
+  if (look === 'doll') return { h, side: 'R', weapon: doll(h, put, weapon) };
   if (look === 'phone') { // the Telephone: a black one, with a dial, on somebody's shoulders
     const blk = inkMat({ color: '#1f1b28' }), brass = inkMat({ color: '#b08d3c' }), pg = inkMat({ color: '#c9b36a', pattern: 'page', side: THREE.DoubleSide }), coat = inkMat({ color: '#2c3a44', side: THREE.DoubleSide }), num = inkMat({ color: '#ffd890', emissive: '#ffb14a', glow: 1.6 }), ivory = inkMat({ color: '#d9d0ba' }); blk.roughness = 0.22; mannequin(h, blk, brass, 1.05);
     // yellow pages under a long coat; a cord round the neck that goes down inside it

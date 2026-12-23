@@ -24,6 +24,7 @@ export const TRINKETS: Record<string, Trinket> = {
   curl: { name: 'Curled Corner', text: 'Cuts in the air, and coming down on people, do a third more.' },
   string: { name: 'Bit of String', text: 'Getting out of the way with nothing to spare gives you all of your breath back.' },
   cord: { name: 'Curly Cord', text: 'The gun hits half as hard again.' },
+  folder: { name: 'Bone Folder', text: 'Turn a blow at the last moment, and it goes back into whoever threw it.' },
   eighth: { name: 'Eighth Part', text: 'For six seconds after you drink, you cut a quarter harder.' },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };

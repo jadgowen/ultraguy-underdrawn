@@ -10,3 +10,4 @@ export * from './zones/flip';
 export * from './zones/wires';
 export * from './zones/eight';
 export * from './zones/margin';
+export * from './zones/popup';

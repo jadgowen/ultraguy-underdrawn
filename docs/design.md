@@ -73,6 +73,11 @@ He can jump, slide, dash and come down on people, so there are places that ask h
 - **Think of somebody**, at any lamp: any boss again, as he remembers them, and a little worse each time.
 - **The Margin**, at any lamp: down the side of the page, for as long as he lasts.
 
+## The fifth version: a present
+- **The Pop-Up**, a book in the Stacks with its face to the wall. It was for somebody's birthday. Everything in it gets up when he comes near, and now and then a page remembers it's meant to shut. The people are cut out of a string of paper dolls: from the side there's nothing there to hit. At the end, one sheet, four hundred folds, and no scissors: the King of One Sheet, who drops a castle on him. There's always a window. *I made sure.*
+- **The War Fan**: quick and wide, and the heavy blow is a wind that takes whatever's coming back where it came from.
+- Everybody stands like themselves now, and he carries each thing the way you'd carry it.
+
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
 - Each place has its own air, echo and floor. You should know where you are with your eyes shut.

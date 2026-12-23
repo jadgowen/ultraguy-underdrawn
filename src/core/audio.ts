@@ -2,13 +2,14 @@
 const FILES = ['hit', 'hurt', 'die', 'enemyDie', 'door', 'pickup', 'checkpoint', 'crumble', 'deflect', 'chargeShot', 'weakHit', 'whoosh', 'select', 'land', 'splash', 'explode', 'pip_chirp', 'pip_trill', 'glitch', 'crush', 'titanCrush', 'bodyFall', 'quake', 'powerUp', 'zap', 'punchBlock'] as const;
 export type Sfx = (typeof FILES)[number];
 /** How each place sounds: how big it is (seconds of echo, and how much), the wind in it, and what goes on just out of sight. */
-type Bit = 'pencil' | 'page' | 'drip' | 'creak' | 'clank' | 'pump' | 'tick' | 'far' | 'spark' | 'sigh' | 'rub' | 'gull';
+type Bit = 'pencil' | 'page' | 'drip' | 'creak' | 'clank' | 'pump' | 'tick' | 'far' | 'spark' | 'sigh' | 'rub' | 'gull' | 'box';
 export const BEDS: Record<string, { len: number; wet: number; wind: number; low: number; hum?: number; bits: [Bit, number, number][] }> = {
   hub: { len: 2.4, wet: 0.22, wind: 0.2, low: 1, bits: [['pencil', 13, 0.1], ['creak', 21, 0.05], ['page', 9, 0.07]] }, bindery: { len: 1.5, wet: 0.2, wind: 0.05, low: 0.8, bits: [['page', 5, 0.14], ['creak', 9, 0.1], ['pencil', 26, 0.06]] },
   wash: { len: 3.4, wet: 0.36, wind: 0.09, low: 0.9, bits: [['drip', 1.1, 0.16], ['drip', 2.7, 0.1], ['sigh', 23, 0.06]] }, mill: { len: 2.1, wet: 0.26, wind: 0.07, low: 1.3, hum: 0.02, bits: [['pump', 1.7, 0.2], ['clank', 6, 0.05], ['rub', 5, 0.12]] },
   gallery: { len: 2.9, wet: 0.34, wind: 0.03, low: 0.5, bits: [['tick', 1, 0.05], ['creak', 13, 0.08]] }, picture: { len: 0.6, wet: 0.05, wind: 0.3, low: 0.1, bits: [['gull', 8, 0.05]] },
   hours: { len: 3.2, wet: 0.3, wind: 0.035, low: 1.1, bits: [['tick', 1, 0.09], ['creak', 17, 0.09], ['sigh', 19, 0.07]] }, flip: { len: 0.7, wet: 0.1, wind: 0.09, low: 0.2, bits: [['page', 1.6, 0.16], ['pencil', 9, 0.1]] },
   wires: { len: 2, wet: 0.24, wind: 0.04, low: 0.7, hum: 0.05, bits: [['far', 15, 0.05], ['spark', 4, 0.09], ['sigh', 21, 0.06]] }, eight: { len: 2.6, wet: 0.32, wind: 0.05, low: 1.2, bits: [['rub', 3.4, 0.2], ['sigh', 9, 0.1]] },
+  popup: { len: 1.3, wet: 0.2, wind: 0.05, low: 0.35, bits: [['box', 12, 0.075], ['page', 4.5, 0.13], ['creak', 14, 0.05]] },
   margin: { len: 0.9, wet: 0.12, wind: 0.1, low: 0.4, bits: [['pencil', 3.5, 0.13], ['tick', 1, 0.04], ['page', 11, 0.09]] }, verso: { len: 4.2, wet: 0.45, wind: 0.11, low: 0.5, bits: [['pencil', 17, 0.09], ['sigh', 11, 0.09]] },
 };
 /** What's underfoot. */
@@ -42,6 +43,7 @@ export class Audio {
   }
   private knock(f: number, v: number): void { const c = this.ctx!; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 0.12); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.22); }
   private tone(f0: number, f1: number, dur: number, v: number, type: OscillatorType = 'sine', at = 0): void { const c = this.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(this.out()); o.start(t); o.stop(t + dur + 0.02); }
+  /** How far through it the musical box has got. */ private tune = 0;
   private bit(k: Bit, v: number): void {
     const r = Math.random; switch (k) {
       case 'pencil': { const n = 3 + Math.floor(r() * 5), p = 0.8 + r() * 0.5; for (let i = 0; i < n; i++) this.hiss(2700 * p, (i % 2 ? 3300 : 2100) * p, 0.1 + r() * 0.09, v, 3.5, i * 0.14 + r() * 0.03); break; }
@@ -52,6 +54,7 @@ export class Audio {
       case 'tick': this.tock = !this.tock; this.hiss(this.tock ? 2700 : 2100, 1500, 0.025, v, 5); this.tone(this.tock ? 900 : 700, 500, 0.03, v * 0.4, 'triangle'); break;
       case 'far': this.ring(v, 0.9, 0.94); setTimeout(() => this.ring(v * 0.9, 0.9, 0.94), 1500); break; case 'spark': for (let i = 0; i < 4; i++) this.hiss(5200, 3000, 0.02 + r() * 0.03, v, 1, r() * 0.25); break;
       case 'sigh': this.hiss(420, 260, 1.9, v, 5); this.hiss(980, 640, 1.7, v * 0.5, 7, 0.1); break; case 'rub': for (let i = 0; i < 5; i++) this.hiss(i % 2 ? 640 : 900, i % 2 ? 900 : 600, 0.12, v, 1.1, i * 0.13); break;
+      case 'box': { const l = [0, 4, 7, 12, 11, 7, 4, 2, 5, 9, 7, 4], n = 4 + Math.floor(r() * 5), at = this.tune; this.tune += n; for (let i = 0; i < n; i++) { const f = 1046 * 2 ** (l[(at + i) % l.length] / 12) * (1 + (r() - 0.5) * 0.006), w = i * 0.29 + (i === n - 1 ? 0.22 : 0); this.tone(f, f * 0.998, 1.1, v, 'sine', w); this.tone(f * 3.01, f * 3, 0.24, v * 0.3, 'sine', w); } break; }
       case 'gull': for (let i = 0; i < 3; i++) this.tone(1500 + r() * 200, 900, 0.22, v, 'triangle', i * 0.29); break;
     }
   }
