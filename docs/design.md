@@ -91,6 +91,12 @@ He can jump, slide, dash and come down on people, so there are places that ask h
 - **The Funnies**, off the back page. Nobody moves till you're in their panel. The Punchline had to be funny by Thursday, and it's a long time since he was.
 - **The Fridge Door**, where her drawings went. The last of them is him, by her, aged four and three quarters, and he's better than the real one, because she never thought he'd lose.
 
+## The tenth version: the first of him, and the last
+Three places from the Creator's own life, at either end of it and in the middle. Each boss is somebody with their back to you for some of the time.
+- **The Blackboard**: he was seven, and drew somebody on it, and it got wiped. The supply teacher never did get his name right.
+- **The Television**: the last one went out, and they put the weather over the end of it. Nobody saw how it finished.
+- **After Lights Out**: he couldn't sing, so he did the dog, the bird and the crocodile, with a torch and a sheet. The boss is his hands.
+
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
 - Each place has its own air, echo and floor. You should know where you are with your eyes shut.

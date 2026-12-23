@@ -36,6 +36,9 @@ export const TRINKETS: Record<string, Trinket> = {
   star: { name: 'Gold Star', text: 'WELL DONE. Turn a blow at the last moment, and a little of you comes back.' },
   cork: { name: 'Cork Lifebelt', text: 'The wind does not shift you, and falling out of a picture costs nothing.' },
   eighth: { name: 'Eighth Part', text: 'For six seconds after you drink, you cut a quarter harder.' },
+  chalk: { name: 'Stub of Chalk', text: 'The first cut on anybody who has not been touched yet goes in half as hard again.' },
+  aerial: { name: 'Coat Hanger Aerial', text: 'Everybody that you put down puts a cell back in the gun.' },
+  nightlight: { name: 'Night Light', text: 'When there is hardly any of you left, and nobody has hurt you for a bit, a little comes back. Never more than a third.' },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };
 export const CORNERS = 4;

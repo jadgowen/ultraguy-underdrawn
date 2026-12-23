@@ -21,3 +21,6 @@ export * from './zones/globe';
 export * from './zones/tank';
 export * from './zones/funnies';
 export * from './zones/fridge';
+export * from './zones/chalk';
+export * from './zones/telly';
+export * from './zones/lights';

@@ -31,6 +31,13 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 10: the Blackboard, the Television and After Lights Out (live)
+- **The Blackboard** (`zones/chalk.ts`, `board.ts`, `game/chalk.ts`): opens after the goldfish, Ruled Street. Class Four, the Long Division (board dusters wipe the floor and anybody on it), then the Supply Teacher: he turns his back to write (hit him, then hold still), sets sums with the answers on the floor, throws the duster. Prize: the Board Duster (a hair's-breadth dodge slows everybody near) and a cell.
+- **The Television** (`zones/telly.ts`, `channels.ts`, `game/telly.ts`): opens after the Punchline, Vanishing Square. Behind the Glass, Studio Four, Between Channels (the channel changes the rules: the film, the moon is light, snow hides you, the test card stops everybody), then the Weatherman: clouds that follow, fronts to jump, a wind. Prize: the Umbrella (guarding costs half; the heavy cut blows them back) and a cell.
+- **After Lights Out** (`zones/lights.ts`, `shade.ts`, `game/lights.ts`): opens after UltraGuy, By Her, on the Landing. The bedroom and Under the Bed (every so often somebody looks in, and everything has to be a toy), then What The Hands Make, with their shadow on the sheet behind doing what they are about to do. Prize: Your Own Shadow (repeats each cut, a third as hard) and an inkwell.
+- Six new enemies, three trinkets (Stub of Chalk, Coat Hanger Aerial, Night Light), three coats, 21 pages of notes. The map's list of places now shrinks to fit the window.
+- Also put right: the directions to the Funnies said left; it's right.
+
 ## Version 9: the Fish Tank, the Funnies and the Fridge Door (live)
 - [x] **The Fish Tank** (a tank in the Spill; `zones/tank.ts`, `world/aquarium.ts`, `game/tank.ts`, `rig/fish.ts`): under water, so jump is a stroke and you come down slowly (`SWIM`); air runs out and you get it back standing in bubbles (`stones`). Tetras, Divers. Somebody looks in
 - [x] **The Goldfish** (`goldfish`): sucks you in (and your air), blows bubbles, and every so often forgets who you are. Hit him then
@@ -107,7 +114,7 @@ Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty),
 | First Draft | 31 | 10 | 5 |
 | The Doubt | 34 | 7 | 0 |
 
-Only a handful of runs each, wins out of runs: the Goldfish (level 29) careful 4 of 5, mashing 2 of 5; the Punchline (30) careful 5 of 5, mashing 0 of 5; UltraGuy, By Her (33) careful 4 of 6, mashing 2 of 6.
+Only a handful of runs each, wins out of runs: the Goldfish (level 29) careful 4 of 5, mashing 2 of 5; the Punchline (30) careful 5 of 5, mashing 0 of 5; UltraGuy, By Her (33) careful 4 of 6, mashing 2 of 6; the Supply Teacher (30, a touch tougher since) careful 9 of 9, mashing 4 of 8; the Weatherman (31) careful 6 of 6, mashing 1 of 7; What The Hands Make (34) careful 6 of 7, mashing 0 of 7.
 
 A swing gets one go at you: dodge it and the tail end can't clip you (`deal` in `enemy.ts`). The Lamp and the First Draft swat you off if you stand there hitting them (`crowd` in `moves.ts`).
 The Running Colour is still nearly even, and the Slate and the Lamp are still the easiest to mash. The gun is the strongest way to play: watch that. The bot doesn't use the bag.

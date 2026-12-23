@@ -15,6 +15,9 @@ import { carol } from './yule';
 import { diver } from './fish';
 import { bang, extra, punch as punchline } from './comic';
 import { dad, stick as stickMan } from './wax';
+import { dunce, teacher } from './class';
+import { fuzz, heroBrolly, weather } from './screen';
+import { coat as gown } from './night';
 
 type G = THREE.BufferGeometry;
 const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); return x; };
@@ -75,7 +78,7 @@ function skirt(r0: number, r1: number, len: number, y: number, seed: number, ope
 }
 
 export interface Body { h: Humanoid; weapon: Weapon; side: 'L' | 'R'; /** Comes out later. */ second?: Weapon; /** Swings, for as long as he does. */ tick?: THREE.Object3D }
-export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king' | 'maestro' | 'fiddle' | 'poser' | 'tin' | 'outtake' | 'editor' | 'p2' | 'postie' | 'postmaster' | 'carol' | 'diver' | 'extra' | 'punch' | 'stick' | 'dad';
+export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king' | 'maestro' | 'fiddle' | 'poser' | 'tin' | 'outtake' | 'editor' | 'p2' | 'postie' | 'postmaster' | 'carol' | 'diver' | 'extra' | 'punch' | 'stick' | 'dad' | 'dunce' | 'teacher' | 'fuzz' | 'weather' | 'coat';
 const PAPER = '#b9ab8e', GREY = '#77717a', DARK = '#26222e';
 
 /** A steel rule, pointing down from the hand, cut to an angle; and the marks along it. */
@@ -105,9 +108,10 @@ export function makeHero(): { h: Humanoid; w: Weapon; arms: Record<WeaponId, Wea
   const ec = mint(), punch = fist(h, 'L', weapon, 1.15, inkMat({ color: '#b5302a' }), inkMat({ color: '#e0b030' }), ec);
   const ed = mint(), office = mallet(h, 'L', weapon, 1.06, ed);
   const ee = mint(), mark = bang(h, 'L', weapon, 1, ee);
-  for (const x of [scalpel, compass, rule, brush, long, shears, phone, folded, stick, punch, office, mark]) x.group.visible = false;
+  const ef = mint(), umb = heroBrolly(h, weapon, ef);
+  for (const x of [scalpel, compass, rule, brush, long, shears, phone, folded, stick, punch, office, mark, umb]) x.group.visible = false;
   const flask = new THREE.Mesh(mergeGeometries([cyl(0.05, 0.07, 0.11, 0, 0, 0, 8), cyl(0.026, 0.03, 0.05, 0, 0.08, 0)]), inkMat({ color: '#e07820', emissive: '#ff8a20', glow: 1.2 })); flask.position.set(0, -0.06, 0.06); flask.visible = false; h.bones.handL.add(flask);
-  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded, baton: stick, fist: punch, mallet: office, bang: mark }, flask };
+  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded, baton: stick, fist: punch, mallet: office, bang: mark, brolly: umb }, flask };
 }
 
 export function makeBody(look: Look): Body {
@@ -153,6 +157,11 @@ export function makeBody(look: Look): Body {
   if (look === 'punch') return { h, side: 'R', ...punchline(h, put, weapon) };
   if (look === 'stick') return { h, side: 'R', ...stickMan(h, put, weapon) };
   if (look === 'dad') return { h, side: 'R', ...dad(h, put, weapon) };
+  if (look === 'dunce') return { h, side: 'R', ...dunce(h, put, weapon) };
+  if (look === 'teacher') return { h, side: 'R', ...teacher(h, put, weapon) };
+  if (look === 'fuzz') return { h, side: 'R', ...fuzz(h, put, weapon) };
+  if (look === 'weather') return { h, side: 'R', ...weather(h, put, weapon) };
+  if (look === 'coat') return { h, side: 'R', ...gown(h, put, weapon) };
   if (look === 'editor') return { h, side: 'R', ...editor(h, put, weapon) };
   if (look === 'poser') { const q = new Humanoid(true); return { h: q, side: 'L', ...poser(q, put, weapon) }; }
   if (look === 'outtake') { const q = new Humanoid(true); return { h: q, side: 'L', ...outtake(q, put, weapon) }; }
