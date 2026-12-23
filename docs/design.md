@@ -21,7 +21,8 @@ The theme's the same one: what nobody sees still matters. So the last boss isn't
 | Messages on the floor | The Creator's own notes |
 | The Firekeeper | **SCRATCH**, the first scribble of Pip |
 | The fog gate | A page nobody's written on yet |
-| The way's marked by... | His **perspective lines**, still in the sky. They all run to one vanishing point: the boss |
+| The way's marked by... | His **perspective lines**, still in the sky. They all run to one vanishing point: the boss. And, if you ask, somebody's footprints |
+| A homeward bone | A pool of ink where each boss was: down through it, and up by the lamp |
 
 ## The fight, and who it's owed to
 

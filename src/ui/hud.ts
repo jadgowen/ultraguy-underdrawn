@@ -7,12 +7,12 @@ import { icon } from './icons';
 const el = (cls: string, html = '', p?: HTMLElement): HTMLElement => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; p?.append(e); return e; };
 const bar = (cls: string) => `<div class="bar ${cls}"><i class="ghost"></i><i class="fill"></i><i class="hatch"></i></div>`;
 const V = new THREE.Vector3();
-const BIND: Record<string, [string, string]> = { use: ['E', 'A'], heal: ['R', 'X'], shoot: ['F', 'LT'], art: ['G', 'Y'], swap: ['X', '→'], item: ['T', '↑'], next: ['Z', '←'] };
+const BIND: Record<string, [string, string]> = { use: ['E', 'A'], heal: ['R', 'X'], shoot: ['F', 'LT'], art: ['G', 'Y'], swap: ['X', '→'], item: ['T', '↑'], next: ['Z', '←'], way: ['N', '↓'] };
 export class Hud {
   opts = { shake: 1, flash: 1 }; private readonly root = document.getElementById('hud')!; private readonly q = <T extends HTMLElement>(s: string): T => this.root.querySelector<T>(s)!;
   private bossE: [string, string | undefined] | null = null; private bossGhost = 1; private readonly ebs: { e: HTMLElement; f: HTMLElement; p: HTMLElement }[] = []; private pages: string[] = []; private who = ''; reading = false; private readT = 0; private shown = 0; private readonly cache = new Map<HTMLElement, string>();
   constructor() {
-    this.root.innerHTML = `<div class="bars">${bar('hp')}${bar('stam')}${bar('ultra')}<div class="buffs"></div></div><div class="gots"></div><div class="meet"></div><div class="kit"><div class="slot f"><span>${icon('flask')}</span><u></u><b></b></div><div class="slot c"><span>${icon('cells')}</span><u></u><b></b></div><div class="slot i"><span></span><u></u><b></b></div><div class="wpn"><span></span><p></p><small></small></div></div><div class="ink"><em></em><span></span><small>ink</small></div><div class="boss"><p></p>${bar('')}<div class="post"><i></i></div></div><div class="tally"></div><div class="dot"></div><div class="prompt"></div><div class="say"></div><div class="area"></div><div class="banner"></div><div class="item"></div><div class="paper"></div>`;
+    this.root.innerHTML = `<div class="bars">${bar('hp')}${bar('stam')}${bar('ultra')}<div class="buffs"></div></div><div class="gots"></div><div class="meet"></div><div class="kit"><div class="slot f"><span>${icon('flask')}</span><u></u><b></b></div><div class="slot c"><span>${icon('cells')}</span><u></u><b></b></div><div class="slot i"><span></span><u></u><b></b></div><div class="wpn"><span></span><p></p><small></small></div></div><div class="ink"><em></em><span></span><small>ink</small></div><div class="boss"><p></p>${bar('')}<div class="post"><i></i></div></div><div class="tally"></div><div class="dot"></div><div class="prompt"></div><div class="say"></div><div class="area"></div><div class="banner"></div><div class="item"></div><div class="news"></div><div class="paper"></div>`;
     for (let i = 0; i < 6; i++) { const e = el('eb', bar('') + '<div class="post"><i></i></div>', this.root); this.ebs.push({ e, f: e.querySelector('.fill')!, p: e.querySelector('.post i')! }); }
   }
   show(on: boolean): void { this.root.classList.toggle('on', on); }
@@ -24,6 +24,9 @@ export class Hud {
   area(t: string): void { this.once('.area', t); }
   say(t: string): void { this.once('.say', t); }
   item(t: string, d: string): void { this.once('.item', `<h4>${t}</h4><p>${d}</p>`); }
+  /** Where there is to go. */
+  news(t: string, l: { name: string; where: string; side?: boolean }[], brief = false): void { this.once('.news', `<h4>${t}</h4>${l.map((c) => `<div><b>${c.name}</b>${c.side ? '<i>if you like</i>' : ''}<p>${c.where}</p></div>`).join('')}${brief ? '' : `<small><kbd>${BIND.way[this.pad]}</kbd>follow the footprints</small>`}`, brief ? 'brief' : ''); }
+  private pad = 0;
   /** Something small, picked up. */
   got(id: string, name: string, n: number): void { const e = el('got', `${icon(id)}<span>${name}</span>${n > 1 ? `<b>${n}</b>` : ''}`, this.q('.gots')); setTimeout(() => e.remove(), 3600); }
   gain(n: number): void { this.once('.ink em', `+${n}`); this.q('.ink > *').className = 'go'; }
@@ -40,7 +43,7 @@ export class Hud {
   close(): void { this.reading = false; this.q('.paper').classList.remove('on'); }
   private text(e: HTMLElement, t: string): void { if (this.cache.get(e) !== t) { this.cache.set(e, t); e.innerHTML = t; } }
   update(g: Game, dt: number): void {
-    this.cam = g.cam; const p = g.player, i = g.input.pad ? 1 : 0; const sc = (s: string, k: number) => { this.q(s).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
+    this.cam = g.cam; const p = g.player, i = this.pad = g.input.pad ? 1 : 0; const sc = (s: string, k: number) => { this.q(s).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
     this.q('.hp').style.width = `${p.maxHp * 2.7}px`; this.q('.stam').style.width = `${p.maxStam * 2.1}px`; sc('.hp .fill', p.hp / p.maxHp); sc('.hp .ghost', p.ghost / p.maxHp); sc('.stam .fill', p.stam / p.maxStam); sc('.ultra .fill', p.ultra); this.q('.ultra').classList.toggle('full', p.ultra >= 1); const many = g.save.weapons.length > 1; this.text(this.q('.wpn span'), icon(g.save.weapon)); this.text(this.q('.wpn p'), many || p.ultra >= 1 ? p.wp.name : ''); this.text(this.q('.wpn small'), `${many ? `<kbd>${BIND.swap[i]}</kbd>change ` : ''}${p.ultra >= 1 ? `<kbd>${BIND.art[i]}</kbd>${ARTS[g.save.weapon].name.toLowerCase()}` : ''}`);
     this.q('.tally').classList.toggle('on', !!g.margin); if (g.margin) this.text(this.q('.tally'), g.margin.tally);
     this.text(this.q('.f b'), `${p.flasks}`); this.text(this.q('.c b'), `${p.cells}`); this.text(this.q('.f u'), BIND.heal[i]); this.text(this.q('.c u'), BIND.shoot[i]); this.q('.f').classList.toggle('none', !p.flasks); this.q('.c').classList.toggle('none', !p.cells); this.text(this.q('.ink span'), g.save.ink.toLocaleString('en'));

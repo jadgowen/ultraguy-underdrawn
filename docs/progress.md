@@ -37,6 +37,8 @@ Testing note: `fake` keys don't count as held for any time; set `input.since` as
 - [x] The War Fan (its heavy blow sends shots back; A THOUSAND CRANES), the Bone Folder, Sugar Paper
 - [x] A way of carrying each weapon (`CARRY`), a way of standing for each enemy (`WAYS`), and flinches that depend which side it came from (`anims.ts`)
 - [x] Tests split up so they run side by side (`tests/reach-*.test.ts`)
+- [x] Every boss proved reachable in order from a fresh game, three ways round (`tests/onward-*.test.ts`, `tests/progress.test.ts`)
+- [x] What each win opens, said out loud; footprints to follow (N); lights over open doors; a pool of ink back from every boss; Where to next
 
 ## Balance, as it stands (bot, at the level and kit a player would have)
 Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty), so give or take two.
