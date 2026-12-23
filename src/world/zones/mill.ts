@@ -38,6 +38,7 @@ spawns.push(
   { k: 'shaver', x: 130, y: 15, z: 99, yaw: -100, id: 'm8' }, { k: 'eraser', x: 115, y: 15, z: 99, yaw: 90, id: 'm9' }, { k: 'crumb', x: 128, y: 15, z: 102, yaw: 180, id: 'm10' }, { k: 'crumb', x: 126.6, y: 15, z: 102.6, yaw: 180, id: 'm11' }, { k: 'crumb', x: 118, y: 15, z: 102.6, yaw: 180, id: 'm12' }, { k: 'runner', x: 101, y: 15, z: 97.8, yaw: 90, id: 'm13' }, { k: 'shaver', x: 92, y: 15, z: 99.5, yaw: 90, id: 'm14' }, { k: 'folio', x: 134.4, y: 15, z: 102.4, yaw: 180, id: 'f5' },
   { k: 'slate', x: 123, y: 15, z: 127, yaw: 180, id: 'slate' });
 items.push(
+  { id: 't13', kind: 'trinket', tr: 'cog', x: 95.2, y: 15, z: 97 }, { id: 't14', kind: 'trinket', tr: 'magnet', x: 98.8, y: 9, z: 60.8 }, { id: 'o1', kind: 'bag', b: 'filing', n: 3, x: 126.2, y: 9, z: 67.6 }, { id: 'o2', kind: 'bag', b: 'cell', n: 2, x: 104, y: 9, z: 75 }, { id: 'o3', kind: 'bag', b: 'bomb', n: 3, x: 110.8, y: 15, z: 98 }, { id: 'o4', kind: 'bag', b: 'filing', n: 3, x: 135, y: 15, z: 102.8 }, { id: 'o5', kind: 'bag', b: 'gilt', n: 1, x: 89, y: 15, z: 96.8 },
   { id: 't7', kind: 'trinket', tr: 'lens', x: 135.2, y: 15, z: 100 }, { id: 't8', kind: 'trinket', tr: 'nib', x: 126.3, y: 9, z: 75.2 },
   { id: 'l1', kind: 'shard', x: 125.6, y: 9, z: 61.2 }, { id: 'l2', kind: 'flask', x: 134.6, y: 15, z: 98 }, { id: 'l3', kind: 'ink', x: 85.4, y: 9, z: 61.4, n: 1200 }, { id: 'l4', kind: 'cells', x: 111.4, y: 15, z: 95.2 }, { id: 'l5', kind: 'shard', x: 89, y: 15, z: 101 }, { id: 'l6', kind: 'ink', x: 103, y: 9, z: 61.6, n: 900 });
 notes.push(

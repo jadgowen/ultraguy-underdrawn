@@ -1,0 +1,46 @@
+// What goes in the bag: things to throw, things to drink, things to be changed by. All used up when they're used.
+import type { Kind } from '../world/kit';
+export interface ItemDef { name: string; text: string; /** The most he can carry. */ max: number; price?: number; how: 'throw' | 'drink' | 'stuff'; }
+export const ITEMS: Record<string, ItemDef> = {
+  pins: { name: 'Drawing Pins', text: 'Three at once, straight at them. Quick, and they do not have to be close.', max: 20, price: 60, how: 'throw' },
+  bomb: { name: 'Ink Bomb', text: 'Goes off where it lands, all over everybody.', max: 9, price: 180, how: 'throw' },
+  fluid: { name: 'Correction Fluid', text: 'Whoever is in it moves as if they were drying. They are.', max: 6, price: 260, how: 'throw' },
+  match: { name: 'Struck Match', text: 'Sets them alight for a while. Most of them are paper.', max: 9, price: 200, how: 'throw' },
+  gilt: { name: 'Gold Paint', text: 'On the blade. For most of a minute, everything you hit is hit a quarter harder.', max: 5, price: 420, how: 'drink' },
+  varnish: { name: 'Varnish', text: 'Two coats. For most of a minute, everything hurts a third less.', max: 5, price: 420, how: 'drink' },
+  coffee: { name: 'Cold Coffee', text: 'He left it on the desk. Your breath back at once, and faster for a while.', max: 5, price: 220, how: 'drink' },
+  cell: { name: 'Battery', text: 'Puts four cells back in the Ultra Gun.', max: 5, price: 240, how: 'drink' },
+  blue: { name: 'Blue Pencil', text: 'Fills half of the Ultra meter.', max: 4, price: 380, how: 'drink' },
+  plane: { name: 'Paper Plane', text: 'Takes you back to the last lamp, with everything you are carrying. Not out of a boss.', max: 5, price: 320, how: 'drink' },
+  bottle: { name: 'Little Bottle', text: '150 ink, with the top on. Nobody can spill it but you.', max: 99, how: 'drink' },
+  jar: { name: 'Big Jar', text: '900 ink, sealed with wax.', max: 99, how: 'drink' },
+  putty: { name: 'Putty Rubber', text: 'Takes you back to the first line without tearing the page. Every level is yours to put somewhere else, at a lamp.', max: 3, price: 2500, how: 'drink' },
+  filing: { name: 'Steel Filings', text: 'What comes off when an edge goes on. For sharpening, at a lamp.', max: 99, price: 300, how: 'stuff' },
+};
+export const USABLE = Object.keys(ITEMS).filter((k) => ITEMS[k].how !== 'stuff');
+/** What they might have had on them: how likely, and what. */
+export const DROPS: Partial<Record<Kind, [number, string[]]>> = {
+  sketch: [0.3, ['pins', 'pins', 'bottle', 'coffee']], quill: [0.35, ['pins', 'pins', 'blue']], hatcher: [0.4, ['filing', 'filing', 'bottle']], eraser: [0.8, ['filing', 'varnish', 'jar']], blot: [0.18, ['bottle', 'bomb']],
+  stitch: [0.35, ['filing', 'coffee', 'pins']], folio: [1, ['jar', 'gilt', 'plane']], runner: [0.35, ['fluid', 'bottle', 'fluid']], bloom: [0.45, ['coffee', 'varnish', 'blue']], shaver: [0.5, ['filing', 'filing', 'cell']], crumb: [0.2, ['bomb']],
+  still: [0.4, ['filing', 'gilt', 'fluid']], bearer: [0.6, ['gilt', 'varnish', 'filing']], moth: [0.22, ['match', 'blue']], wick: [0.45, ['match', 'match', 'coffee', 'cell']], smudge: [0.4, ['bomb', 'jar', 'filing']],
+};
+export const TEMPER_MAX = 6;
+export const temperCost = (n: number): { filing: number; ink: number } => ({ filing: n + 1, ink: Math.round(220 * (n + 1) ** 1.7) });
+/** How he's painted. Each boss leaves a colour behind; none of them makes any difference, except to how he feels. */
+export interface Coat { name: string; text: string; after?: Kind; main: string; dark?: string }
+export const COATS: Record<string, Coat> = {
+  own: { name: 'His Own', text: 'Orange. Always was.', main: '' },
+  primer: { name: 'Primer', text: 'What goes on before anything else does.', after: 'proof', main: '#b9b4ac' },
+  yellow: { name: 'Pencil Yellow', text: 'HB. Dependable.', after: 'rule', main: '#d8a21c' },
+  blueprint: { name: 'Blueprint', text: 'As he was drawn for the people who would have to build him.', after: 'bleed', main: '#2f62c0' },
+  red: { name: 'Fire Engine', text: 'The other red.', after: 'slate', main: '#c0301c' },
+  gilt: { name: 'Gilded', text: 'For hanging on a wall. He would rather not.', after: 'sitter', main: '#c99a2e' },
+  draft: { name: 'First Draft', text: 'No colour at all. He wears it for a friend.', after: 'first', main: '#cbbd9f' },
+  night: { name: 'Small Hours', text: 'Hard to see, except for the lights.', after: 'lamp', main: '#2a2840' },
+};
+export const STATS = {
+  line: { name: 'Line', about: 'How much there is of you. Life.' }, weight: { name: 'Weight', about: 'How long you can keep it up. Stamina.' },
+  edge: { name: 'Edge', about: 'How deep the blade goes.' }, press: { name: 'Press', about: 'How hard you lean on it. Wears down their nerve, and makes finishing blows worse.' },
+  charge: { name: 'Charge', about: 'The Ultra Gun: how hard it hits, and a cell more every second time.' }, stock: { name: 'Stock', about: 'How heavy the paper is. You are hurt less, and a guard costs less.' },
+  flourish: { name: 'Flourish', about: 'The Ultra meter fills faster, and what it lets go does more.' }, pigment: { name: 'Pigment', about: 'Inkwells and everything in the bag do more.' },
+} as const;

@@ -2,12 +2,12 @@
 import type { Box } from './collide';
 import type { Look } from '../rig/bodies';
 
-export type Mat = 'cutmat' | 'wash1' | 'wash2' | 'wash3' | 'sand' | 'brick' | 'belt' | 'crumbs' | 'page' | 'stone' | 'flag' | 'wood' | 'dark' | 'book' | 'pale' | 'none';
+export type Mat = 'damask' | 'cutmat' | 'wash1' | 'wash2' | 'wash3' | 'sand' | 'brick' | 'belt' | 'crumbs' | 'page' | 'stone' | 'flag' | 'wood' | 'dark' | 'book' | 'pale' | 'none';
 export interface Solid extends Box { m: Mat; deco?: 'facadeN' | 'facadeS' | 'facadeE' | 'facadeW' | 'shelfN' | 'shelfS' | 'shelfE' | 'shelfW'; /** What it stands on, for the dressing. */ floor?: number; /** Each zone's drawn apart, so it needn't be when you're nowhere near. */ zone?: string }
-export type Kind = Look | 'blot' | 'folio' | 'bloom' | 'crumb';
-export type WeaponId = 'edge' | 'scalpel' | 'compass' | 'rule';
+export type Kind = Look | 'blot' | 'folio' | 'bloom' | 'crumb' | 'moth';
+export type WeaponId = 'edge' | 'scalpel' | 'compass' | 'rule' | 'brush' | 'pencil';
 export interface Spawn { k: Kind; x: number; y: number; z: number; yaw: number; idle?: 'slump' | 'stand'; id: string }
-export interface Item { id: string; kind: 'flask' | 'shard' | 'cells' | 'ink' | 'weapon' | 'trinket' | 'corner'; w?: WeaponId; /** Which trinket. */ tr?: string; x: number; y: number; z: number; n?: number }
+export interface Item { id: string; kind: 'flask' | 'shard' | 'cells' | 'ink' | 'weapon' | 'trinket' | 'corner' | 'bag'; w?: WeaponId; /** Which thing for the bag; n of them. */ b?: string; /** Which trinket. */ tr?: string; x: number; y: number; z: number; n?: number }
 export interface Note { x: number; y: number; z: number; text: string }
 
 export interface Area { name: string; x0: number; x1: number; z0: number; z1: number }
@@ -16,9 +16,13 @@ export interface Lamp { id: string; name: string; x: number; y: number; z: numbe
 export interface Gate { id: string; box: Solid; look: 'bars' | 'book' | 'plug'; lever?: { x: number; y: number; z: number }; label: string; said: string; /** What trying it from here gets you. */ shut?: { x: number; y: number; z: number; text: string }; /** Opens (at the door itself) once these are down. */ after?: Kind[] }
 /** A page nobody's written on yet, and who's behind it. */
 export interface Fog { k: Kind; box: Solid; /** Stand here to go in; you come out there. */ at: [number, number, number]; to: [number, number, number]; yaw: number; needs?: (s: { downed: string[] }) => boolean; /** ...and what it says until then. */ text?: string }
+/** A picture you can get into; and out of, at the other end. */
+export interface Picture { id: string; name: string; /** Stand here. */ at: [number, number, number]; to: [number, number, number]; yaw: number; /** Where it hangs, and which way it faces. */ hang: [number, number, number]; face: number; w: number; h: number; look: 'sea' | 'hall' }
+/** A candle somebody might light. */
+export interface Wick { id: string; x: number; y: number; z: number }
 export interface Zone { id: string; x0: number; x1: number; z0: number; z1: number }
 
-export const solids: Solid[] = [], spawns: Spawn[] = [], items: Item[] = [], notes: Note[] = [], areas: Area[] = [], lamps: Lamp[] = [], gates: Gate[] = [], fogs: Fog[] = [], zones: Zone[] = [];
+export const solids: Solid[] = [], spawns: Spawn[] = [], items: Item[] = [], notes: Note[] = [], areas: Area[] = [], lamps: Lamp[] = [], gates: Gate[] = [], fogs: Fog[] = [], zones: Zone[] = [], pictures: Picture[] = [], wicks: Wick[] = [];
 let zone = 'hub';
 export const inZone = (z: Zone): void => { zone = z.id; zones.push(z); };
 export const s = (m: Mat, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, o: Partial<Solid> = {}): Solid => { const b: Solid = { m, x0, x1, y0, y1, z0, z1, zone, ...o }; solids.push(b); return b; };

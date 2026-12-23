@@ -57,3 +57,10 @@ sells things; **NUMBER NINE**, who was never crossed out because the telephone r
 
 Four weapons, each with a moveset and an **Ultra** move (the meter fills by hitting and by last-moment guards): the Edge Blade
 (*Three Strokes*), the Scalpel (*Cross-Hatching*), the Compass (*Full Circle*), the Straightedge (*Draw the Line*). Eleven trinkets, two worn at once.
+
+## The third version: two ways off the path
+Neither is needed to finish. Both are worth it.
+- **The Long Gallery**, off the Terrace. The casts only move when nobody's looking, so it's about where the camera is, not only where he is. One picture goes somewhere: a painted seaside, and out by another frame. At the end, the Sitter, eleven years in one chair, who makes *you* hold still.
+- **The Small Hours**, down from the court. He left a light on and it's been thinking. Dark, and the smudges in it can hardly be hurt until there's a candle lit near them. At the end, the desk, full size, and the Lamp.
+- **Eight stats**: Line (life), Weight (stamina), Edge (cuts), Press (their nerve), Charge (the gun), Stock (what you shrug off), Flourish (the Ultra move), Pigment (inkwells and the bag).
+- **The bag** is for fights you're losing: something to throw, something to drink, something to put on the blade. Nothing in it is needed.

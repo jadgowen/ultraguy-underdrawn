@@ -12,6 +12,16 @@ export const TRINKETS: Record<string, Trinket> = {
   spring: { name: 'Clock Spring', text: 'Breath comes back a quarter faster.' },
   nib: { name: 'Broken Nib', text: 'You hit a fifth harder. So does everybody else.' },
   board: { name: 'Cover Board', text: 'You are hurt a little less by everything.' },
+  setsquare: { name: 'Set Square', text: 'Running cuts hit a third harder.', price: 1200 },
+  thimble: { name: 'Thimble', text: 'Holding a guard costs a third less breath.' },
+  feather: { name: 'Feather', text: 'Dodging costs a third less breath.', price: 1800 },
+  stub: { name: 'Candle Stub', text: 'When there is not much left of you, you hit much harder.' },
+  seal: { name: 'Wax Seal', text: 'The blow that would have finished you does not. Once, until you rest.', price: 3000 },
+  magnet: { name: 'Magnet', text: 'Every third blow you turn at the last moment puts a cell back.' },
+  cog: { name: 'Loose Cog', text: 'Their nerve goes a quarter faster.' },
+  thread: { name: 'Binder\'s Thread', text: 'Finishing somebody off sews you up a little.' },
+  mirror: { name: 'Hand Mirror', text: 'Finishing blows, and cuts from behind, do a third more.' },
+  bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };
 export const CORNERS = 4;
 /** The rest of what the dog's got: once each. */

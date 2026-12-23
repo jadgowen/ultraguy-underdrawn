@@ -14,3 +14,5 @@ export function nineSays(t: Told): string[] {
   ][t.colours];
 }
 export const nineAt = (t: Told): [number, number, number, number] => t.first ? [-4.5, 9, 116, 0.6] : ([[38.8, 3, 24.4, -2.5], [26, 3, 0.5, 1.8], [98.4, 9, 71.5, -1.9], [-3.6, 9, 95.6, 2.6]] as [number, number, number, number][])[t.colours];
+/** A coat stand, with a hat on it, at the door of the Gallery. */
+export const standSays = (down: boolean, met: boolean): string[] => down ? ['She has gone, then. She came past on her own two feet. I offered her the hat.', 'She said: burn it.'] : met ? ['They only move when they think nobody is looking. I have seen it. I have nothing to do but look.', 'If you must fight one, let it come right up to you. They forget themselves, up close.'] : ['Good evening. May I take your coat? No. May I take your sword? No. I ask everybody.', 'The statues are not to be touched. They have been told the same about you. It has not helped.', 'Two gentlemen left these in their pockets, and will not be needing them.'];

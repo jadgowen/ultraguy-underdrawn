@@ -4,3 +4,5 @@ export * from './zones/bindery';
 export * from './zones/wash';
 export * from './zones/mill';
 export * from './zones/verso';
+export * from './zones/gallery';
+export * from './zones/hours';

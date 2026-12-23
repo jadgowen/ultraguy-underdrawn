@@ -4,10 +4,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { type InkMat, inkMat } from '../render/ink';
 import { box, flush, type G, MATS, ni, put, rnd, solid, spire, windowOn } from './brush';
 import { DRESS } from './dress';
-import { millParts, washWater } from './moving';
-import { type Fog, fogs, type Gate, gates, graves, lamps, pencils, solids, type Zone, zones } from './level';
+import { millParts, water, type Water, washWater } from './moving';
+import { type Fog, fogs, pictures, wicks, type Gate, gates, graves, lamps, pencils, solids, type Zone, zones } from './level';
 
-export interface City { group: THREE.Group; zones: { z: Zone; g: THREE.Group }[]; gates: { g: Gate; m: THREE.Group; k: number }[]; fogs: { f: Fog; m: THREE.Mesh }[]; rose: InkMat[]; lamps: { root: THREE.Group; glow: InkMat; id: string; x: number; y: number; z: number }[]; portrait: THREE.Mesh; ink: THREE.Mesh; sheets: THREE.Mesh[]; wash: ReturnType<typeof washWater>; mill: ReturnType<typeof millParts> }
+export interface City { group: THREE.Group; zones: { z: Zone; g: THREE.Group }[]; gates: { g: Gate; m: THREE.Group; k: number }[]; fogs: { f: Fog; m: THREE.Mesh }[]; rose: InkMat[]; lamps: { root: THREE.Group; glow: InkMat; id: string; x: number; y: number; z: number }[]; portrait: THREE.Mesh; ink: THREE.Mesh; sheets: THREE.Mesh[]; wash: ReturnType<typeof washWater>; mill: ReturnType<typeof millParts>; pictures: THREE.Mesh[]; wicks: { id: string; x: number; y: number; z: number; flame: THREE.Mesh }[]; sea: Water }
 
 export function buildCity(): City {
   const group = new THREE.Group();
@@ -33,7 +33,7 @@ export function buildCity(): City {
   for (let i = 0; i < 120; i++) { const [x0, x1, z0, z1, y] = ([[-6, 6, -9, 9, 0], [-12, 12, 25, 45, 3], [16, 66, 35, 43, 3], [27, 39, 13, 25, 3], [53, 73, 59, 79, 9], [-13, 12, 50, 81, 3], [-16, 16, 100, 139, 9]] as const)[i % 7]; put('page', ni(new THREE.PlaneGeometry(0.3, 0.42).rotateX(-Math.PI / 2 + (rnd() - 0.5) * 0.15).rotateY(rnd() * 6).translate(x0 + rnd() * (x1 - x0), y + 0.03 + rnd() * 0.02, z0 + rnd() * (z1 - z0)))); }
   // ink runs down the walls
   // out over the ink: the rest of the city, further and further from finished
-  for (let i = 0; i < 150; i++) { const a = rnd() * 6.283, r = 90 + rnd() * 130, x = 20 + Math.cos(a) * r, z = 65 + Math.sin(a) * r, w = 4 + rnd() * 9, h = 6 + rnd() * 30; if (x > -84 && x < 160 && z > -110 && z < 158) continue; put('dark', box(x - w / 2, x + w / 2, -16, h, z - w / 2, z + w / 2)); if (rnd() < 0.6) spire(x, h, z, w * 0.18, w); if (rnd() < 0.4) for (const s of [-1, 1]) spire(x + (s * w) / 2, h - 2, z - w / 2, w * 0.09, w * 0.6); }
+  for (let i = 0; i < 150; i++) { const a = rnd() * 6.283, r = 90 + rnd() * 130, x = 20 + Math.cos(a) * r, z = 65 + Math.sin(a) * r, w = 4 + rnd() * 9, h = 6 + rnd() * 30; if (x > -84 && x < 160 && z > -110 && z < 175) continue; put('dark', box(x - w / 2, x + w / 2, -16, h, z - w / 2, z + w / 2)); if (rnd() < 0.6) spire(x, h, z, w * 0.18, w); if (rnd() < 0.4) for (const s of [-1, 1]) spire(x + (s * w) / 2, h - 2, z - w / 2, w * 0.09, w * 0.6); }
   flush(group);
   const zs: City['zones'] = []; for (const z of zones) if (z.id !== 'hub') { const zg = new THREE.Group(); for (const b of solids) if (b.zone === z.id) solid(b); DRESS[z.id]?.(zg); flush(zg); group.add(zg); zs.push({ z, g: zg }); }
 
@@ -65,6 +65,18 @@ export function buildCity(): City {
   const sheets: THREE.Mesh[] = []; for (const [x, y, z, w, h, r] of [[21, 9.5, 39, 2.4, 3.6, 0], [34, 10, 39.5, 3, 4.2, 0.1], [44, 9, 38, 2.2, 3.4, -0.1], [-6, 8.5, 45.7, 2.6, 4.4, Math.PI / 2], [6, 8.5, 45.7, 2.6, 4.4, Math.PI / 2], [-16.6, 19, 116, 0.1, 0.1, 0], [-7, 9, 60, 2, 3, 0.3]] as const) { const g2 = new THREE.PlaneGeometry(w, h, 8, 12).rotateY(Math.PI / 2 + r); const m = new THREE.Mesh(g2, inkMat({ color: '#c9bc9c', pattern: 'page', side: THREE.DoubleSide })); m.position.set(x, y, z); m.castShadow = true; m.userData.p0 = (g2.attributes.position.array as Float32Array).slice(); m.userData.h = h; sheets.push(m); group.add(m); }
   const ropes: G[] = []; for (const [x, y] of [[21, 11.3], [34, 12.1], [44, 10.7]]) ropes.push(ni(new THREE.CylinderGeometry(0.025, 0.025, 10, 4).rotateX(Math.PI / 2).translate(x, y, 39))); group.add(new THREE.Mesh(mergeGeometries(ropes), MATS.iron));
   const at = (id: string) => zs.find((q) => q.z.id === id)!.g;
-  return { group, wash: washWater(at('wash')), mill: millParts(at('mill')), zones: zs, gates: gs, fogs: fg, rose, lamps: ls, portrait, ink, sheets };
+  return { group, wash: washWater(at('wash')), mill: millParts(at('mill')), pictures: pictures.map((q) => picture(q, at('gallery'), at('picture'))), wicks: wicks.map((w) => candle(w, at('hours'))), sea: water(at('picture'), -90, 150, -520, -300, -0.75), zones: zs, gates: gs, fogs: fg, rose, lamps: ls, portrait, ink, sheets };
 }
 
+const PAINT = `varying vec2 v; uniform float t,sea; float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec2 p=v*vec2(5.,4.); vec2 q=p+vec2(n(p*2.+t*.2),n(p*2.+7.-t*.17))*.22-.11; float d=n(floor(q*vec2(9.,22.)+n(q*5.)*2.)*.7); vec3 a=mix(vec3(.98,.86,.66),vec3(.42,.66,.78),smoothstep(1.7,4.,q.y+d*.5)); float s=step(q.y+n(vec2(q.x*2.,t*.3))*.08,1.75); a=mix(a,mix(vec3(.12,.34,.46),vec3(.3,.62,.66),d),s); a=mix(a,vec3(.93,.8,.55)*(.85+.2*d),step(q.y,.62+.2*sin(q.x*1.1))); float sun=smoothstep(.36,.32,length(q-vec2(3.6,2.9))); a=mix(a,vec3(1.,.95,.7),sun);
+ vec3 b=mix(vec3(.24,.1,.14),vec3(.45,.2,.24),d); b=mix(b,vec3(.35,.24,.14)*(.7+.5*d),step(q.y,1.1)); float w=step(abs(q.x-2.5),.62)*step(1.1,q.y)*step(q.y,2.9); b=mix(b,vec3(1.,.82,.5),w); vec3 c=mix(b,a,sea); c*=.85+.3*d; gl_FragColor=vec4(c*1.15,1.); }`;
+/** A picture that's deeper than it looks. */
+function picture(q: (typeof pictures)[number], ga: THREE.Group, pi: THREE.Group): THREE.Mesh {
+  const g = q.hang[2] < -300 ? pi : ga, m = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, sea: { value: q.look === 'sea' ? 1 : 0 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: PAINT })); m.position.set(...q.hang); m.rotation.y = q.face; m.translateZ(0.06); g.add(m); const b = (w: number, h: number, x: number, y: number, d = 0.36) => ni(new THREE.BoxGeometry(w, h, d).translate(x, y, 0.06)); const f = new THREE.Mesh(mergeGeometries([b(q.w + 0.9, 0.45, 0, q.h / 2 + 0.2), b(q.w + 0.9, 0.45, 0, -q.h / 2 - 0.2), b(0.45, q.h, q.w / 2 + 0.2, 0), b(0.45, q.h, -q.w / 2 - 0.2, 0), ...[-1, 1].flatMap((x) => [-1, 1].map((y) => ni(new THREE.SphereGeometry(0.36, 12, 8).translate(x * (q.w / 2 + 0.2), y * (q.h / 2 + 0.2), 0.12))))]), MATS.leaf); f.position.set(...q.hang); f.rotation.y = q.face; f.castShadow = true; g.add(f); return m;
+}
+/** As tall as he is, on an iron saucer. */
+function candle(w: { id: string; x: number; y: number; z: number }, g: THREE.Group): { id: string; x: number; y: number; z: number; flame: THREE.Mesh } {
+  const add = (m: THREE.Material, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.position.set(w.x, w.y, w.z); x.castShadow = true; g.add(x); return x; }; add(MATS.iron, ni(new THREE.CylinderGeometry(0.62, 0.45, 0.12, 20).translate(0, 0.06, 0)), ni(new THREE.TorusGeometry(0.6, 0.05, 6, 22).rotateX(Math.PI / 2).translate(0, 0.13, 0))); add(MATS.pale, ni(new THREE.CylinderGeometry(0.24, 0.28, 1.35, 14).translate(0, 0.75, 0)), ...[0, 1, 2, 3, 4, 5, 6].map((i) => ni(new THREE.SphereGeometry(1, 7, 6).scale(0.06, 0.12 + 0.18 * Math.abs(Math.sin(i * 3)), 0.06).translate(Math.cos(i * 0.9) * 0.24, 1.25 - 0.15 * Math.abs(Math.sin(i * 3)), Math.sin(i * 0.9) * 0.24)))); add(MATS.lead, ni(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 5).translate(0, 1.48, 0)));
+  const flame = add(inkMat({ color: '#ffc060', emissive: '#ff9a20', glow: 3 }), ni(new THREE.SphereGeometry(1, 10, 8).scale(0.1, 0.2, 0.1).translate(0, 1.7, 0)), ni(new THREE.ConeGeometry(0.06, 0.26, 8).translate(0, 1.94, 0))); flame.castShadow = false; return { ...w, flame };
+}

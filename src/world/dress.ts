@@ -1,7 +1,8 @@
 // What each zone has standing about in it besides its walls.
 import * as THREE from 'three';
-import { box, litter, ni, put, rnd, spire } from './brush';
-import { belts, PRESS, presses } from './level';
+import { box, hang, litter, ni, put, rnd, spire } from './brush';
+import { belts, plinths, PRESS, presses } from './level';
+const ell = (rx: number, ry: number, rz: number, x: number, y: number, z: number) => ni(new THREE.SphereGeometry(1, 12, 9).scale(rx, ry, rz).translate(x, y, z)); const cyl = (a: number, b: number, h: number, x: number, y: number, z: number, n = 12) => ni(new THREE.CylinderGeometry(a, b, h, n).translate(x, y + h / 2, z));
 
 export const DRESS: Record<string, (g: THREE.Group) => void> = {
   bindery() {
@@ -40,6 +41,43 @@ export const DRESS: Record<string, (g: THREE.Group) => void> = {
     for (let i = 0; i < 90; i++) { const [x0, x1, z0, z1, y] = ([[84, 99, 60, 76, 9], [121, 127, 60, 76, 9], [110, 136, 94, 104, 15], [88, 96, 96, 102, 15]] as const)[i % 4]; put('crumbs', ni(new THREE.IcosahedronGeometry(0.05 + rnd() * 0.1, 0).scale(1, 0.6, 1.7).rotateY(rnd() * 6).translate(x0 + rnd() * (x1 - x0), y + 0.04, z0 + rnd() * (z1 - z0)))); }
     // the slate's frame: a blackboard, laid flat over nothing
     for (const [x, z] of [[107.5, 105.5], [138.5, 105.5], [107.5, 136.5], [138.5, 136.5]]) spire(x, 16.2, z, 0.8, 7); put('wood', box(106.9, 108, 16.2, 16.5, 105, 137.2), box(138, 139.1, 16.2, 16.5, 105, 137.2), box(107, 139, 16.2, 16.5, 136, 137.2));
+  },
+  gallery() {
+    // pictures, floor to nearly ceiling, the way they used to
+    const row = (d: string, a0: number, a1: number, p: number, skip: [number, number][] = []) => { for (let a = a0 + 1.4; a < a1 - 1; ) { const w = 1.3 + rnd() * 1.9, c = a + w / 2; if (c + w / 2 > a1 - 0.5) break; if (!skip.some(([x, y]) => c + w / 2 > x && c - w / 2 < y)) { hang(d, c, 11.4 + rnd() * 0.3, p, w, 1.4 + rnd() * 1.1); if (rnd() < 0.8) hang(d, c, 14.6 + rnd() * 0.5, p, w * (0.7 + rnd() * 0.4), 1.2 + rnd() * 1.2); if (rnd() < 0.5) hang(d, c, 17.7 + rnd() * 0.4, p, w * 0.8, 1.3); } a += w + 0.9 + rnd() * 0.6; } };
+    row('E', 82, 94, 56); row('E', 98, 106, 56); row('E', 108, 121, 56); row('W', 82, 106, 70); row('W', 107, 121, 70, [[113, 120]]); row('E', 88, 106, 34, [[93, 101]]); row('S', 35, 53, 106, [[42, 47]]); row('N', 35, 53, 88); row('N', 48, 60, 122); row('N', 66, 78, 122); row('E', 124, 151, 48); row('W', 124, 151, 78); row('S', 48, 78, 152);
+    // dado, cornice, and a rail you're not to cross
+    for (const [x0, x1, z0, z1] of [[56, 56.12, 82, 94], [56, 56.12, 98, 121], [69.88, 70, 82, 121], [34, 34.12, 88, 106], [48, 48.12, 122, 152], [77.88, 78, 122, 152], [48, 78, 151.88, 152]]) { put('dark', box(x0, x1, 9, 9.9, z0, z1)); put('leaf', box(x0, x1, 9.9, 10, z0, z1), box(x0, x1, 20.2, 20.7, z0, z1)); }
+    for (const [x, z] of [[57.6, 84], [57.6, 88], [57.6, 104], [68.4, 91], [68.4, 100], [68.4, 104]]) { put('leaf', cyl(0.05, 0.05, 1, x, 9, z, 8), cyl(0.2, 0.22, 0.05, x, 9, z), ell(0.08, 0.08, 0.08, x, 10.04, z)); }
+    // casts. These ones are only casts
+    plinths.forEach(([x, z], i) => { const y = 9.9, q = i * 1.9; if (i % 3 === 0) { put('marble', cyl(0.18, 0.24, 0.16, x, y, z), ell(0.22, 0.17, 0.15, x, y + 0.3, z), cyl(0.07, 0.09, 0.16, x, y + 0.38, z), ell(0.15, 0.2, 0.17, x, y + 0.7, z), ell(0.16, 0.1, 0.17, x, y + 0.82, z - 0.02)); return; } if (i === 8) { put('marble', cyl(0.3, 0.36, 0.2, x, y, z), ell(0.5, 0.42, 0.3, x, y + 0.6, z), cyl(0.12, 0.12, 0.5, x - 0.2, y + 0.8, z), ell(0.24, 0.3, 0.26, x - 0.24, y + 1.45, z)); return; } const c = Math.cos(q) * 0.1, s = Math.sin(q) * 0.1; put('marble', ell(0.12, 0.42, 0.12, x - 0.1, y + 0.42, z), ell(0.12, 0.42, 0.12, x + 0.1, y + 0.42, z + 0.05), ell(0.23, 0.2, 0.18, x + c, y + 0.92, z), ell(0.24, 0.27, 0.17, x + c * 1.4, y + 1.25, z + s), ell(0.12, 0.16, 0.13, x + c * 2, y + 1.68, z + s), ni(new THREE.CapsuleGeometry(0.065, 0.5, 4, 8).rotateZ(i % 2 ? 2.5 : 0.5).translate(x + c * 1.4 + 0.3, y + (i % 2 ? 1.58 : 1.14), z)), ni(new THREE.CapsuleGeometry(0.065, 0.36, 4, 8).rotateZ(-0.4).translate(x + c * 1.4 - 0.27, y + 1.18, z)), cyl(0.07, 0.09, 0.22, x + c * 1.7, y + 1.42, z + s), cyl(0.2, 0.34, 0.75, x, y, z)); });
+    // the cloakroom
+    put('wood', cyl(0.05, 0.06, 2, 57.1, 9, 86.2, 8), cyl(0.32, 0.36, 0.08, 57.1, 9, 86.2), ...[0, 1, 2, 3].map((i) => ni(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6).rotateZ(1).translate(0.22, 1.8, 0).rotateY(i * 1.571).translate(57.1, 9, 86.2)))); put('book4', ell(0.24, 0.42, 0.16, 57.36, 10.2, 86.3)); put('lead', cyl(0.27, 0.27, 0.04, 57.1, 11.02, 86.2, 18), cyl(0.16, 0.17, 0.26, 57.1, 11.04, 86.2, 16));
+    // the stores: pictures with their faces to the wall
+    for (let i = 0; i < 14; i++) { const x = i < 8 ? 38.4 + i * 0.16 : 49.6 - (i - 8) * 0.16, h = 1.4 + rnd() * 1.4, z = i < 8 ? 111.6 : 114.6; put(i % 2 ? 'gilt' : 'wood', ni(new THREE.BoxGeometry(0.07, h, 1.1 + rnd()).translate(0, h / 2, 0).rotateZ(i < 8 ? 0.16 : -0.16).translate(x, 9, z))); }
+    // the studio: her chair, his easel, and a north light
+    put('wood', box(61.6, 64.4, 9, 9.35, 142.6, 145.2)); put('book4', box(62.2, 63.8, 9.35, 9.9, 143.2, 144.4), box(62.2, 63.8, 9.9, 11.6, 144.2, 144.5)); put('leaf', box(62.1, 62.25, 9.35, 11.8, 144.2, 144.5), box(63.75, 63.9, 9.35, 11.8, 144.2, 144.5), box(62.1, 63.9, 11.6, 11.9, 144.2, 144.5));
+    for (const s of [-1, 1]) put('wood', ni(new THREE.BoxGeometry(0.1, 3.4, 0.1).rotateZ(s * 0.18).translate(52.4 + s * 0.5, 10.6, 149))); put('wood', box(51.4, 53.4, 10.1, 10.2, 148.8, 149.1)); put('page', box(51.5, 53.3, 10.2, 12.4, 148.94, 149)); put('petal', box(64, 78, 17, 20, 151.7, 151.85)); for (const [x, z] of [[47, 121.6], [79, 121.6], [47, 153], [79, 153], [71, 81.4], [55, 107], [71, 107], [33, 87], [33, 107]]) spire(x, 21, z, 0.6, 5); litter(16, 49, 77, 9, 124, 150);
+  },
+  picture() {
+    // paint, not water; huts, boats, and one lighthouse
+    for (const [x, z, k] of [[17, -363, 'book4'], [20.4, -363, 'blue'], [39.6, -363, 'yellow'], [43, -363, 'book5']] as const) put(k, ni(new THREE.ConeGeometry(1.9, 1.2, 4).rotateY(Math.PI / 4).translate(x, 3.1, z))); for (const [x, z] of [[19, -371], [41, -379], [24, -379], [36.4, -367]]) { put('wood', cyl(0.05, 0.05, 2.5, x, 0, z, 6)); put(x > 30 ? 'petal' : 'blue', ni(new THREE.ConeGeometry(1.5, 0.6, 12).translate(x, 2.6, z))); }
+    for (const [x, z] of [[28.5, -384], [31.5, -384], [28.5, -390], [31.5, -390], [24.2, -396.4], [35.8, -396.4], [24.2, -405.8], [35.8, -405.8], [32.2, -411.6], [34.4, -411.6], [16, -399.8], [20, -401.8]]) put('wood', box(x - 0.14, x + 0.14, -16, 1.1, z - 0.14, z + 0.14));
+    for (const [x, z, a] of [[-14, -380, 0.4], [62, -396, -0.6], [74, -372, 0.2], [-30, -420, 1]]) { put('book4', ni(new THREE.SphereGeometry(1, 12, 8, 0, 6.3, 1.57, 1.57).scale(1.1, 1.3, 3.2).rotateY(a).translate(x, 0, z))); put('wood', cyl(0.07, 0.07, 6, x, -0.6, z, 6)); const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(2.6, 0); s.lineTo(0, 4.6); s.closePath(); put('page', ni(new THREE.ShapeGeometry(s).rotateY(a + 1.571).translate(x, 0.8, z))); }
+    for (let i = 0; i < 7; i++) put(i % 2 ? 'marble' : 'book4', ni(new THREE.CylinderGeometry(1.9 - i * 0.12 - 0.12, 1.9 - i * 0.12, 1.7, 20).translate(38.5, 13.8 + i * 1.7, -438))); put('glow', cyl(0.9, 0.9, 1.3, 38.5, 24.8, -438)); put('lead', ni(new THREE.ConeGeometry(1.3, 1.1, 14).translate(38.5, 26.6, -438)));
+    for (let i = 0; i < 26; i++) { const a = rnd() * 6.283, r = 60 + rnd() * 40, x = 30 + Math.cos(a) * r, z = -400 + Math.sin(a) * r, h = 3 + rnd() * 9; put(i % 3 ? 'wash1' : 'wash3', ni(new THREE.SphereGeometry(1, 10, 6).scale(6 + rnd() * 10, h, 5 + rnd() * 6).translate(x, -2, z))); } for (let i = 0; i < 9; i++) { const x = 5 + rnd() * 55, y = 9 + rnd() * 9, z = -430 + rnd() * 60; for (const s of [-1, 1]) put('page', ni(new THREE.PlaneGeometry(0.8, 0.2).rotateX(-1.2).rotateZ(s * 0.5).translate(x + s * 0.36, y, z))); }
+    for (let i = 0; i < 26; i++) { const x = 15 + rnd() * 30, z = -383 + rnd() * 20; put('marble', ell(0.09, 0.05, 0.12, x, 0.03, z)); }
+  },
+  hours() {
+    litter(16, -26, -11, 0, -11, 1); litter(20, -71, -51, 0, -19, 3); litter(20, -71, -45, 0, -57, -39); litter(10, -33, -15, 5, -53, -43);
+    // street lamps, all of them out
+    for (const [x, z, y] of [[-30, -2.6, 0], [-36, -9.4, 0], [-48.6, -2.6, 0], [-66, 3.2, 0], [-51, -12, 0], [-71, -50, 0], [-46, -57, 0], [-33, -53, 5]]) { put('iron', cyl(0.07, 0.11, 3.8, x, y, z, 8), cyl(0.2, 0.24, 0.25, x, y, z), ni(new THREE.CylinderGeometry(0.22, 0.12, 0.5, 6).translate(x, y + 4, z)), ni(new THREE.ConeGeometry(0.28, 0.24, 6).translate(x, y + 4.36, z))); }
+    // windows: somebody's always up
+    for (const [d, a, y, p] of [['E', -13, 7, -72], ['E', -4, 9, -72], ['W', -15, 8, -50], ['E', -46, 6, -72], ['E', -54, 9, -72], ['N', -50, 7, -58], ['N', -63, 8.4, -58], ['S', -30, 9.4, -42], ['W', -49, 9.6, -14], ['N', -16, 6, -12], ['S', -20, 7, 2]] as const) { const lit = a === -4 || a === -54 || a === -20; const g = (w: number, h: number, o: number) => { const q = new THREE.BoxGeometry(w, h, 0.1).translate(0, 0, o); q.rotateY({ N: 0, S: Math.PI, E: Math.PI / 2, W: -Math.PI / 2 }[d]); return ni(d === 'N' || d === 'S' ? q.translate(a, y, p) : q.translate(p, y, a)); }; put('pale', g(1.7, 2.5, 0.03)); put(lit ? 'glow' : 'hole', g(1.4, 2.2, 0.06)); put('iron', g(0.07, 2.2, 0.1), g(1.4, 0.07, 0.1)); }
+    // the blotter: green, and stained in rings
+    put('cutmat', box(-70.6, -45.4, 0, 0.02, -56.6, -39.4)); for (const [x, z, r] of [[-64, -52, 1.6], [-54, -43, 2.1], [-50, -54, 1.2], [-58.6, -47.6, 2.8]]) put('lead', ni(new THREE.TorusGeometry(r, 0.09, 4, 40).rotateX(Math.PI / 2).scale(1, 0.1, 1).translate(x, 0.03, z)));
+    // the desk: a cup, a pile, the pencils in their jar, and what he was working on
+    put('page', ni(new THREE.PlaneGeometry(9, 12).rotateX(-Math.PI / 2).rotateY(0.18).translate(-26, 5.012, -70))); put('page', ni(new THREE.PlaneGeometry(6, 8).rotateX(-Math.PI / 2).rotateY(-0.5).translate(-18, 5.02, -63))); put('marble', cyl(1.6, 1.3, 3, -42.4, 5, -62, 26), ni(new THREE.TorusGeometry(0.9, 0.2, 8, 20).translate(-44, 6.6, -62))); put('lead', cyl(1.45, 1.45, 0.05, -42.4, 7.8, -62, 24)); put('book2', cyl(2, 2, 4.4, -7, 5, -72, 24)); for (const [x, z, r] of [[-7.6, -72.6, 0.42], [-6.2, -71.5, 0.4], [-7.4, -71, 0.36], [-6.4, -73, 0.38]]) spire(x, 6, z, r, 8 + rnd() * 2); put('book4', box(-34, -26, 5, 6.2, -89.4, -86.4)); put('book1', box(-33, -25.6, 6.2, 7.6, -89.2, -86.4)); put('book3', box(-34.4, -27, 7.6, 8.5, -89.4, -86.6)); for (const [x, z] of [[-40, -85], [-10, -85], [-40, -57], [-10, -57]]) spire(x, 6.4, z, 0.5, 3);
   },
   verso() {
     // everything he crossed out, seen from behind

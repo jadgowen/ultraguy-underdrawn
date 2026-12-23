@@ -33,6 +33,7 @@ spawns.push(
   { k: 'quill', x: 81.5, y: 2.6, z: -33, yaw: -90, id: 'd9' }, { k: 'runner', x: 78, y: 2.6, z: -36, yaw: -90, id: 'd10' }, { k: 'bloom', x: 81.5, y: 2.6, z: -48, yaw: 0, id: 'd11' }, { k: 'hatcher', x: 77, y: 2.6, z: -50, yaw: 30, id: 'd12' }, { k: 'folio', x: 69.5, y: 2.6, z: -56.8, yaw: 0, id: 'f4' },
   { k: 'bleed', x: 30, y: 0, z: -70, yaw: 90, id: 'bleed' });
 items.push(
+  { id: 'jb1', kind: 'bag', b: 'fluid', n: 2, x: 41, y: 3, z: -7 }, { id: 'jb2', kind: 'bag', b: 'filing', n: 2, x: 59, y: 0, z: -15 }, { id: 'jb3', kind: 'bag', b: 'jar', n: 1, x: 65, y: 2.6, z: -37.2 }, { id: 'jb4', kind: 'bag', b: 'varnish', n: 2, x: 75.6, y: 2.6, z: -52.4 }, { id: 'jb5', kind: 'bag', b: 'filing', n: 2, x: 65.2, y: 0, z: -61 },
   { id: 't5', kind: 'trinket', tr: 'carbon', x: 58.8, y: 2.6, z: -31 }, { id: 't6', kind: 'trinket', tr: 'board', x: 65, y: 0, z: -53.2 }, { id: 'n3', kind: 'corner', x: 15.2, y: 0, z: -38.8 },
   { id: 'k1', kind: 'shard', x: 19.4, y: 2.6, z: -22 }, { id: 'k2', kind: 'flask', x: 23.4, y: 2.6, z: -41 }, { id: 'k3', kind: 'ink', x: 45, y: 2.6, z: -24.8, n: 800 }, { id: 'k4', kind: 'cells', x: 82, y: 2.6, z: -38 }, { id: 'k5', kind: 'shard', x: 76, y: 2.6, z: -46.9 }, { id: 'k6', kind: 'ink', x: 16, y: 0, z: -16, n: 600 });
 notes.push(

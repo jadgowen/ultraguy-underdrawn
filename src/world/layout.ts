@@ -9,7 +9,7 @@ inZone({ id: 'hub', x0: -20, x1: 75, z0: -12, z1: 142 });
 ground(-7, 7, 0, -10, 10); s('stone', -9, -7, DEEP, 9, -12, 12); s('stone', 7, 9, DEEP, 9, -12, 12); s('stone', -9, 9, DEEP, 11, -12, -10); s('stone', -9, -2.5, DEEP, 9, 10, 23); s('stone', 2.5, 9, DEEP, 9, 10, 23);
 ground(-2.5, 2.5, 0, 10, 18); stairsZ(-2.5, 2.5, 18, 24, 0, 3, 10);
 // B. Margin Court
-ground(-13, 13, 3, 24, 46); s('stone', -14, -2.5, DEEP, 11, 23, 24); s('stone', 2.5, 14, DEEP, 11, 23, 24); s('stone', -20, -13, DEEP, 15, 23, 38, { deco: 'facadeE' }); s('stone', -20, -13, DEEP, 15, 41, 48, { deco: 'facadeE' }); s('stone', -20, -13, 7.5, 15, 38, 41); ground(-20, -13, 3, 38, 41);
+ground(-13, 13, 3, 24, 46); s('stone', -14, -13, DEEP, 20, 23, 24); s('stone', -10, -9, DEEP, 20, 23, 24); s('stone', -9, -2.5, DEEP, 11, 23, 24); s('stone', -13, -10, 7.5, 20, 23, 24); s('stone', 2.5, 14, DEEP, 11, 23, 24); s('stone', -20, -13, DEEP, 15, 23, 38, { deco: 'facadeE' }); s('stone', -20, -13, DEEP, 15, 41, 48, { deco: 'facadeE' }); s('stone', -20, -13, 7.5, 15, 38, 41); ground(-20, -13, 3, 38, 41);
 s('stone', 13, 15, DEEP, 12, 24, 36, { deco: 'facadeW' }); s('stone', 13, 15, DEEP, 12, 42, 46); s('stone', -14, -2.5, DEEP, 12, 46, 48, { deco: 'facadeS' }); s('stone', 2.5, 15, DEEP, 12, 46, 48, { deco: 'facadeS' }); s('stone', -2.5, 2.5, 8, 12, 46, 48);
 ground(-2.5, 2.5, 3, 46, 48); s('stone', 13, 15, 8.4, 12, 36, 42); ground(13, 15, 3, 36, 42);
 // C. Ruled Street
@@ -18,7 +18,7 @@ s('stone', 65, 68, DEEP, 15, 44, 58, { deco: 'facadeW' }); s('stone', 15, 57, DE
 ground(31, 35, 3, 26, 34); ground(26, 40, 3, 12, 26); s('stone', 24, 26, DEEP, 11, 10, 28); s('stone', 40, 42, DEEP, 11, 10, 28); s('stone', 24, 31, DEEP, 12, 10, 12, { deco: 'facadeN' }); s('stone', 35, 42, DEEP, 12, 10, 12, { deco: 'facadeN' }); s('stone', 31, 35, 7.6, 12, 10, 12); ground(31, 35, 3, 10, 12);
 stairsZ(57, 65, 44, 58, 3, 9, 20);
 // D. The Terrace
-ground(52, 74, 9, 58, 80); s('stone', 52, 57, DEEP, 10.1, 57.4, 58); s('stone', 65, 74.6, DEEP, 16, 57, 58, { deco: 'facadeN' }); s('stone', 74, 74.6, DEEP, 10.1, 58, 66.4); s('stone', 74, 74.6, DEEP, 10.1, 69.6, 80); s('stone', 74, 74.6, DEEP, 9, 66.4, 69.6); s('stone', 52, 74.6, DEEP, 10.1, 80, 80.6); s('stone', 51.4, 52, DEEP, 10.1, 57.4, 67.2); s('stone', 51.4, 52, DEEP, 10.1, 69.8, 80.6);
+ground(52, 74, 9, 58, 80); s('stone', 52, 57, DEEP, 10.1, 57.4, 58); s('stone', 65, 74.6, DEEP, 16, 57, 58, { deco: 'facadeN' }); s('stone', 74, 74.6, DEEP, 10.1, 58, 66.4); s('stone', 74, 74.6, DEEP, 10.1, 69.6, 80); s('stone', 74, 74.6, DEEP, 9, 66.4, 69.6); s('stone', 52, 60.5, DEEP, 10.1, 80, 80.6); s('stone', 64.5, 74.6, DEEP, 10.1, 80, 80.6); s('stone', 51.4, 52, DEEP, 10.1, 57.4, 67.2); s('stone', 51.4, 52, DEEP, 10.1, 69.8, 80.6);
 // E. The ruler bridge
 s('wood', 30, 52, 8.55, 9, 67.2, 69.8);
 // F. Compass Tower: in at the top, down round the inside, out at the bottom
@@ -63,6 +63,7 @@ spawns.push(
 items.push(
   { id: 'i1', kind: 'flask', x: 33, y: 3, z: 13.4 }, { id: 'i2', kind: 'shard', x: 72.4, y: 9, z: 60 }, { id: 'i3', kind: 'cells', x: 16, y: 3, z: 76.6 }, { id: 'i4', kind: 'ink', x: 66.6, y: 3, z: 35.6, n: 150 }, { id: 'i5', kind: 'shard', x: -12, y: 3, z: 80 }, { id: 'i6', kind: 'ink', x: 28.6, y: 9, z: 61.4, n: 250 }, { id: 'i7', kind: 'flask', x: 11, y: 3, z: 50 },
   { id: 't1', kind: 'trinket', tr: 'pin', x: 53.4, y: 9, z: 59.4 }, { id: 'n1', kind: 'corner', x: 73, y: 9, z: 79 },
+  { id: 'g1', kind: 'bag', b: 'pins', n: 6, x: -5.6, y: 0, z: 2 }, { id: 'g2', kind: 'bag', b: 'bomb', n: 2, x: 34.2, y: 3, z: 28 }, { id: 'g3', kind: 'bag', b: 'filing', n: 2, x: 63.4, y: 3, z: 42.8 }, { id: 'g4', kind: 'bag', b: 'match', n: 3, x: 53.2, y: 9, z: 74 }, { id: 'g5', kind: 'bag', b: 'coffee', n: 2, x: 15, y: 3, z: 69 }, { id: 'g6', kind: 'bag', b: 'varnish', n: 1, x: -12.6, y: 3, z: 50 }, { id: 'g7', kind: 'bag', b: 'filing', n: 1, x: 9.8, y: 3, z: 80 }, { id: 'g8', kind: 'bag', b: 'plane', n: 1, x: 12, y: 3, z: 26 }, { id: 'g9', kind: 'bag', b: 'putty', n: 1, x: -15.6, y: 9, z: 138 },
   { id: 'w1', kind: 'weapon', w: 'scalpel', x: 38.6, y: 3, z: 13.6 }, { id: 'w2', kind: 'weapon', w: 'compass', x: 28.6, y: 9, z: 76.6 },
 
 );

@@ -1,7 +1,7 @@
 # Where this is up to
 
-For picking the work back up. Version 2 (everything under Done) is the live game. Version 3 is being built on top of it;
-it's published when it's asked for.
+For picking the work back up. Version 2 (1 to 8 under Done) is the live game. Version 3 (9 to 14) is built and checked on
+top of it; it's published when it's asked for.
 
 ## Done
 1. [x] Zones, gates, boss rooms as data (`src/world/kit.ts`, `src/world/zones/`)
@@ -13,10 +13,18 @@ it's published when it's asked for.
 7. [x] The other side of the page: **The Doubt**, and a second ending
 8. [x] Balance pass by bot, lock-on camera, every item proved reachable
 
+9. [x] Eight stats, spare levels, sharpening, coats of paint
+10. [x] Fourteen things for the bag, a quick slot, and the bag itself (`src/ui/bag.ts`): Bag, Arms, Worn, Himself, Pages, Who
+11. [x] Two more weapons (Wash Brush, Long Pencil), ten more trinkets, a third place to wear one (from the Sitter)
+12. [x] The Long Gallery (opens after the Straightedge), pictures to step into, casts that move when you're not looking, and **The Sitter**
+13. [x] The Small Hours (opens after the Clean Slate), candles to light, and **The Lamp Left On**
+14. [x] Balance pass by bot over all eight bosses
+
 ## Balance, as it stands (bot, at the level and kit a player would have)
-Proofreader 8, Straightedge 15, Running Colour 19, Clean Slate 22, First Draft 24, The Doubt 27 (levels in all).
-A careful bot nearly always beats the first two and the Slate; about a third to three quarters of the time the Colour and the
-First Draft; about a third The Doubt. Button-mashing loses to The Doubt nearly always. The gun is the strongest way to play: watch that.
+Proofreader 9, Straightedge 18, Sitter 21, Running Colour 22, Clean Slate 25, Lamp 29, First Draft 31, The Doubt 34 (levels in all).
+Wins out of ten for a careful bot, 6 to 10 fights each, so give or take two: Proofreader 10, Straightedge 10, Sitter 6, Colour 3, Slate 6,
+Lamp 5, First Draft 6, The Doubt 4. For a button-masher: Straightedge 3, Sitter 2, Lamp 3, and **the Slate 9, which is too many**.
+The gun is the strongest way to play: watch that. The bot doesn't use the bag.
 
 ## Not tested (needs a person)
 A real mouse or pad, how it sounds, frame rate on a visible screen, whether a first-time player finds their way.

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { type Body, World } from '../src/world/collide';
-import { belts, DRUM, drumAt, drums, fogs, gates, ISLE, items, lamps, notes, pressAt, presses, PRESS, solids, spawns, START, TIDE, tideAt, TILE, TURN, VERSO } from '../src/world/level';
+import { belts, DRUM, drumAt, drums, fogs, gates, ISLE, items, lamps, notes, pressAt, presses, PRESS, pictures, solids, wicks, spawns, START, TIDE, tideAt, TILE, TURN, VERSO } from '../src/world/level';
 import { CORNERS, TRINKETS } from '../src/game/trinkets';
 import { nineAt } from '../src/game/words';
+import { ITEMS } from '../src/game/items';
+import { WEAPON_ORDER } from '../src/game/moves';
+import { PRIZES } from '../src/game/prizes';
 
 const build = (...open: string[]): World => { const w = new World(); for (const s of solids) w.add({ ...s }); w.add({ x0: TILE.x0, x1: TILE.x0 + TILE.n * TILE.size, z0: TILE.z0, z1: TILE.z0 + TILE.n * TILE.size, y0: 14, y1: TILE.y }); for (const b of [...gates.map((g) => g.box), ...fogs.map((f) => f.box)]) w.add({ ...b, off: open.includes(b.id!) }); return w; };
 type P = [number, number] | [number, number, number];
@@ -41,6 +44,18 @@ describe('the Mill', () => {
   it('lets you walk against the belts', () => { for (const b of belts) expect(Math.hypot(b.vx, b.vz)).toBeLessThan(4); });
   it('leaves half the stair clear of drums, always', () => { for (let t = 0; t < 12; t += 0.05) for (let z = 78; z < 94; z++) { const hit = drums.filter((d) => { const q = drumAt(d, t); return q && Math.abs(q.z - z) < DRUM.r; }); expect(hit.length).toBeLessThan(2); } });
 });
+describe('the Gallery', () => {
+  const o = ['gallery', 'fog5'];
+  it('goes from the Terrace to the Cast Room, into the picture, over it, and out at the Far End', () => { expect(walk(build(...o), { x: 62.5, y: 9, z: 78 }, [[62.5, 85, 9], [60, 96], [50, 96, 9], [36, 97, 9]]).stuck).toBeNull(); expect(walk(build(...o), { x: 30, y: 0, z: -364 }, [[30, -390, 0], [30, -398], [33.2, -403], [33.2, -414, 0], [30.5, -416], [30.5, -429, 6], [30, -440, 6]]).stuck).toBeNull(); expect(walk(build(...o), { x: 67.2, y: 9, z: 116.5 }, [[63, 119], [63, 126, 9]]).stuck).toBeNull(); });
+  it('has a gate back', () => { const p: P[] = [[63, 103], [63, 109, 9]]; expect(walk(build(...o), { x: 66, y: 9, z: 86 }, p).stuck).not.toBeNull(); expect(walk(build(...o, 'velvet'), { x: 66, y: 9, z: 86 }, p).stuck).toBeNull(); });
+  it('puts you down clear of the next picture', () => { for (const p of pictures) for (const q of pictures) expect(Math.hypot(p.to[0] - q.at[0], p.to[1] - q.at[1], p.to[2] - q.at[2]), `${p.id} to ${q.id}`).toBeGreaterThan(1.2); });
+});
+describe('the Small Hours', () => {
+  const o = ['night', 'fog6'], end: P[] = [[-25, -50], [-25, -60, 5]];
+  it('goes down from the court, round, and up to the Desk', () => expect(walk(build(...o), { x: -11.5, y: 3, z: 28 }, [[-11.5, 0, 0], [-14, -6], [-48, -6, 0], [-61, -13, 0], [-61, -42, 0], [-47, -50, 0], [-32, -50, 5], ...end]).stuck).toBeNull());
+  it('has a stair back', () => { const p: P[] = [[-20, -9], [-20, -41, 5], ...end]; expect(walk(build(...o), lamp('hours'), p).stuck).not.toBeNull(); expect(walk(build(...o, 'night2'), lamp('hours'), p).stuck).toBeNull(); });
+  it('has light to be had near every smudge', () => { for (const q of spawns.filter((e) => e.k === 'smudge')) expect(Math.min(...wicks.map((w) => Math.hypot(w.x - q.x, w.z - q.z)))).toBeLessThan(10); });
+});
 describe('everything', () => {
   it('has floor under it', () => { const w = build(); for (const q of [...spawns, ...items, ...notes, ...lamps]) expect(Math.abs(w.floor(q.x, q.z, q.y) - q.y), JSON.stringify(q)).toBeLessThan(0.06); });
   it('starts outside of walls', () => { const w = build(); for (const s of [...spawns, ...lamps.map((l) => ({ ...l, z: l.z - 2.1 }))]) { const b: Body = { x: s.x, y: s.y, z: s.z, vy: 0, r: 0.4, h: 1.7, grounded: true }; w.slide(b, 0.0001, 0); expect(Math.hypot(b.x - s.x, b.z - s.z), s.id).toBeLessThan(0.1); } });
@@ -49,19 +64,20 @@ describe('everything', () => {
 const flood = (w: World): Body[] => {
   const G = 0.5; const seen = new Map<string, Body>(); const key = (b: Body) => `${Math.round(b.x / G)},${Math.round(b.y)},${Math.round(b.z / G)}`;
   const q: Body[] = [{ x: START.x, y: START.y, z: START.z, vy: 0, r: 0.36, h: 1.7, grounded: true }]; seen.set(key(q[0]), q[0]);
-  while (q.length) { const b = q.pop()!; for (const [dx, dz] of [[G, 0], [-G, 0], [0, G], [0, -G]]) { const n = { ...b }; for (let i = 0; i < 6; i++) { w.slide(n, dx / 6, dz / 6); w.fall(n, 1 / 60); } for (let i = 0; i < 90 && !n.grounded && n.y > -7; i++) w.fall(n, 1 / 60); if (n.y < -7) continue; const k = key(n); if (!seen.has(k)) { seen.set(k, n); q.push(n); } } }
+  while (q.length) { const b = q.pop()!; for (const p of pictures) if (Math.hypot(p.at[0] - b.x, p.at[2] - b.z) < 1 && Math.abs(p.at[1] - b.y) < 1) { const n = { ...b, x: p.to[0], y: p.to[1], z: p.to[2] }, k = key(n); if (!seen.has(k)) { seen.set(k, n); q.push(n); } } for (const [dx, dz] of [[G, 0], [-G, 0], [0, G], [0, -G]]) { const n = { ...b }; for (let i = 0; i < 6; i++) { w.slide(n, dx / 6, dz / 6); w.fall(n, 1 / 60); } for (let i = 0; i < 90 && !n.grounded && n.y > -7; i++) w.fall(n, 1 / 60); if (n.y < -7) continue; const k = key(n); if (!seen.has(k)) { seen.set(k, n); q.push(n); } } }
   return [...seen.values()];
 };
 describe('what there is to find', () => {
   it('is shut away until each boss is dealt with, and no sooner', () => {
-    const got = (...o: string[]) => { const c = flood(build(...o)); return (['stacks', 'outfall', 'yard', 'nave'] as const).filter((id) => { const l = lamp(id); return c.some((b) => Math.hypot(b.x - l.x, b.z - l.z) < 1.3 && Math.abs(b.y - l.y) < 1); }); };
-    expect(got()).toEqual([]); expect(got('bind')).toEqual(['stacks']); expect(got('bind', 'plug')).toEqual(['stacks', 'outfall']); expect(got('bind', 'plug', 'milldoor')).toEqual(['stacks', 'outfall', 'yard']);
+    const got = (...o: string[]) => { const c = flood(build(...o)); return (['stacks', 'outfall', 'yard', 'hall', 'hours', 'nave'] as const).filter((id) => { const l = lamp(id); return c.some((b) => Math.hypot(b.x - l.x, b.z - l.z) < 1.3 && Math.abs(b.y - l.y) < 1); }); };
+    expect(got()).toEqual([]); expect(got('bind')).toEqual(['stacks']); expect(got('bind', 'plug')).toEqual(['stacks', 'outfall']); expect(got('bind', 'plug', 'milldoor')).toEqual(['stacks', 'outfall', 'yard']); expect(got('gallery')).toEqual(['hall']); expect(got('night')).toEqual(['hours']);
   }, 60000);
   it('can all be walked to, with everything open', () => {
     const cells = flood(build(...gates.map((g) => g.box.id!), ...fogs.map((f) => f.box.id!))); const nine = [0, 1, 2, 3].map((colours) => nineAt({ colours, first: false, doubt: false, corners: 0, met9: 0 })).concat([nineAt({ colours: 3, first: true, doubt: false, corners: 4, met9: 0 })]).map(([x, y, z]) => ({ id: 'nine', x, y, z }));
-    const lost = [...items, ...lamps, ...notes, ...nine, ...gates.flatMap((g) => (g.lever ? [{ id: g.id, ...g.lever }] : [])), ...spawns.filter((q) => q.k !== 'quill' && q.k !== 'doubt'), { id: 'dog', x: -10.4, y: 3, z: 34.6 }, { id: 'page', x: TURN.at[0], y: TURN.at[1], z: TURN.at[2] }].filter((q) => !cells.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < 1.3 && Math.abs(c.y - q.y) < 1));
+    const lost = [...wicks, ...pictures.map((p) => ({ id: p.id, x: p.at[0], y: p.at[1], z: p.at[2] })), { id: 'stand', x: 58, y: 9, z: 86.2 }, ...items, ...lamps, ...notes, ...nine, ...gates.flatMap((g) => (g.lever ? [{ id: g.id, ...g.lever }] : [])), ...spawns.filter((q) => q.k !== 'quill' && q.k !== 'doubt'), { id: 'dog', x: -10.4, y: 3, z: 34.6 }, { id: 'page', x: TURN.at[0], y: TURN.at[1], z: TURN.at[2] }].filter((q) => !cells.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < 1.3 && Math.abs(c.y - q.y) < 1));
     expect(lost.map((q) => JSON.stringify(q))).toEqual([]);
   }, 60000);
   it('is all there: every trinket is somewhere, and there are enough corners', () => { const found = items.filter((i) => i.kind === 'trinket').map((i) => i.tr!); expect(new Set(found).size).toBe(found.length); for (const [id, t] of Object.entries(TRINKETS)) expect(found.includes(id) !== !!t.price, id).toBe(true); expect(items.filter((i) => i.kind === 'corner').length + 1).toBe(CORNERS); });
+  it('has every weapon somewhere, and nothing in the bag that is not a thing', () => { for (const w of WEAPON_ORDER) expect(w === 'edge' || items.some((i) => i.w === w) || Object.values(PRIZES).some((p) => p.weapon === w), w).toBe(true); for (const i of items) if (i.kind === 'bag') expect(ITEMS[i.b!], i.id).toBeTruthy(); });
   it('has edges, on the other side', () => { const w = build(); for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283; const b: Body = { x: TURN.to[0], y: 9, z: TURN.to[2], vy: 0, r: 0.36, h: 1.7, grounded: true }; for (let t = 0; t < 900; t++) { w.slide(b, Math.cos(a) * 0.08, Math.sin(a) * 0.08); w.fall(b, 1 / 60); } expect(Math.hypot(b.x - VERSO.x, b.z - VERSO.z)).toBeLessThan(VERSO.r + 4); expect(b.y).toBeCloseTo(9, 1); } });
 });
