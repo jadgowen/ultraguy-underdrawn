@@ -24,3 +24,6 @@ export * from './zones/fridge';
 export * from './zones/chalk';
 export * from './zones/telly';
 export * from './zones/lights';
+export * from './zones/paste';
+export * from './zones/mantel';
+export * from './zones/office';

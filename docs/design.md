@@ -97,6 +97,12 @@ Three places from the Creator's own life, at either end of it and in the middle.
 - **The Television**: the last one went out, and they put the weather over the end of it. Nobody saw how it finished.
 - **After Lights Out**: he couldn't sing, so he did the dog, the bird and the crocodile, with a torch and a sheet. The boss is his hands.
 
+## The eleventh version: not one against one
+Three fights that aren't a duel, in three places the Creator worked, lived and was turned down.
+- **The Paste-Up**: he was on nights at a magazine. Two people, one job: one takes it out, the other puts it back. Neither's much without the other, which is the way to beat them.
+- **The Mantelpiece**: they had a cat. She's off the edge of the world and far too big, so you wait for her to miss. Nobody beats a cat; she loses interest.
+- **Head Office**: six minutes on the fourteenth floor. Five of them, all alike, and it's never the fault of the one you're talking to.
+
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
 - Each place has its own air, echo and floor. You should know where you are with your eyes shut.

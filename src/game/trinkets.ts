@@ -39,6 +39,9 @@ export const TRINKETS: Record<string, Trinket> = {
   chalk: { name: 'Stub of Chalk', text: 'The first cut on anybody who has not been touched yet goes in half as hard again.' },
   aerial: { name: 'Coat Hanger Aerial', text: 'Everybody that you put down puts a cell back in the gun.' },
   nightlight: { name: 'Night Light', text: 'When there is hardly any of you left, and nobody has hurt you for a bit, a little comes back. Never more than a third.' },
+  tape: { name: 'Magic Tape', text: 'What a blow takes off you hangs there for more than twice as long, so there is longer to win it back.' },
+  collar: { name: 'Monday\'s Old Collar', text: 'There is half as long again to get out of the way with nothing to spare.' },
+  badge: { name: 'Visitor\'s Badge', text: 'Everybody stops to read it. They come at you one at a time, unless there is somebody in charge.' },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };
 export const CORNERS = 4;

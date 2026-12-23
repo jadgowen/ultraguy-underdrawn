@@ -50,8 +50,8 @@ describe('the Exchange', () => {
 });
 describe('the Eighth Sheet', () => { it('goes up to where he is waiting', () => expect(walk(build('fog9'), { x: 0, y: 0, z: 1090 }, [[0, 1100], [0, 1112], [0, 1122, 3], [0, 1140, 3]]).stuck).toBeNull()); });
 describe('everything', () => {
-  it('has floor under it', () => { const w = build(); for (const q of [...spawns, ...items, ...notes, ...lamps]) expect(Math.abs(w.floor(q.x, q.z, q.y) - q.y), JSON.stringify(q)).toBeLessThan(0.06); });
-  it('starts outside of walls', () => { const w = build(); for (const s of [...spawns, ...lamps.map((l) => ({ ...l, z: l.z - 2.1 }))]) { const b: Body = { x: s.x, y: s.y, z: s.z, vy: 0, r: 0.4, h: 1.7, grounded: true }; w.slide(b, 0.0001, 0); expect(Math.hypot(b.x - s.x, b.z - s.z), s.id).toBeLessThan(0.1); } });
+  it('has floor under it', () => { const w = build(); for (const q of [...spawns.filter((s) => s.k !== 'monday'), ...items, ...notes, ...lamps]) expect(Math.abs(w.floor(q.x, q.z, q.y) - q.y), JSON.stringify(q)).toBeLessThan(0.06); });
+  it('starts outside of walls', () => { const w = build(); for (const s of [...spawns.filter((q) => q.k !== 'monday'), ...lamps.map((l) => ({ ...l, z: l.z - 2.1 }))]) { const b: Body = { x: s.x, y: s.y, z: s.z, vy: 0, r: 0.4, h: 1.7, grounded: true }; w.slide(b, 0.0001, 0); expect(Math.hypot(b.x - s.x, b.z - s.z), s.id).toBeLessThan(0.1); } });
   it('has a name of its own', () => { for (const l of [spawns, items, lamps, gates]) { const ids = l.map((q) => q.id); expect(new Set(ids).size).toBe(ids.length); } });
 });
 describe('what there is to find', () => {

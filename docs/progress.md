@@ -31,6 +31,13 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 11: the Paste-Up, the Mantelpiece and Head Office (live)
+- **The Paste-Up** (`zones/paste.ts`, `world/pasteup.ts`, `game/gum.ts`, `rig/pasted.ts`): opens after the Supply Teacher, a page in Margin Court. Guillotine blades (`bladeAt`), the Light Box, then **Cut and Paste**, two bosses at once. He puts gum down and she comes for whoever is stuck in it; he pastes her back together unless he's stopped. Whichever goes first, the other gets some of it back and picks up their tools. Prize: a Pot of Cow Gum (heavy cuts stick them) and a cell.
+- **The Mantelpiece** (`zones/mantel.ts`, `world/mantelshelf.ts`, `game/monday.ts`, `rig/shelf.ts`): opens after the Weatherman, the fireplace on the Landing. Pendulums, then **Monday**, a cat the size of a house who isn't on the shelf with you. She can only be hurt when a paw has missed and the claws have caught, or when she has bitten the shelf. She isn't beaten, she goes to sleep. Prize: her claws, a weapon with one on each hand.
+- **Head Office** (`zones/office.ts`, `world/headoffice.ts`, `game/committee.ts`, `rig/suits.ts`): opens after What The Hands Make, a lift in the Compass Tower. The Typing Pool, Filing (drawers shoot out), then **The Committee**: five suits, and only whoever has the gavel can be hurt. They pass it about. Prize: the Gavel (a perfect turn brings it down on them) and an inkwell.
+- `game/works.ts` runs all three moving hazards. In `moves.ts`, `pair` is two bosses sharing a fight, `giant` is one that's off the platform.
+- Six new enemies, trinkets, three coats, more notes. The map's list of places goes into a second column when it's full.
+
 ## Version 10: the Blackboard, the Television and After Lights Out (live)
 - **The Blackboard** (`zones/chalk.ts`, `board.ts`, `game/chalk.ts`): opens after the goldfish, Ruled Street. Class Four, the Long Division (board dusters wipe the floor and anybody on it), then the Supply Teacher: he turns his back to write (hit him, then hold still), sets sums with the answers on the floor, throws the duster. Prize: the Board Duster (a hair's-breadth dodge slows everybody near) and a cell.
 - **The Television** (`zones/telly.ts`, `channels.ts`, `game/telly.ts`): opens after the Punchline, Vanishing Square. Behind the Glass, Studio Four, Between Channels (the channel changes the rules: the film, the moon is light, snow hides you, the test card stops everybody), then the Weatherman: clouds that follow, fronts to jump, a wind. Prize: the Umbrella (guarding costs half; the heavy cut blows them back) and a cell.
@@ -114,7 +121,7 @@ Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty),
 | First Draft | 31 | 10 | 5 |
 | The Doubt | 34 | 7 | 0 |
 
-Only a handful of runs each, wins out of runs: the Goldfish (level 29) careful 4 of 5, mashing 2 of 5; the Punchline (30) careful 5 of 5, mashing 0 of 5; UltraGuy, By Her (33) careful 4 of 6, mashing 2 of 6; the Supply Teacher (30, a touch tougher since) careful 9 of 9, mashing 4 of 8; the Weatherman (31) careful 6 of 6, mashing 1 of 7; What The Hands Make (34) careful 6 of 7, mashing 0 of 7.
+Only a handful of runs each, wins out of runs: the Goldfish (level 29) careful 4 of 5, mashing 2 of 5; the Punchline (30) careful 5 of 5, mashing 0 of 5; UltraGuy, By Her (33) careful 4 of 6, mashing 2 of 6; the Supply Teacher (30, a touch tougher since) careful 9 of 9, mashing 4 of 8; the Weatherman (31) careful 6 of 6, mashing 1 of 7; What The Hands Make (34) careful 6 of 7, mashing 0 of 7; Cut and Paste (33) careful about 9 of 13, mashing 1 of 6; Monday (34) careful 6 of 6, mashing 0 of 4 (the bot never mistimes a jump, so expect worse); the Committee (37) careful 9 of 11, mashing 0 of 5.
 
 A swing gets one go at you: dodge it and the tail end can't clip you (`deal` in `enemy.ts`). The Lamp and the First Draft swat you off if you stand there hitting them (`crowd` in `moves.ts`).
 The Running Colour is still nearly even, and the Slate and the Lamp are still the easiest to mash. The gun is the strongest way to play: watch that. The bot doesn't use the bag.
