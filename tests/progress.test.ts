@@ -1,3 +1,5 @@
+import { POWERS } from '../src/game/prizes';
+import { hasIcon } from '../src/ui/icons';
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS, chapterOf, goalOf, needs, nextUp, opens, plan, stateOf, Way, wayUp } from '../src/game/chapters';
 import { roam } from './onward';
@@ -12,7 +14,7 @@ describe('getting on', () => {
   it('opens the right things as each of them goes down', () => {
     const names = (k: Kind, ...d: string[]) => opens(k, [...d, k]).map((c) => c.k); expect(CHAPTERS.filter((c) => stateOf(c, []) === 'open').map((c) => c.k)).toEqual(['proof']);
     expect(names('proof')).toEqual(['rule', 'bleed']); expect(names('rule', 'proof')).toEqual(['sitter', 'eight']); expect(names('bleed', 'proof')).toEqual(['tween', 'phone']); expect(names('bleed', 'proof', 'rule')).toEqual(['slate', 'tween', 'phone']); expect(names('rule', 'proof', 'bleed')).toEqual(['slate', 'sitter', 'eight']);
-    expect(nextUp([])?.k).toBe('proof'); expect(nextUp(['proof'])?.k).toBe('rule'); expect(nextUp(CHAPTERS.map((c) => c.k))).toBeUndefined(); expect(names('slate', 'proof', 'rule', 'bleed')).toEqual(['first', 'king', 'lamp']); expect(names('first', 'proof', 'rule', 'bleed', 'slate')).toEqual(['doubt']); expect(names('sitter', 'proof', 'rule')).toEqual(['maestro']); expect(names('king', 'proof', 'rule', 'bleed', 'slate')).toEqual(['dragon']); for (const k of ['maestro', 'dragon', 'eight', 'tween', 'phone', 'lamp'] as Kind[]) expect(names(k, 'proof', 'rule', 'bleed', 'slate')).toEqual([]);
+    expect(nextUp([])?.k).toBe('proof'); expect(nextUp(['proof'])?.k).toBe('rule'); expect(nextUp(CHAPTERS.map((c) => c.k))).toBeUndefined(); expect(names('slate', 'proof', 'rule', 'bleed')).toEqual(['first', 'king', 'lamp']); expect(names('first', 'proof', 'rule', 'bleed', 'slate')).toEqual(['doubt']); expect(names('sitter', 'proof', 'rule')).toEqual(['maestro']); expect(names('king', 'proof', 'rule', 'bleed', 'slate')).toEqual(['dragon']); expect(names('maestro', 'proof', 'rule', 'sitter')).toEqual(['poser']); expect(names('dragon', 'proof', 'rule', 'bleed', 'slate', 'king')).toEqual(['editor']); for (const k of ['poser', 'editor', 'eight', 'tween', 'phone', 'lamp'] as Kind[]) expect(names(k, 'proof', 'rule', 'bleed', 'slate')).toEqual([]);
   });
   it('has all four corners where you can get at them by the time you want them', () => {
     const d = ['proof', 'rule', 'bleed', 'slate', 'first'], r = roam(d); for (const i of items.filter((q) => q.kind === 'corner')) expect(r.way.reached([i.x, i.y, i.z]), i.id).toBe(true); expect(items.filter((q) => q.kind === 'corner')).toHaveLength(3); for (const t of [{ colours: 3, first: false }, { colours: 3, first: true }]) expect(r.way.reached(nineAt({ ...t, doubt: false, corners: 3, met9: 0 }))).toBe(true);
@@ -28,3 +30,4 @@ describe('getting on', () => {
     for (const c of CHAPTERS) expect(needs(c)).not.toContain(c.k);
   }, 60000);
 });
+describe('what they leave you with', () => { it('says what it does, and has a picture', () => { for (const p of Object.values(PRIZES)) if (p.gives && p.gives !== 'hook') { expect(POWERS[p.gives], p.gives).toBeTruthy(); expect(hasIcon(p.gives), p.gives).toBe(true); } }); });

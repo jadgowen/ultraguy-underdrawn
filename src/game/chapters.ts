@@ -1,7 +1,7 @@
 // Who's down here, what they're shut behind, and how you get there. What's shut comes from the doors themselves, so this
 // can't say one thing while they do another.
 import { type Body, World } from '../world/collide';
-import { fogs, gates, type Kind, leaves, pictures, solids, spawns, TILE, TURN, type Zone, zones } from '../world/level';
+import { fogs, gates, type Kind, leaves, pictures, ports, solids, spawns, TILE, TURN, type Zone, zones } from '../world/level';
 
 export interface Chapter { k: Kind; name: string; /** Neither of these is needed to finish. */ side?: boolean; /** The gate, or the picture, it's on the other side of. */ gate?: string; picture?: string; /** How you'd tell somebody. */ where: string; /** How Scratch would. */ say?: string }
 export const CHAPTERS: Chapter[] = [
@@ -17,6 +17,8 @@ export const CHAPTERS: Chapter[] = [
   { k: 'king', name: 'The Pop-Up', side: true, picture: 'popup', where: 'The thick book in the Stacks, just inside the Bindery.', say: 'There is a book in the Stacks with its face to the wall. I think it was a present. It has started to rustle.' },
   { k: 'maestro', name: 'The Score', side: true, picture: 'score', where: 'In the Long Gallery: the sheet of music on the wall of the first long room, among the portraits.', say: 'There is music coming from the Gallery, now that she has got down. It is only one person, and he has not got an instrument. I have been tapping my foot. I did not ask it to.' },
   { k: 'dragon', name: 'The Edge of the Map', side: true, picture: 'map', where: 'The map on the wall of the room at the top of the tower, over the telephone. It has been unfolded.', say: 'The map at the top of the tower has come unfolded. It goes on a good deal further than it did. There is something written at the far end, and I could not read it, because it was breathing.' },
+  { k: 'poser', name: 'The Toy Cupboard', side: true, picture: 'box', where: 'The cardboard box on the wall of Margin Court: on your left, as you face the gate. It has a window in it.', say: 'There is a box on the wall in the court, with a window in it, and there used to be one of you in there. Now that the music has stopped I can hear him. He only knows seven things to say. He says them very nicely.' },
+  { k: 'editor', name: 'The Cutting Room', side: true, picture: 'film', where: 'The square of light on the wall of Vanishing Square: on your right, as you face the Cathedral.', say: 'Somebody has left a projector running in Vanishing Square. There is nothing in it. I sat and watched it for a while, and then it was later, and I do not know where the middle went.' },
   { k: 'lamp', name: 'The Small Hours', side: true, gate: 'night', where: 'The dark door in the back corner of Margin Court: behind you and to the right, as you face the gate.', say: 'The dark door behind you is not stuck any more. It is always late, down there. Somebody has been left on.' },
   { k: 'doubt', name: 'The Other Side', side: true, where: 'The page by the pillar in the Cathedral. It wants its four torn corners back before it will turn.', say: 'There is a page by the pillar, in there. If you had all four of its corners you could turn it over. I do not know what is on the back. Neither does he.' },
 ];
@@ -61,6 +63,7 @@ export class Way {
     const t = performance.now(); while (!this.done) {
       if (this.got || this.i >= this.q.length) { this.done = true; if (this.to) this.path = this.pull(); break; } const b = this.q[this.i++], k = key(b);
       for (const p of pictures) if ((!p.after || this.downed.includes(p.after)) && Math.hypot(p.at[0] - b.x, p.at[2] - b.z) < 1 && Math.abs(p.at[1] - b.y) < 1) this.put({ ...b, x: p.to[0], y: p.to[1], z: p.to[2] }, k);
+      for (const p of ports) if (Math.hypot(p.at[0] - b.x, p.at[2] - b.z) < 0.9 && Math.abs(p.at[1] - b.y) < 1) this.put({ ...b, x: p.to[0], y: p.to[1], z: p.to[2] }, k);
       for (const [dx, dz] of [[G, 0], [-G, 0], [0, G], [0, -G]]) { const n = { ...b }; for (let i = 0; i < 2; i++) { this.w.slide(n, dx / 2, dz / 2); this.w.fall(n, 1 / 60); } for (let i = 0; i < 90 && !n.grounded && n.y > -7; i++) this.w.fall(n, 1 / 60); if (n.y >= -7) this.put(n, k); }
       if (this.i % 16 === 0 && performance.now() - t > ms) break;
     } return this.done;

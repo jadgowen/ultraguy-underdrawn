@@ -31,6 +31,15 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 7: the Toy Cupboard and the Cutting Room (live)
+- [x] **The Toy Cupboard** (opens after the Conductor, a box in Margin Court; `zones/toys.ts`, `world/toybox.ts`, `game/toys.ts`, `rig/toy.ts`): a train on a loop (`trainAt`), the Marble Run (`marbleAt`, one side always clear), Tin Soldiers, Jacks
+- [x] **Fully Posable** (`poser`): shouts each move first. At half his string sticks, and what he shouts is the one *after* this. A fist that goes out and comes back, rows of marbles with a gap
+- [x] The Ultra Punch (its heavy launches), REAL PUNCHING ACTION, the Winding Key, Factory Colours
+- [x] **The Cutting Room** (opens after the dragon, a light in Vanishing Square; `zones/cuts.ts`, `world/film.ts`, `game/cuts.ts`, `rig/reel.ts`): tape that puts you somewhere else (`splices`, `ports`), one bad join, one hidden room, the Joiners (`joinAt`), Outtakes that fluff it first, Clappers
+- [x] **The Final Cut** (`editor`): marks where you're stood, puts you back there, then cuts it. Shears that close, jump cuts
+- [x] Take Two (once between rests, being rubbed out doesn't take), Leader Tape, Black and White
+- [x] The bag now shows the powers bosses have left you
+
 ## Version 6: the Score and the Edge of the Map (live)
 - [x] **The Score** (opens after the Sitter, a sheet of music in the Long Gallery; `zones/score.ts`, `world/tune.ts`, `game/score.ts`): everything keeps to one beat (`BEAT`). Notes come down the lines of the Stave, piano keys play themselves, Crotchets and Second Fiddles. Cuts that land on the beat go deeper in here
 - [x] **The Conductor** (`maestro`): waits for the beat before he starts, so every swing lands on it (`cue`, `hold`); five red lines to stand between; a rest where you mustn't move; quicker at half
@@ -59,13 +68,15 @@ Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty),
 | Straightedge | 18 | 10 | 1 |
 | Number Eight | 20 | 9 | 4 |
 | Sitter | 21 | 8 | 4 |
-| Conductor | 23 | 10 | 7 |
+| Conductor (harder since; 5 and 8 fights) | 23 | 10 | 4 |
 | Running Colour | 22 | 4 | 3 |
 | Inbetween | 23 | 9 | 0 |
 | Clean Slate | 25 | 10 | 7 |
 | Telephone | 26 | 9 | 4 |
 | King of One Sheet | 28 | 7 | 2 |
 | Here Be Dragons | 30 | 9 | 4 |
+| Fully Posable (9 and 8 fights) | 26 | 10 | 6 |
+| The Final Cut (6 and 8 fights) | 31 | 7 | 3 |
 | Lamp | 29 | 9 | 7 |
 | First Draft | 31 | 10 | 5 |
 | The Doubt | 34 | 7 | 0 |

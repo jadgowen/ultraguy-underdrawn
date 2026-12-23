@@ -13,3 +13,5 @@ export * from './zones/margin';
 export * from './zones/popup';
 export * from './zones/score';
 export * from './zones/edge';
+export * from './zones/toys';
+export * from './zones/cuts';

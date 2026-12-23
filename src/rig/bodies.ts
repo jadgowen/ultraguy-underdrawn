@@ -7,6 +7,8 @@ import type { Bone } from './pose';
 import type { WeaponId } from '../world/kit';
 import { doll, fan, king } from './paper';
 import { baton, fiddle, maestro } from './song';
+import { fist, poser, tin } from './toy';
+import { editor, outtake } from './reel';
 
 type G = THREE.BufferGeometry;
 const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); return x; };
@@ -67,7 +69,7 @@ function skirt(r0: number, r1: number, len: number, y: number, seed: number, ope
 }
 
 export interface Body { h: Humanoid; weapon: Weapon; side: 'L' | 'R'; /** Comes out later. */ second?: Weapon; /** Swings, for as long as he does. */ tick?: THREE.Object3D }
-export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king' | 'maestro' | 'fiddle';
+export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king' | 'maestro' | 'fiddle' | 'poser' | 'tin' | 'outtake' | 'editor';
 const PAPER = '#b9ab8e', GREY = '#77717a', DARK = '#26222e';
 
 /** A steel rule, pointing down from the hand, cut to an angle; and the marks along it. */
@@ -94,9 +96,10 @@ export function makeHero(): { h: Humanoid; w: Weapon; arms: Record<WeaponId, Wea
   const e8 = mint(), phone = handset(h, 'L', 1.35, 1, inkMat({ color: '#1f1b28' }), inkMat({ color: '#b08d3c' }), e8);
   const e9 = mint(), folded = fan(h, 'L', weapon, 0.98, 1.75, inkMat({ color: '#e9dfc4', pattern: 'page', side: THREE.DoubleSide }), inkMat({ color: '#6a3560' }), e9, inkMat({ color: '#c4604e', side: THREE.DoubleSide })); e9.side = THREE.DoubleSide;
   const eb = mint(), stick = baton(h, 'L', weapon, 1.2, inkMat({ color: '#efe8d4' }), inkMat({ color: '#a8743c' }), eb);
-  for (const x of [scalpel, compass, rule, brush, long, shears, phone, folded, stick]) x.group.visible = false;
+  const ec = mint(), punch = fist(h, 'L', weapon, 1.15, inkMat({ color: '#b5302a' }), inkMat({ color: '#e0b030' }), ec);
+  for (const x of [scalpel, compass, rule, brush, long, shears, phone, folded, stick, punch]) x.group.visible = false;
   const flask = new THREE.Mesh(mergeGeometries([cyl(0.05, 0.07, 0.11, 0, 0, 0, 8), cyl(0.026, 0.03, 0.05, 0, 0.08, 0)]), inkMat({ color: '#e07820', emissive: '#ff8a20', glow: 1.2 })); flask.position.set(0, -0.06, 0.06); flask.visible = false; h.bones.handL.add(flask);
-  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded, baton: stick }, flask };
+  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded, baton: stick, fist: punch }, flask };
 }
 
 export function makeBody(look: Look): Body {
@@ -132,6 +135,10 @@ export function makeBody(look: Look): Body {
   }
   const h = new Humanoid(false);
   if (look === 'maestro') return { h, side: 'R', ...maestro(h, put, weapon) };
+  if (look === 'tin') return { h, side: 'R', ...tin(h, put, weapon) };
+  if (look === 'editor') return { h, side: 'R', ...editor(h, put, weapon) };
+  if (look === 'poser') { const q = new Humanoid(true); return { h: q, side: 'L', ...poser(q, put, weapon) }; }
+  if (look === 'outtake') { const q = new Humanoid(true); return { h: q, side: 'L', ...outtake(q, put, weapon) }; }
   if (look === 'fiddle') return { h, side: 'R', ...fiddle(h, put, weapon) };
   if (look === 'king') return { h, side: 'R', ...king(h, put, weapon) };
   if (look === 'doll') return { h, side: 'R', weapon: doll(h, put, weapon) };

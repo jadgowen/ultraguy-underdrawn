@@ -13,7 +13,14 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   lamp: { banner: 'LIGHTS OUT', cells: 2, flask: true, item: ['A WARM BULB', 'Two more cells, and one more to drink from. Somebody can go to bed now.'] },
   king: { banner: 'LAID FLAT', weapon: 'fan', cells: 2 },
   maestro: { banner: 'AND REST', weapon: 'baton', cells: 1 },
+  poser: { banner: 'OUT OF THE BOX', weapon: 'fist', cells: 1 },
+  editor: { banner: 'THAT IS A WRAP', gives: 'take2', flask: true, item: ['TAKE TWO', 'The bit where it goes wrong comes out, and you go again from just before it. Once, until you next sit down. And there was something left in his flask.'] },
   dragon: { banner: 'ON THE MAP', gives: 'ember', flask: true, cells: 1, item: ['A WARM COAL', 'It was all he had in there. Hold a heavy cut right back to the end, and where it goes stays alight. And something to drink, after.'] },
   doubt: { banner: 'NO MORE DOUBT' },
   first: { banner: 'DRAFT FINISHED' },
+};
+/** What you can do now that you couldn't, and who from. */
+export const POWERS: Record<string, [string, string]> = {
+  eight: ['His Other Half', 'Get out of the way with nothing to spare, and Number Eight cuts for you.'], frame: ['The Missing Frame', 'Jump again, in the air.'],
+  ember: ['A Warm Coal', 'Hold a heavy cut right back to the end, and where it goes stays alight.'], take2: ['Take Two', 'If you are rubbed out, you go again from just before it. Once, until you next sit down.'],
 };

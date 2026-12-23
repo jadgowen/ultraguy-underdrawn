@@ -23,6 +23,8 @@ export class Hud {
   meet(n: string, t: string): void { this.root.classList.toggle('cine', !!n); if (n) this.q('.meet').innerHTML = `<i></i><i></i><div><b>${n}</b><u></u><span>${t}</span></div>`; }
   banner(t: string, cls: string): void { this.once('.banner', t, cls); }
   area(t: string, fresh = false): void { this.once('.area', `${t}${fresh ? `<small><kbd>${['M', 'L3'][this.pad]}</kbd>drawn on the map</small>` : ''}`); }
+  /** What a toy says, in what it says it in. */ private burst: HTMLElement | null = null; private burstT = 0;
+  quip(t: string): void { const e = (this.burst ??= el('quip', '', this.root)); e.innerHTML = `<b>${t}</b>`; e.classList.remove('go'); void e.offsetWidth; e.style.setProperty('--a', `${(Math.random() * 6 - 3).toFixed(1)}deg`); e.classList.add('go'); clearTimeout(this.burstT); this.burstT = window.setTimeout(() => e.classList.remove('go'), 1700); }
   /** Four pips, and which of them it is. */ private pips: HTMLElement | null = null; private pip = 0; private pipT = 0;
   beat(one: boolean): void { const e = (this.pips ??= el('beat', '<i></i><i></i><i></i><i></i>', this.root)); this.pip = one ? 0 : (this.pip + 1) % 4; [...e.children].forEach((c, i) => (c.className = i === this.pip ? 'on' : '')); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); clearTimeout(this.pipT); this.pipT = window.setTimeout(() => e.classList.remove('go'), 1500); }
   say(t: string): void { this.once('.say', t); }

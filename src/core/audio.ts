@@ -10,6 +10,7 @@ export const BEDS: Record<string, { len: number; wet: number; wind: number; low:
   hours: { len: 3.2, wet: 0.3, wind: 0.035, low: 1.1, bits: [['tick', 1, 0.09], ['creak', 17, 0.09], ['sigh', 19, 0.07]] }, flip: { len: 0.7, wet: 0.1, wind: 0.09, low: 0.2, bits: [['page', 1.6, 0.16], ['pencil', 9, 0.1]] },
   wires: { len: 2, wet: 0.24, wind: 0.04, low: 0.7, hum: 0.05, bits: [['far', 15, 0.05], ['spark', 4, 0.09], ['sigh', 21, 0.06]] }, eight: { len: 2.6, wet: 0.32, wind: 0.05, low: 1.2, bits: [['rub', 3.4, 0.2], ['sigh', 9, 0.1]] },
   popup: { len: 1.3, wet: 0.2, wind: 0.05, low: 0.35, bits: [['box', 12, 0.075], ['page', 4.5, 0.13], ['creak', 14, 0.05]] },
+  toys: { len: 0.7, wet: 0.12, wind: 0.02, low: 0.3, bits: [['creak', 9, 0.09], ['box', 15, 0.07], ['tick', 1, 0.03]] }, cuts: { len: 1.5, wet: 0.24, wind: 0.02, low: 0.8, hum: 0.05, bits: [['tick', 0.5, 0.035], ['page', 7, 0.08], ['creak', 13, 0.06]] },
   score: { len: 2.7, wet: 0.38, wind: 0.02, low: 0.45, bits: [['page', 9, 0.08], ['creak', 11, 0.07], ['pencil', 14, 0.06]] }, edge: { len: 0.8, wet: 0.08, wind: 0.34, low: 0.3, bits: [['gull', 7, 0.05], ['page', 6, 0.1], ['creak', 8, 0.08]] },
   margin: { len: 0.9, wet: 0.12, wind: 0.1, low: 0.4, bits: [['pencil', 3.5, 0.13], ['tick', 1, 0.04], ['page', 11, 0.09]] }, verso: { len: 4.2, wet: 0.45, wind: 0.11, low: 0.5, bits: [['pencil', 17, 0.09], ['sigh', 11, 0.09]] },
 };
@@ -71,6 +72,8 @@ export class Audio {
   count(v: number, one: boolean): void { this.hiss(one ? 3100 : 2300, 1500, 0.03, v, 5); this.tone(one ? 1180 : 820, one ? 900 : 640, 0.045, v * 0.7, 'triangle'); if (v > 0.15) this.tone(one ? 98 : 73, one ? 60 : 50, 0.12, v * 1.2); }
   /** A string, so many semitones up from the one in the middle. */
   pluck(v: number, n: number): void { const f = 220 * 2 ** (n / 12); this.tone(f, f, 0.9, v * 0.4, 'triangle'); this.tone(f * 2, f * 2, 0.4, v * 0.16); this.tone(f * 3.01, f * 3, 0.18, v * 0.08); this.hiss(f * 6, f * 3, 0.02, v * 0.3, 2); }
+  /** Somebody saying something, on a string, through a hole the size of a sixpence. */
+  squawk(v: number, k = 1): void { for (let i = 0; i < 7; i++) { const f = (330 + Math.random() * 260) * k; this.tone(f, f * (0.8 + Math.random() * 0.5), 0.085, v * 0.2, 'square', i * 0.095); this.tone(f * 2.4, f * 2, 0.05, v * 0.08, 'sawtooth', i * 0.095); } this.hiss(1900, 1500, 0.7, v * 0.16, 3); }
   /** Five keys at once, with an elbow. */
   chord(v: number, odd: number): void { for (const n of odd ? [-14, -7, -2, 1, 5] : [-12, -5, 0, 3, 7]) this.pluck(v * 0.6, n); }
   /** The wind, or a fire: so long, and so loud. In, or out. */

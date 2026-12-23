@@ -5,7 +5,7 @@ import { type Chapter, CHAPTERS, doorOf, goalOf, type P3, plan, Way } from './ch
 import type { Save } from './save';
 
 export interface Sheet { id: string; name: string; x0: number; x1: number; z0: number; z1: number; areas: number[] }
-const NAMES: Record<string, string> = { picture: 'A Day Out', flip: 'The Flipbook', wires: 'The Exchange', eight: 'The Eighth Sheet', popup: 'The Pop-Up', score: 'The Score', edge: 'The Edge of the Map', verso: 'The Other Side' };
+const NAMES: Record<string, string> = { picture: 'A Day Out', flip: 'The Flipbook', wires: 'The Exchange', eight: 'The Eighth Sheet', popup: 'The Pop-Up', score: 'The Score', edge: 'The Edge of the Map', toys: 'The Toy Cupboard', cuts: 'The Cutting Room', verso: 'The Other Side' };
 const inside = (b: { x: number; z: number }, q: { x0: number; x1: number; z0: number; z1: number }): boolean => b.x > q.x0 && b.x < q.x1 && b.z > q.z0 && b.z < q.z1;
 /** Which page of it somewhere's on. Most of it's all one place; what's inside a picture has a page to itself. */
 export const sheetAt = (x: number, z: number): string => z > -110 && z < 200 ? 'main' : zones.find((q) => q.id !== 'margin' && inside({ x, z }, q))?.id ?? '';

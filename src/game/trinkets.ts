@@ -26,6 +26,8 @@ export const TRINKETS: Record<string, Trinket> = {
   cord: { name: 'Curly Cord', text: 'The gun hits half as hard again.' },
   folder: { name: 'Bone Folder', text: 'Turn a blow at the last moment, and it goes back into whoever threw it.' },
   tuning: { name: 'Tuning Fork', text: 'Turn a blow at the last moment, and it rings: everybody near is worn down by it.' },
+  winder: { name: 'Winding Key', text: 'Leave off for a moment, and you wind up. The next cut lands half as hard again.' },
+  leader: { name: 'Leader Tape', text: 'Five, four, three, two. Land five cuts without being touched, and the fifth is worth nearly two.' },
   cork: { name: 'Cork Lifebelt', text: 'The wind does not shift you, and falling out of a picture costs nothing.' },
   eighth: { name: 'Eighth Part', text: 'For six seconds after you drink, you cut a quarter harder.' },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
