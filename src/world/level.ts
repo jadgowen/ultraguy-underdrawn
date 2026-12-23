@@ -27,3 +27,4 @@ export * from './zones/lights';
 export * from './zones/paste';
 export * from './zones/mantel';
 export * from './zones/office';
+import './crowds';

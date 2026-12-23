@@ -31,9 +31,9 @@ export interface Coat { /** Only from the Margin. */ far?: boolean; name: string
 export const COATS: Record<string, Coat> = {
   own: { name: 'His Own', text: 'Orange. Always was.', main: '' },
   primer: { name: 'Primer', text: 'What goes on before anything else does.', after: 'proof', main: '#b9b4ac' },
-  yellow: { name: 'Pencil Yellow', text: 'HB. Dependable.', after: 'rule', main: '#d8a21c' },
+  yellow: { name: 'Pencil Yellow', text: 'HB. Dependable.', after: 'poser', main: '#d8a21c' },
   blueprint: { name: 'Blueprint', text: 'As he was drawn for the people who would have to build him.', after: 'bleed', main: '#2f62c0' },
-  red: { name: 'Fire Engine', text: 'The other red.', after: 'slate', main: '#c0301c' },
+  red: { name: 'Fire Engine', text: 'The other red.', after: 'thaw', main: '#c0301c' },
   gilt: { name: 'Gilded', text: 'For hanging on a wall. He would rather not.', after: 'sitter', main: '#c99a2e' },
   eight: { name: 'Number Eight', text: 'It fits you exactly. That is the uncomfortable part.', after: 'eight', main: '#8a3a30' },
   black: { name: 'Bakelite', text: 'You can see yourself in it. You look engaged.', after: 'phone', main: '#2b2835' },
@@ -62,6 +62,6 @@ export const COATS: Record<string, Coat> = {
 export const STATS = {
   line: { name: 'Line', about: 'How much there is of you. Life.' }, weight: { name: 'Weight', about: 'How long you can keep it up. Stamina.' },
   edge: { name: 'Edge', about: 'How deep the blade goes.' }, press: { name: 'Press', about: 'How hard you lean on it. Wears down their nerve, and makes finishing blows worse.' },
-  charge: { name: 'Charge', about: 'The Ultra Gun: how hard it hits, and a cell more every second time.' }, stock: { name: 'Stock', about: 'How heavy the paper is. You are hurt less, and a guard costs less.' },
+  charge: { name: 'Charge', about: 'The Ultra Gun: how hard it hits, and a cell more every fourth time.' }, stock: { name: 'Stock', about: 'How heavy the paper is. You are hurt less, and a guard costs less.' },
   flourish: { name: 'Flourish', about: 'The Ultra meter fills faster, and what it lets go does more.' }, pigment: { name: 'Pigment', about: 'Inkwells and everything in the bag do more.' },
 } as const;

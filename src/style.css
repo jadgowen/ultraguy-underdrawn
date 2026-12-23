@@ -108,3 +108,9 @@ menu { list-style: none; padding: 0; margin: 14px 0 0; max-width: 540px; } menu 
 .pie i { position: absolute; width: 190px; height: 170px; transform: rotate(var(--r)) scale(var(--s)); background: #fff4d0; border: 5px solid #14101c; border-radius: 58% 42% 63% 37% / 41% 60% 40% 59%; box-shadow: inset -16px -14px 0 #f0c860; } .pie i:nth-child(2n) { border-radius: 38% 62% 41% 59% / 62% 35% 65% 38%; }
 @keyframes pie { 0% { opacity: 1; transform: scale(1.25); } 6% { transform: none; } 45% { opacity: 0.95; transform: none; } 100% { opacity: 0; transform: translateY(26%); } }
 .boss .mate { display: none; margin-top: 9px; } .boss.two .mate { display: block; } .boss.two { bottom: 104px; } .boss.two p { font-size: 19px; margin-bottom: 3px; } .boss.two p span { font-size: 14px; } .boss.two .bar { height: 13px; }
+
+#hud .left { position: absolute; right: 38px; bottom: 84px; font: italic 17px var(--serif); color: var(--dim); opacity: 0; transition: opacity .6s; } #hud .left.on { opacity: 1; } #hud .left b { font: 22px var(--caps); color: #ffb45e; margin-right: 3px; } #hud .left.hit { animation: leftpop .5s ease-out; } @keyframes leftpop { from { transform: scale(1.25); transform-origin: right; } } #hud.pale .left { color: #4a3f48; } #hud.pale .left b { color: #a8480c; }
+
+.boss .lives { position: absolute; right: 2px; top: 6px; display: flex; gap: 9px; } .boss .lives i { width: 13px; height: 13px; transform: rotate(45deg); background: linear-gradient(135deg, #ff7a5c, #a81c10); border: 1px solid #ffcfb8; box-shadow: 0 0 8px #e2584a99; }
+
+.eb.inked { transform-origin: center; } .eb.inked .bar { height: 11px; width: 120%; margin-left: -10%; border: 1px solid #ffb84a; box-shadow: 0 0 10px #ff9a3088; }

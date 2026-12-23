@@ -36,14 +36,14 @@ everything leaves an opening; nothing kills you from full.
 
 ## The way through
 
-The Proofreader keeps the Bindery shut. Past him, three places each hold a **colour**, and the way up to the First Draft
-wants all three:
+The Proofreader keeps the Bindery shut. Past him, three places were each given a **colour** to look after, and have each lent
+it to somebody further in. The way up to the First Draft wants all three back:
 
 | Place | What it does to you | Boss | Colour |
 |---|---|---|---|
-| **The Bindery**: books for buildings | presses, the gutter | **THE STRAIGHTEDGE**, *Who Would Not Bend* | yellow |
-| **The Wash**: watercolour, never dry | a tide; ring the bell, find high ground | **THE RUNNING COLOUR** | blue |
-| **The Eraser Mill**: where mistakes went | belts, rolling drums | **THE CLEAN SLATE**, *Who Makes It Never Was* (it rubs out the floor) | red |
+| **The Bindery**: books for buildings | presses, the gutter | **THE STRAIGHTEDGE**, *Who Would Not Bend* | lent the yellow to Fully Posable |
+| **The Wash**: watercolour, never dry | a tide; ring the bell, find high ground | **THE RUNNING COLOUR** | posted the blue to Return to Sender |
+| **The Eraser Mill**: where mistakes went | belts, rolling drums | **THE CLEAN SLATE**, *Who Makes It Never Was* (it rubs out the floor) | the red was cut out, for The Christmas Special |
 
 Then **THE FIRST DRAFT**, *He Who Was Drawn Over*. Then, if you've found four torn corners, there's a page by the pillar that
 can be turned over, and on the other side of it **THE DOUBT**, *Who Crossed Them Out*: not a person, only what he thought at the end of the day.
@@ -102,6 +102,13 @@ Three fights that aren't a duel, in three places the Creator worked, lived and w
 - **The Paste-Up**: he was on nights at a magazine. Two people, one job: one takes it out, the other puts it back. Neither's much without the other, which is the way to beat them.
 - **The Mantelpiece**: they had a cat. She's off the edge of the world and far too big, so you wait for her to miss. Nobody beats a cat; she loses interest.
 - **Head Office**: six minutes on the fourteenth floor. Five of them, all alike, and it's never the fault of the one you're talking to.
+
+## The twelfth version: earning it
+A cut that kills in one isn't a decision. So:
+- Nobody who matters goes down to one cut, wherever you've put your levels. Strength takes the edge off; it doesn't take the fight away.
+- A room is the unit. It has a number in it, it gets worse when it's nearly over, and then it's quiet, and it stays marked quiet.
+- The colours were lent out. The three who had them were only minding them, so finding one means following it: a receipt, a certificate of posting, a hole in the shape of a scarf.
+- Whoever has a colour gets up again. The First Draft gets up twice, and the last time he's wearing all three and none of them are in the right place.
 
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.

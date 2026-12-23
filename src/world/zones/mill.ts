@@ -29,7 +29,7 @@ s('brick', 107, 108, DEEP, 16.2, 106, 137); s('brick', 138, 139, DEEP, 16.2, 106
 for (const [x0, x1, y, h, z0, z1] of [[84.4, 86.4, 9, 1.4, 72, 75], [97, 99.4, 9, 1, 73.6, 75.6], [122, 124, 9, 1.2, 60.4, 62], [111, 113, 15, 1.5, 101.6, 103.6], [133.6, 135.6, 15, 1.3, 94.4, 96.4]]) s('crumbs', x0, x1, y, y + h, z0, z1);
 
 gates.push(
-  { id: 'milldoor', look: 'bars', box: shut('milldoor', 74.1, 74.5, 9, 14, 66.4, 69.6), after: ['rule', 'bleed'], label: 'Raise the grille', said: 'THE MILL IS OPEN', shut: { x: 73, y: 9, z: 68, text: 'A grille, with a notice. NOTHING THAT GOES IN COMES OUT. BRING BOTH HALVES OF YOUR TICKET. One half is yellow. The other is blue.' } },
+  { id: 'milldoor', look: 'bars', box: shut('milldoor', 74.1, 74.5, 9, 14, 66.4, 69.6), after: ['rule', 'bleed'], label: 'Raise the grille', said: 'THE MILL IS OPEN', shut: { x: 73, y: 9, z: 68, text: 'A grille, with a notice. NOTHING THAT GOES IN COMES OUT. BRING BOTH HALVES OF YOUR TICKET. One half was left at the Bindery. The other went down the plughole.' } },
   { id: 'millgate', look: 'bars', box: shut('millgate', 90, 94, 9, 14, 76.8, 77.2), lever: { x: 92, y: 9.6, z: 79.6 }, label: 'Raise the gate', said: 'THE WAY BACK IS OPEN', shut: { x: 92, y: 9, z: 75.4, text: 'Does not open from this side.' } });
 fogs.push({ k: 'slate', box: shut('fog4', 121, 125, 15, 20.4, 104.8, 105.3), at: [123, 15, 103.6], to: [123, 15, 108], yaw: 0 });
 lamps.push({ id: 'yard', name: 'THE YARD', x: 96.5, y: 9, z: 63.5 });

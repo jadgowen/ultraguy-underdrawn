@@ -8,7 +8,7 @@ export type Kind = Look | 'blot' | 'folio' | 'bloom' | 'crumb' | 'moth' | 'dart'
 /** Some of them only come in pairs: whichever's left, it's this one's name that goes on it. */
 export const LEAD: Partial<Record<string, Kind>> = { paste: 'cut' }; export const lead = (k: Kind): Kind => LEAD[k] ?? k;
 export type WeaponId = 'edge' | 'scalpel' | 'compass' | 'rule' | 'brush' | 'pencil' | 'shears' | 'phone' | 'fan' | 'baton' | 'fist' | 'mallet' | 'bang' | 'brolly' | 'claws';
-export interface Spawn { k: Kind; x: number; y: number; z: number; yaw: number; idle?: 'slump' | 'stand'; id: string }
+export interface Spawn { k: Kind; x: number; y: number; z: number; yaw: number; idle?: 'slump' | 'stand'; id: string; /** Somebody's been over this one in ink. */ elite?: boolean }
 export interface Item { id: string; kind: 'flask' | 'shard' | 'cells' | 'ink' | 'weapon' | 'trinket' | 'corner' | 'bag'; w?: WeaponId; /** Which thing for the bag; n of them. */ b?: string; /** Which trinket. */ tr?: string; x: number; y: number; z: number; n?: number }
 export interface Note { x: number; y: number; z: number; text: string }
 

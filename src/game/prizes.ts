@@ -1,11 +1,11 @@
 // What each of them leaves you when it's over.
 import type { Kind, WeaponId } from '../world/kit';
-export interface Prize { banner: string; item?: [string, string]; cells?: number; flask?: boolean; weapon?: WeaponId; colour?: [string, string]; /** Something that isn't lying about anywhere: its id. */ gives?: string }
+export interface Prize { banner: string; item?: [string, string]; cells?: number; flask?: boolean; weapon?: WeaponId; colour?: [string, string]; /** Something of somebody else's that was in his pocket. */ clue?: [string, string]; /** Something that isn't lying about anywhere: its id. */ gives?: string }
 export const PRIZES: Partial<Record<Kind, Prize>> = {
   proof: { banner: 'STRUCK OUT', cells: 2, item: ['RED CARTRIDGE', 'Two more cells for the Ultra Gun. Something in the court has come unstuck.'] },
-  rule: { banner: 'RULED OUT', weapon: 'rule', colour: ['YELLOW', 'The first of the three. Somewhere, a window lights.'] },
-  bleed: { banner: 'BLOTTED', flask: true, item: ['A SECOND WELL', 'She had been keeping it full. One more to drink from.'], colour: ['BLUE', 'It runs through your fingers, and stays.'] },
-  slate: { banner: 'WIPED CLEAN', cells: 2, item: ['BLANK CARTRIDGE', 'Two more cells. There is nothing written on them at all.'], colour: ['RED', 'Not the pen\'s red. The other kind.'] },
+  rule: { banner: 'RULED OUT', weapon: 'rule', clue: ['A RECEIPT, FOR YELLOW', 'He had it, and he lent it out. \'To a gentleman in a box. Fully posable.\' Somebody has written underneath: it was for the lettering.'] },
+  bleed: { banner: 'BLOTTED', flask: true, item: ['A SECOND WELL', 'She had been keeping it full. One more to drink from.'], clue: ['A CERTIFICATE OF POSTING', 'She sent the blue away, so that it would stop running. Air mail. It was never signed for.'] },
+  slate: { banner: 'WIPED CLEAN', cells: 2, item: ['BLANK CARTRIDGE', 'Two more cells. There is nothing written on them at all.'], clue: ['A CLEAN PATCH', 'There was red here once, and it was never rubbed out. It was cut out, very neatly, in the shape of a scarf.'] },
   sitter: { banner: 'TAKEN DOWN', gives: 'hook', flask: true, item: ['A SPARE HOOK', 'Off the back of her frame. You can wear three things at once. And her inkwell, which she never used.'] },
   phone: { banner: 'HUNG UP', weapon: 'phone', cells: 2 },
   eight: { banner: 'LET GO', gives: 'eight', flask: true, item: ['HIS OTHER HALF', 'When you get out of the way with nothing to spare, he cuts for you. And his flask. He had hardly touched it.'] },
@@ -13,11 +13,11 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   lamp: { banner: 'LIGHTS OUT', cells: 2, flask: true, item: ['A WARM BULB', 'Two more cells, and one more to drink from. Somebody can go to bed now.'] },
   king: { banner: 'LAID FLAT', weapon: 'fan', cells: 2 },
   maestro: { banner: 'AND REST', weapon: 'baton', cells: 1 },
-  poser: { banner: 'OUT OF THE BOX', weapon: 'fist', cells: 1 },
+  poser: { banner: 'OUT OF THE BOX', weapon: 'fist', cells: 1, colour: ['YELLOW', 'It was printed on his box. Somewhere, a window lights.'] },
   editor: { banner: 'THAT IS A WRAP', gives: 'take2', flask: true, item: ['TAKE TWO', 'The bit where it goes wrong comes out, and you go again from just before it. Once, until you next sit down. And there was something left in his flask.'] },
   p2: { banner: 'GAME OVER', gives: 'combo', cells: 2, item: ['TEN IN A ROW', 'He had been counting them for you. Every tenth cut that lands, in a row, gives you all of your breath back, and a cell. And two more cells.'] },
-  postmaster: { banner: 'SIGNED FOR', weapon: 'mallet', cells: 1 },
-  thaw: { banner: 'ALL MELTED', gives: 'scarf', flask: true, item: ['THE SCARF', 'You lent it to him. Hold jump on the way down, and it will hold you up for a while. And his hat was full of something to drink.'] },
+  postmaster: { banner: 'SIGNED FOR', weapon: 'mallet', cells: 1, colour: ['BLUE', 'All the way there, and all the way back. It runs through your fingers, and stays.'] },
+  thaw: { banner: 'ALL MELTED', gives: 'scarf', flask: true, item: ['THE SCARF', 'You lent it to him. Hold jump on the way down, and it will hold you up for a while. And his hat was full of something to drink.'], colour: ['RED', 'It came off on his scarf. Not the pen\'s red. The other kind.'] },
   goldfish: { banner: 'NICE TO HAVE MET YOU', gives: 'memory', flask: true, item: ['A SHORT MEMORY', 'He had one to spare. Go three seconds without being hurt again, and you forget some of the last one. And there was something at the bottom of the castle to drink.'] },
   punch: { banner: 'AND THAT WAS THAT', weapon: 'bang', cells: 1 },
   dad: { banner: 'STUCK UP ON THE FRIDGE', gives: 'pup', flask: true, item: ['DOG', 'She said that he can come with you. He bites. He has five legs. And there was some orange squash.'] },

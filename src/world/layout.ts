@@ -1,6 +1,7 @@
 // The Underdrawing, as plain data: what's solid, who's where, what's lying about. North is +Z, metres.
 // It loops: Margin Court -> Ruled Street -> up to the Terrace -> the ruler bridge -> Compass Tower -> down into the
 // Vanishing Square, whose gate opens back onto the court you started from.
+import { KEEPERS } from '../game/scale';
 import { areas, DEEP, fogs, gates, ground, inZone, items, lamps, notes, s, shut, spawns, stairsZ } from './kit';
 
 export * from './kit';
@@ -45,7 +46,7 @@ export const graves: [number, number, number][] = [[-4, 3, 53], [-7.5, 3, 61], [
 for (const [x, y, z] of graves) s('none', x - 0.4, x + 0.4, y, y + 1.2, z - 0.2, z + 0.2, { cam: false });
 
 gates.push({ id: 'gate', look: 'bars', box: shut('gate', -2.5, 2.5, 3, 8, 46.8, 47.2), lever: { x: 1.6, y: 3, z: 48.6 }, label: 'Raise the gate', said: 'THE WAY BACK IS OPEN', shut: { x: 0, y: 3, z: 45.6, text: 'Does not open from this side.' } });
-fogs.push({ k: 'first', box: shut('fog', -3, 3, 9, 15, 98.2, 98.8), at: [0, 9, 97.2], to: [0, 9, 101], yaw: 0, needs: (s) => ['rule', 'bleed', 'slate'].every((k) => s.downed.includes(k)), text: 'Nothing is written on it. Three smudges, where three colours ought to go: a yellow, a blue and a red.' });
+fogs.push({ k: 'first', box: shut('fog', -3, 3, 9, 15, 98.2, 98.8), at: [0, 9, 97.2], to: [0, 9, 101], yaw: 0, needs: (s) => KEEPERS.every((k) => s.downed.includes(k)), text: 'Nothing is written on it. Three smudges, where three colours ought to go: a yellow, a blue and a red. Underneath, very small: LENT OUT.' });
 lamps.push({ id: 'court', name: 'MARGIN COURT', x: 0, y: 3, z: 33 }, { id: 'nave', name: 'THE VANISHING POINT', x: 0, y: 9, z: 119, after: 'first' });
 export const START = { x: 0, y: 0, z: -6, yaw: 0 };
 export const VANISH = { x: 0, y: 30, z: 142 };

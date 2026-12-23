@@ -14,7 +14,7 @@ export class Score {
   beat = 0; streak = 0; private n = 0; private last = -99; private seen = 0; private wait = 0;
   constructor(private readonly g: Game) {}
   clear(): void { this.streak = 0; this.last = -99; this.wait = 0; }
-  get tempo(): number { const m = this.g.enemies.find((e) => e.s.k === 'maestro'); return m && m.alive && m.phase === 2 ? PRESTO : 1; }
+  get tempo(): number { const m = this.g.enemies.find((e) => e.s.k === 'maestro'); return m && m.alive && m.phase >= 2 ? PRESTO : 1; }
   /** Seconds, at the rate he's going now, from here to the nearest one. */
   get off(): number { const f = this.beat - Math.round(this.beat); return Math.abs(f) * BEAT; }
   /** How long to hang on so that something this far off lands on one. */
