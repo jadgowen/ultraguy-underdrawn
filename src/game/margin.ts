@@ -13,7 +13,7 @@ export const BOONS: Record<string, { name: string; text: string; icon: string }>
   thread: { name: 'Red Thread', text: 'everybody you put down gives you back a little', icon: 'thread' }, spring: { name: 'Close Things', text: 'turning a swing, or only just dodging one, mends you', icon: 'spring' }, fuse: { name: 'A Short Fuse', text: 'whoever you put down goes off', icon: 'bomb' },
 };
 /** Who might turn up: what they count for, and how far down you have to be to meet them. */
-export const CROWD: [Kind, number, number][] = [['sketch', 1, 1], ['blot', 1, 1], ['quill', 2, 2], ['crumb', 1, 3], ['hatcher', 2, 3], ['dart', 1, 4], ['crane', 1, 5], ['crotchet', 1, 4], ['rose', 2, 6], ['fiddle', 2, 7], ['tin', 2, 6], ['clapper', 1, 6], ['outtake', 3, 8], ['doll', 2, 5], ['eraser', 3, 6], ['runner', 3, 6], ['wick', 3, 7], ['oper', 3, 8]];
+export const CROWD: [Kind, number, number][] = [['sketch', 1, 1], ['blot', 1, 1], ['quill', 2, 2], ['crumb', 1, 3], ['hatcher', 2, 3], ['dart', 1, 4], ['crane', 1, 5], ['crotchet', 1, 4], ['rose', 2, 6], ['fiddle', 2, 7], ['tin', 2, 6], ['clapper', 1, 6], ['byte', 1, 6], ['invader', 1, 5], ['stamp', 1, 6], ['penguin', 1, 6], ['postie', 2, 7], ['carol', 3, 8], ['outtake', 3, 8], ['doll', 2, 5], ['eraser', 3, 6], ['runner', 3, 6], ['wick', 3, 7], ['oper', 3, 8]];
 /** Who can manage without their own room. */
 export const GUESTS: Kind[] = ['proof', 'rule', 'eight', 'sitter'];
 export const budget = (wave: number): number => Math.round(2 + wave * 1.25);

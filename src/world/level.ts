@@ -15,3 +15,6 @@ export * from './zones/score';
 export * from './zones/edge';
 export * from './zones/toys';
 export * from './zones/cuts';
+export * from './zones/arcade';
+export * from './zones/post';
+export * from './zones/globe';

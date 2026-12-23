@@ -15,6 +15,9 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   maestro: { banner: 'AND REST', weapon: 'baton', cells: 1 },
   poser: { banner: 'OUT OF THE BOX', weapon: 'fist', cells: 1 },
   editor: { banner: 'THAT IS A WRAP', gives: 'take2', flask: true, item: ['TAKE TWO', 'The bit where it goes wrong comes out, and you go again from just before it. Once, until you next sit down. And there was something left in his flask.'] },
+  p2: { banner: 'GAME OVER', gives: 'combo', cells: 2, item: ['TEN IN A ROW', 'He had been counting them for you. Every tenth cut that lands, in a row, gives you all of your breath back, and a cell. And two more cells.'] },
+  postmaster: { banner: 'SIGNED FOR', weapon: 'mallet', cells: 1 },
+  thaw: { banner: 'ALL MELTED', gives: 'scarf', flask: true, item: ['THE SCARF', 'You lent it to him. Hold jump on the way down, and it will hold you up for a while. And his hat was full of something to drink.'] },
   dragon: { banner: 'ON THE MAP', gives: 'ember', flask: true, cells: 1, item: ['A WARM COAL', 'It was all he had in there. Hold a heavy cut right back to the end, and where it goes stays alight. And something to drink, after.'] },
   doubt: { banner: 'NO MORE DOUBT' },
   first: { banner: 'DRAFT FINISHED' },
@@ -23,4 +26,5 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
 export const POWERS: Record<string, [string, string]> = {
   eight: ['His Other Half', 'Get out of the way with nothing to spare, and Number Eight cuts for you.'], frame: ['The Missing Frame', 'Jump again, in the air.'],
   ember: ['A Warm Coal', 'Hold a heavy cut right back to the end, and where it goes stays alight.'], take2: ['Take Two', 'If you are rubbed out, you go again from just before it. Once, until you next sit down.'],
+  combo: ['Ten in a Row', 'Every tenth cut that lands without anybody touching you gives you all of your breath back, and a cell.'], scarf: ['The Scarf', 'Hold jump on the way down, and it holds you up.'],
 };

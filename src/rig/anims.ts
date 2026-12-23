@@ -95,6 +95,7 @@ export const CARRY = {
   shears: held({ spine: [14, -6, 0], armL: [16, 46, 0], elbL: [44, 0, 0], hndL: [30, -26, 0], armR: [16, 46, 0], elbR: [44, 0, 0], hndR: [30, -26, 0] }, { armL: [20, 50, 0], armR: [12, 42, 0], spine: [11, -2, 0] }, 2.4),
   phone: held({ spine: [6, 0, 0], armL: [4, 34, 0], elbL: [62, 0, 0], hndL: [6, 0, 0] }, { armL: [8, 36, 0], elbL: [56, 0, 0], hndL: [16, 0, 0] }, 1.8),
   fist: held({ hips: [2, 24, 0], spine: [10, -8, 0], armL: [44, 26, 0], elbL: [104, 0, 0], hndL: [6, 0, 0], armR: [30, 20, 0], elbR: [100, 0, 0] }, { armL: [48, 28, 0], elbL: [98, 0, 0], armR: [34, 20, 0], spine: [7, -8, 0] }, 1.5),
+  mallet: held({ spine: [8, 8, 0], armL: [26, 26, 0], elbL: [126, 0, 0], hndL: [96, 0, 0], armR: [6, 16, 0], elbR: [30, 0, 0] }, { armL: [30, 26, 0], hndL: [90, 0, 0], spine: [4, 8, 0] }, 3.4),
   baton: held({ hips: [2, 40, 0], spine: [0, -6, 0], head: [-4, -30, 0], armL: [52, 16, 0], elbL: [58, 0, 0], hndL: [66, 0, 0], armR: [-22, 20, 0], elbR: [64, 0, 0] }, { armL: [56, 17, 0], elbL: [52, 0, 0], hndL: [58, 0, 0], spine: [-2, -6, 0] }, 2.4),
   fan: held({ hips: [2, 34, 0], spine: [2, -4, 0], head: [-6, -26, 0], armL: [34, 34, 0], elbL: [92, 0, 0], hndL: [44, 0, 30] }, { armL: [38, 36, 0], elbL: [84, 0, 0], hndL: [54, 0, 30], spine: [-1, -4, 0] }, 2.6),
 };
@@ -161,6 +162,10 @@ export const draftSet = (s: Side) => ({
 export type DraftSet = ReturnType<typeof draftSet>;
 /** How everybody stands when nobody's hitting them: what they do, what they do next, and how long it takes them. */
 const WAYS: Record<string, [Pose, Pose, number]> = {
+  p2: [{ hips: [4, -26, 0], spine: [10, 8, 0], head: [-6, 18, 0], armR: [16, 30, 0], elbR: [46, 0, 0], hndR: [40, 0, 0], armL: [40, 16, 0], elbL: [70, 0, 0], legR: [-14, 12, 0], kneeR: 22, legL: [24, 12, 0], kneeL: 30 }, { hips: [4, -26, 0], spine: [6, 8, 0], armR: [22, 32, 0], armL: [44, 18, 0], y: -0.04 }, 0.8],
+  postie: [{ hips: [10, -14, 0], spine: [22, 6, -8], head: [-16, 8, 8], armR: [18, 22, 0], elbR: [54, 0, 0], hndR: [38, 0, 0], armL: [10, 26, 0], elbL: [62, 0, 0], legR: [-10, 6, 0], kneeR: 18, legL: [18, 6, 0], kneeL: 24 }, { spine: [18, 6, -8], head: [-12, -10, 6], armL: [16, 28, 0] }, 1.7],
+  postmaster: [{ hips: [2, -10, 0], spine: [4, 6, 0], head: [2, 6, 0], armR: [22, 30, 0], elbR: [40, 0, 0], hndR: [30, 0, 0], armL: [16, 34, 0], elbL: [70, 0, 0], legR: [-6, 11, 0], kneeR: 8, legL: [8, 11, 0], kneeL: 12 }, { spine: [8, 6, 0], head: [6, -6, 0], armR: [26, 32, 0], armL: [20, 36, 0] }, 2.6],
+  carol: [{ hips: [0, -6, 0], spine: [-6, 4, 0], head: [-14, 4, 8], armR: [40, 14, 0], elbR: [62, 0, 0], hndR: [24, 0, 0], armL: [44, 6, 0], elbL: [88, 0, 0], legR: [0, 4, 0], kneeR: 4, legL: [4, 4, 0], kneeL: 6 }, { spine: [-3, 4, 6], head: [-18, 4, -8], armR: [44, 14, 0] }, 1.9],
   quill: [{ hips: [0, -40, 0], spine: [-6, 18, 0], head: [-14, 22, 0], armR: [34, 34, 0], elbR: [84, 0, 0], hndR: [30, 0, 0], armL: [-26, 14, 0], elbL: [58, 0, 0], legR: [-4, 4, 0], kneeR: 6, legL: [10, 6, 0], kneeL: 10 }, { armR: [44, 30, 0], hndR: [44, 0, 0], head: [-18, 14, 4] }, 2.8],
   hatcher: [{ hips: [20, -10, 0], spine: [34, 4, 0], head: [-34, 6, 0], armR: [22, 34, 0], elbR: [26, 0, 0], hndR: [20, 0, 0], armL: [30, 42, 0], elbL: [30, 0, 0], legR: [16, 16, 0], kneeR: 46, legL: [40, 16, 0], kneeL: 62 }, { spine: [40, -4, 0], head: [-38, -6, 0], armR: [16, 40, 0] }, 3],
   eraser: [{ hips: [2, 0, 0], spine: [8, 0, 0], head: [6, 0, 0], armR: [6, 40, 0], elbR: [34, 0, 0], armL: [6, 44, 0], elbL: [40, 0, 0], legR: [-4, 16, 0], kneeR: 10, legL: [10, 16, 0], kneeL: 14 }, { spine: [2, 6, 0], armR: [10, 48, 0], armL: [10, 50, 0] }, 3.6],

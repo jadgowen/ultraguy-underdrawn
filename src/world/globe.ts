@@ -1,0 +1,19 @@
+// The Snow Globe's moving parts: the snow, which gets everywhere, the lights, and whatever's on the other side of the glass.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { inkMat } from '../render/ink';
+import { box, ni } from './brush';
+import { FIR, houses } from './level';
+
+export interface GlobeParts { /** wild: how much of a state it's in, 0 to 1. */ update(t: number, dt: number, at: THREE.Vector3, wild: number): void }
+export function globeParts(g: THREE.Group): GlobeParts {
+  const N = 900, W = 46, H = 22, p = new Float32Array(N * 3).map(() => Math.random()), pts = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.055, 0), new THREE.MeshBasicMaterial({ color: '#f6f8fb' }), N), M = new THREE.Matrix4(); pts.frustumCulled = false; g.add(pts); let gust = 0;
+  const win = inkMat({ color: '#ffd98a', emissive: '#ffc060', glow: 1.6 }), panes = houses.flatMap((h) => { const x = h.x + h.a * (h.w / 2 + 0.03); return [-1.1, 1.1].map((o) => box(x - 0.03, x + 0.03, 4.5, 5.5, h.z + o - 0.42, h.z + o + 0.42)); }), front = houses.flatMap((h) => [box(h.x - 0.45, h.x + 0.45, 4.5, 5.5, h.z - h.d / 2 - 0.04, h.z - h.d / 2)]); g.add(new THREE.Mesh(mergeGeometries([...panes, ...front]), win));
+  const bulbs = ['#ff5a3a', '#ffc21c', '#4f9fff', '#5ef0c8'].map((c, k) => { const m = inkMat({ color: c, emissive: c, glow: 1.6 }); g.add(new THREE.Mesh(mergeGeometries(Array.from({ length: 14 }, (_, i) => { const q = (i * 4 + k) / 56, a = q * 40, r = 2.7 * (1 - q) + 0.15; return ni(new THREE.SphereGeometry(0.11, 8, 6).translate(FIR.x + Math.sin(a) * r, 4.3 + q * 5.8, FIR.z + Math.cos(a) * r)); })), m)); return m; });
+  // whoever's got it: an eye, some way off, and very large
+  const eye = new THREE.Mesh(new THREE.PlaneGeometry(74, 40), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 v; uniform float t,k; void main(){ vec2 p=(v-.5)*vec2(3.7,2.); float bl=1.-.96*smoothstep(.985,1.,sin(t*.9)); float lid=(.62-.34*p.x*p.x)*bl; float in1=smoothstep(.04,-.02,abs(p.y)-lid); vec2 q=p-vec2(sin(t*.31)*.22,sin(t*.23)*.05); float r=length(q),a=atan(q.y,q.x); vec3 c=vec3(.93,.92,.9); vec3 ir=mix(vec3(.36,.52,.46),vec3(.56,.44,.26),.5+.5*sin(a*22.+sin(a*7.)*2.)*smoothstep(.2,.5,r)); c=mix(c,ir,smoothstep(.5,.47,r)); c=mix(c,vec3(.07,.06,.1),smoothstep(.21,.19,r)+smoothstep(.035,.0,abs(r-.49))); c=mix(c,vec3(1.),smoothstep(.07,.05,length(q-vec2(.12,.14)))); float ln=smoothstep(.05,.015,abs(abs(p.y)-lid)); c=mix(c,vec3(.16,.11,.16),ln); float o=max(in1,ln)*smoothstep(1.85,1.5,abs(p.x)); gl_FragColor=vec4(c,o*k*.62); }` })); eye.position.set(0, 26, 2778); eye.rotation.y = Math.PI; g.add(eye);
+  return { update(t, dt, at, wild) {
+    gust += (wild - gust) * Math.min(1, dt * (wild > gust ? 9 : 0.7)); const v = 0.05 - gust * 0.34, sw = 0.012 + gust * 0.16; for (let i = 0; i < N; i++) { const j = i * 3; p[j] += (Math.sin(t * 0.6 + i) * sw + sw) * dt; p[j + 1] -= v * (0.6 + (i % 7) * 0.12) * dt; p[j + 2] += Math.cos(t * 0.5 + i * 1.3) * sw * dt; for (let q = 0; q < 3; q++) p[j + q] -= Math.floor(p[j + q]); const wrap = (u: number, c: number, s: number) => c + ((((u * s - c) % s) + s) % s) - s / 2; M.makeTranslation(wrap(p[j], at.x, W), Math.max(0, at.y - 6) + p[j + 1] * H, wrap(p[j + 2], at.z, W)); pts.setMatrixAt(i, M); } pts.instanceMatrix.needsUpdate = true;
+    const u = (eye.material as THREE.ShaderMaterial).uniforms; u.t.value = t; u.k.value += ((at.z > 2700 ? 1 : 0.35 + gust * 0.65) - u.k.value) * Math.min(1, dt); bulbs.forEach((m, i) => (m.emissiveIntensity = Math.floor(t * 1.4) % 4 === i ? 2.6 : 0.8));
+  } };
+}

@@ -31,6 +31,17 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 8: the Cabinet, Dead Letters and the Snow Globe (live)
+- [x] **The Cabinet** (opens after Fully Posable, a coin machine in the Landing; `zones/arcade.ts`, `world/cabinet.ts`, `game/arcade.ts`, `rig/coin.ts`): shots down five lanes with shields to stand behind (`boltAt`), a maze of dots that gives you something if you eat every one, Bytes, Invaders
+- [x] **Player Two** (`p2`): drawn at a dozen frames a second, lights up the squares of the board, drops blocks on yours, conjures Bytes at half. When he's down he counts from nine: hit him, or he puts in another coin
+- [x] Ten in a Row (every tenth cut that lands gives breath and a cell), the Other Coin, Player Two's blue
+- [x] **Dead Letters** (opens after the Telephone, a letterbox on Ruled Street; `zones/post.ts`, `world/mail.ts`, `game/mail.ts`, `rig/mail.ts`): parcels out of slots (`slotAt`), brass tubes you ride in, Posties, Rubber Stamps
+- [x] **Return to Sender** (`postmaster`): holds his hand out, and sends back anything you hit him with. Rings, squares, parcels, sacks
+- [x] The Rubber Stamp (its heavy says PAID, and they are hurt more till it dries), IN TRIPLICATE, Sealing Wax, Pillar Box
+- [x] **The Snow Globe** (opens after the Final Cut, a glass ball on the Terrace; `zones/globe.ts`, `world/globe.ts`, `game/globe.ts`, `rig/yule.ts`): ice that slides, somebody who picks it up (`joltAt`), Carollers, Penguins
+- [x] **The Christmas Special** (`thaw`): rolls at you, turns the whole place over (jump), and melts at half
+- [x] The Scarf (hold jump to come down slowly), Sleigh Bell, Fresh Snow
+
 ## Version 7: the Toy Cupboard and the Cutting Room (live)
 - [x] **The Toy Cupboard** (opens after the Conductor, a box in Margin Court; `zones/toys.ts`, `world/toybox.ts`, `game/toys.ts`, `rig/toy.ts`): a train on a loop (`trainAt`), the Marble Run (`marbleAt`, one side always clear), Tin Soldiers, Jacks
 - [x] **Fully Posable** (`poser`): shouts each move first. At half his string sticks, and what he shouts is the one *after* this. A fist that goes out and comes back, rows of marbles with a gap
@@ -77,6 +88,9 @@ Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty),
 | Here Be Dragons | 30 | 9 | 4 |
 | Fully Posable (9 and 8 fights) | 26 | 10 | 6 |
 | The Final Cut (6 and 8 fights) | 31 | 7 | 3 |
+| Player Two (8 fights each) | 27 | 6 | 4 |
+| Return to Sender (8 fights each; a little tougher since) | 28 | 8 | 6 |
+| The Christmas Special (8 fights each; a little tougher since) | 32 | 9 | 5 |
 | Lamp | 29 | 9 | 7 |
 | First Draft | 31 | 10 | 5 |
 | The Doubt | 34 | 7 | 0 |

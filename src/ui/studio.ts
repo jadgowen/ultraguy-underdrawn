@@ -6,6 +6,9 @@ import { makeCrane } from '../rig/paper';
 import { makeCrotchet } from '../rig/song';
 import { makeJack } from '../rig/toy';
 import { makeClapper } from '../rig/reel';
+import { makeByte, makeInvader } from '../rig/coin';
+import { makeStamp } from '../rig/mail';
+import { makePenguin, makeThaw } from '../rig/yule';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { COATS } from '../game/items';
 import { DEFS, setOf } from '../game/moves';
@@ -19,8 +22,8 @@ import { PROPS } from './props';
 export function paint(mats: THREE.MeshStandardMaterial[], main: string): void { const k = new THREE.Color(), q = { h: 0, s: 0, l: 0 }; for (const m of mats) { m.userData.c0 ??= m.color.clone(); m.color.copy(m.userData.c0 as THREE.Color); if (!main) continue; m.color.getHSL(q); if (q.s > 0.45 && q.h > 0.01 && q.h < 0.16 && q.l > 0.08) { const l = q.l; k.set(main); m.color.copy(k).multiplyScalar(Math.min(1.5, 0.45 + l * 1.3)); } } }
 
 interface Thing { root: THREE.Object3D; /** Where to look, and how much of it. */ c: THREE.Vector3; r: number; bust?: { c: THREE.Vector3; r: number }; h?: Humanoid; kind?: Kind; yaw: number; tick?: (t: number, dt: number) => void }
-const ARMS: WeaponId[] = ['edge', 'scalpel', 'compass', 'rule', 'brush', 'pencil', 'shears', 'phone', 'fan', 'baton', 'fist'];
-const SMALL: Partial<Record<Kind, () => { root: THREE.Group; pose?: (p: never) => void }>> = { blot: makeBlot, folio: makeFolio, bloom: makeBloom, crumb: makeCrumb, moth: makeMoth, dart: makeDart, ringer: makeRinger, crane: makeCrane, crotchet: makeCrotchet, rose: makeRose, serpent: makeSerpent, dragon: makeDragon, jack: makeJack, clapper: makeClapper };
+const ARMS: WeaponId[] = ['edge', 'scalpel', 'compass', 'rule', 'brush', 'pencil', 'shears', 'phone', 'fan', 'baton', 'fist', 'mallet'];
+const SMALL: Partial<Record<Kind, () => { root: THREE.Group; pose?: (p: never) => void }>> = { blot: makeBlot, folio: makeFolio, bloom: makeBloom, crumb: makeCrumb, moth: makeMoth, dart: makeDart, ringer: makeRinger, crane: makeCrane, crotchet: makeCrotchet, rose: makeRose, serpent: makeSerpent, dragon: makeDragon, jack: makeJack, clapper: makeClapper, byte: makeByte, invader: makeInvader, stamp: makeStamp, penguin: makePenguin, thaw: makeThaw };
 const UP = 60; // well clear of the ink mist, which knows how high up things are
 export class Studio {
   private readonly scene = new THREE.Scene(); private readonly cam = new THREE.PerspectiveCamera(24, 1, 0.05, 60); private readonly key = new THREE.DirectionalLight('#ffe6bd', 3.7); private readonly things = new Map<string, Thing>(); private readonly done = new Map<string, HTMLCanvasElement>(); private readonly urls = new Map<string, string>(); private queue: string[] = []; private hero: ReturnType<typeof makeHero> | null = null; private now = ''; private t = 0; private act = 2.2; private n = 0;
