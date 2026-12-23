@@ -1,6 +1,6 @@
 // The Bindery, west of the court. Books for buildings: Stacks -> under the presses -> the Sewing Room -> up the Spine
 // (whose foot has a gate back to the Stacks) -> the Cutting Mat.
-import { areas, DEEP, fogs, gates, ground, inZone, items, lamps, notes, s, shut, spawns, stairsZ } from '../kit';
+import { areas, DEEP, fogs, gates, ground, inZone, items, lamps, notes, s, solids, shut, spawns, stairsZ } from '../kit';
 
 // I. The Bindery, west of the court, behind the door the Proofreader kept shut. Books for buildings.
 // Stacks -> under the presses -> the Sewing Room -> up the Spine (whose foot has a gate back to the Stacks) -> the Cutting Mat.
@@ -54,3 +54,5 @@ notes.push(
   { x: -50.2, y: 17, z: 90.6, text: 'I needed a straight line, so I made somebody who could not bend. He stood up here and waited to be told he could stop. I gave his name to a better one.' });
 areas.push(
   { name: 'The Stacks', x0: -44, x1: -20.5, z0: 26, z1: 50 }, { name: 'The Presses', x0: -28, x1: -23, z0: 53, z1: 77 }, { name: 'The Sewing Room', x0: -62, x1: -31, z0: 60.5, z1: 84 }, { name: 'The Spine', x0: -62, x1: -46.5, z0: 26, z1: 57 }, { name: 'The Cutting Mat', x0: -69, x1: -38, z0: 88, z1: 125 });
+// The tops of the shelves aren't a way to anywhere. (He can jump.)
+for (const b of solids.filter((q) => q.zone === 'bindery' && q.y1 === 15 && q.x1 > -50)) s('none', Math.max(-50, b.x0), b.x1, 15, 24, b.z0, b.z1, { cam: false });

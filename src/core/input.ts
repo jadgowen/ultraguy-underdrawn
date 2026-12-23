@@ -1,7 +1,7 @@
 // Keyboard, mouse and pad, read as the same set of actions. The pad's laid out the way these games always are.
-export type Act = 'attack' | 'heavy' | 'dodge' | 'guard' | 'shoot' | 'heal' | 'use' | 'lock' | 'pause' | 'sprint' | 'up' | 'down' | 'ok' | 'back' | 'left' | 'right' | 'swap' | 'art' | 'item' | 'next' | 'bag';
-const KEYS: Record<string, Act[]> = { Space: ['dodge'], ShiftLeft: ['sprint'], ShiftRight: ['sprint'], KeyF: ['shoot'], KeyR: ['heal'], KeyE: ['use', 'ok'], KeyQ: ['lock'], Tab: ['lock'], Escape: ['pause', 'back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], Enter: ['ok'], KeyJ: ['attack'], KeyK: ['heavy'], KeyL: ['guard'], KeyG: ['art'], KeyV: ['art'], KeyX: ['swap'], KeyC: ['swap'], KeyT: ['item'], KeyZ: ['next'], KeyI: ['bag'], KeyB: ['bag'] };
-const PAD: [number, Act[]][] = [[0, ['use', 'ok']], [1, ['dodge', 'sprint', 'back']], [2, ['heal']], [3, ['art']], [4, ['guard']], [5, ['attack']], [6, ['shoot']], [7, ['heavy']], [11, ['lock']], [9, ['pause']], [8, ['bag']], [12, ['up', 'item']], [13, ['down']], [14, ['left', 'next']], [15, ['right', 'swap']]];
+export type Act = 'attack' | 'heavy' | 'dodge' | 'guard' | 'shoot' | 'heal' | 'use' | 'lock' | 'pause' | 'sprint' | 'up' | 'down' | 'ok' | 'back' | 'left' | 'right' | 'swap' | 'art' | 'item' | 'next' | 'bag' | 'jump';
+const KEYS: Record<string, Act[]> = { Space: ['dodge'], ShiftLeft: ['sprint'], ShiftRight: ['sprint'], KeyF: ['shoot'], KeyR: ['heal'], KeyE: ['use', 'ok'], KeyQ: ['lock'], Tab: ['lock'], Escape: ['pause', 'back'], ArrowUp: ['up'], ArrowDown: ['down'], ArrowLeft: ['left'], ArrowRight: ['right'], KeyW: ['up'], KeyS: ['down'], KeyA: ['left'], KeyD: ['right'], Enter: ['ok'], KeyJ: ['attack'], KeyK: ['heavy'], KeyL: ['guard'], KeyG: ['art'], KeyV: ['art'], KeyX: ['swap'], KeyC: ['jump'], AltLeft: ['jump'], KeyT: ['item'], KeyZ: ['next'], KeyI: ['bag'], KeyB: ['bag'] };
+const PAD: [number, Act[]][] = [[0, ['use', 'ok', 'jump']], [1, ['dodge', 'sprint', 'back']], [2, ['heal']], [3, ['art']], [4, ['guard']], [5, ['attack']], [6, ['shoot']], [7, ['heavy']], [11, ['lock']], [9, ['pause']], [8, ['bag']], [12, ['up', 'item']], [13, ['down']], [14, ['left', 'next']], [15, ['right', 'swap']]];
 
 export class Input {
   moveX = 0; moveY = 0; lookX = 0; lookY = 0; pad = false; flick = 0;
@@ -11,7 +11,7 @@ export class Input {
   /** For tests: fakes held actions. */
   readonly fake = new Set<Act>(); fakeMove: [number, number] | null = null;
   constructor(private readonly el: HTMLElement) {
-    addEventListener('keydown', (e) => { if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); if (e.repeat) return; this.pad = false; this.codes.add(e.code); for (const a of KEYS[e.code] ?? []) this.press(a); });
+    addEventListener('keydown', (e) => { if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'AltLeft'].includes(e.code)) e.preventDefault(); if (e.repeat) return; this.pad = false; this.codes.add(e.code); for (const a of KEYS[e.code] ?? []) this.press(a); });
     addEventListener('keyup', (e) => { if (!this.codes.delete(e.code)) return; for (const a of KEYS[e.code] ?? []) this.release(a); });
     el.addEventListener('mousedown', (e) => { if (!this.locked) return; this.pad = false; const a = this.btn(e.button); if (a) this.press(a); });
     addEventListener('mouseup', (e) => { const a = this.btn(e.button); if (a && (this.kb.get(a) ?? 0) > 0) this.release(a); });
@@ -21,7 +21,7 @@ export class Input {
     addEventListener('blur', () => { this.codes.clear(); this.down.clear(); this.kb.clear(); });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; this.onPointer(this.locked); });
   }
-  private btn(b: number): Act | null { return b === 0 ? 'attack' : b === 2 ? 'guard' : b === 1 ? 'lock' : b === 3 || b === 4 ? 'shoot' : null; }
+  private btn(b: number): Act | null { return b === 0 ? 'attack' : b === 2 ? 'guard' : b === 1 ? 'lock' : b === 3 ? 'shoot' : b === 4 ? 'jump' : null; }
   private press(a: Act): void { this.kb.set(a, (this.kb.get(a) ?? 0) + 1); if (!this.down.has(a)) { this.hit.add(a); this.since.set(a, this.time); } this.down.add(a); }
   private release(a: Act): void { const n = Math.max(0, (this.kb.get(a) ?? 0) - 1); this.kb.set(a, n); if (!n) this.down.delete(a); }
   lock(): void { try { const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* some browsers won't; the arrow keys still turn the camera */ } }

@@ -80,15 +80,17 @@ const FRAG_MAIN = `
 }
 `;
 
-export type InkMat = THREE.MeshStandardMaterial & { u: { uPattern: { value: number }; uFade: { value: number }; uFlash: { value: THREE.Color } } };
+export type InkMat = THREE.MeshStandardMaterial & { u: { uPattern: { value: number }; uFade: { value: number }; uFlash: { value: THREE.Color }; /** Which way the loose parts of it are hanging, and how far out they've been flung. */ uHang: { value: THREE.Vector4 }; /** Knee, ankle, knee, ankle: so they go under it and not through it. */ uLegs: { value: THREE.Vector3[] } } };
 
 export function inkify(m: THREE.MeshStandardMaterial, pattern: Pattern = 'none', world = false): InkMat {
   const mat = m as InkMat;
-  mat.u = { uPattern: { value: PATTERN[pattern] }, uFade: { value: 0 }, uFlash: { value: new THREE.Color(0, 0, 0) } };
+  mat.u = { uPattern: { value: PATTERN[pattern] }, uFade: { value: 0 }, uFlash: { value: new THREE.Color(0, 0, 0) }, uHang: { value: new THREE.Vector4() }, uLegs: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } };
   mat.fog = false;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, inkUniforms, mat.u);
-    s.vertexShader = VERT_HEAD + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    s.vertexShader = VERT_HEAD + (world ? '' : 'attribute float cloth; uniform vec4 uHang; uniform vec3 uLegs[4]; uniform float uTime;\nvec2 legAt(vec3 k, vec3 a, float y){ return y>k.y ? k.xz*clamp(y/min(k.y,-.05),0.,1.) : mix(k.xz,a.xz,clamp((k.y-y)/max(k.y-a.y,.05),0.,1.)); }\n') + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      ${world ? '' : `if(cloth>0.){ float q=length(uHang.xz)+uHang.w*.4; vec2 o=normalize(position.xz+vec2(1e-4)); transformed+=uHang.xyz*cloth; transformed.xz+=o*cloth*(uHang.w+(.03+q*.16)*sin(atan(o.x,o.y)*5.+position.y*7.+uTime*(3.+q*5.)));
+        for(int l=0;l<2;l++){ vec2 g=legAt(uLegs[l*2],uLegs[l*2+1],transformed.y); float r=length(g),t=length(transformed.xz); if(r>.02) transformed.xz+=o*smoothstep(.05,.8,dot(normalize(transformed.xz+1e-4),g/r))*max(0.,r+.085+.12*length(position.xz)-t); } }`}`).replace('#include <project_vertex>', `#include <project_vertex>
       vWP=(modelMatrix*vec4(transformed,1.)).xyz; ${world ? 'vHP=vWP; vHN=mat3(modelMatrix)*normal;' : 'vHP=position; vHN=normal;'}`);
     s.fragmentShader = FRAG_HEAD.replace('__BODY__', world ? '0.' : '1.') + s.fragmentShader.replace('#include <opaque_fragment>', FRAG_MAIN + '\n#include <opaque_fragment>');
   };

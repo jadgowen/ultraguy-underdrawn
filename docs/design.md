@@ -64,3 +64,16 @@ Neither is needed to finish. Both are worth it.
 - **The Small Hours**, down from the court. He left a light on and it's been thinking. Dark, and the smudges in it can hardly be hurt until there's a candle lit near them. At the end, the desk, full size, and the Lamp.
 - **Eight stats**: Line (life), Weight (stamina), Edge (cuts), Press (their nerve), Charge (the gun), Stock (what you shrug off), Flourish (the Ultra move), Pigment (inkwells and the bag).
 - **The bag** is for fights you're losing: something to throw, something to drink, something to put on the blade. Nothing in it is needed.
+
+## The fourth version: on his feet
+He can jump, slide, dash and come down on people, so there are places that ask him to. None of it's needed to finish.
+- **The Flipbook**: one drawing after another, and gaps between them. At the end, somebody who was only ever the drawings in between.
+- **The Eighth Sheet**: Number Nine was never crossed out because the telephone rang. This is who was before him.
+- **The Exchange**: and this is who rang. The Last Call, and the Telephone, *Which He Got Up to Answer*.
+- **Think of somebody**, at any lamp: any boss again, as he remembers them, and a little worse each time.
+- **The Margin**, at any lamp: down the side of the page, for as long as he lasts.
+
+## Being there
+- Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
+- Each place has its own air, echo and floor. You should know where you are with your eyes shut.
+- A boss is introduced once: a look at them, a name, a red line under it. After that, straight in.

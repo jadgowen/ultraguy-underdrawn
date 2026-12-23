@@ -15,9 +15,10 @@ The keys are listed under CONTROLS. No touch controls. It saves in the browser.
 
 ## Layout
 - `src/world/`: the levels as data: what's solid, who's where, items, notes. `layout.ts` is the hub, `zones/` the rest, `kit.ts` what they're written in, `level.ts` all of it together. `dress.ts`: scenery. `moving.ts`: water, belts, drums, the floor that goes. `collide.ts`: boxes and bodies. `city.ts`: dresses it up.
-- `src/game/moves.ts`: **every combat number.** Start here to change how it feels. `player.ts`, `enemy.ts`: what they do with them. `game.ts`: lamps, dying, the camera, projectiles, what E does. `trinkets.ts`: trinkets and the shop. `items.ts`: the bag, sharpening, coats, stats. `who.ts`: the bestiary. `words.ts`: what people say. `prizes.ts`: what bosses leave.
+- `src/game/moves.ts`: **every combat number.** Start here to change how it feels. `player.ts`, `enemy.ts`: what they do with them. `game.ts`: lamps, dying, the camera, projectiles, what E does. `trinkets.ts`: trinkets and the shop. `items.ts`: the bag, sharpening, coats, stats. `who.ts`: the bestiary. `words.ts`: what people say. `prizes.ts`: what bosses leave. `margin.ts`: the endless arena.
 - `src/rig/anims.ts`: every swing, written as poses in degrees ("arm up 160, out 20"). `humanoid.ts` puts poses, and the hero model's own clips, on any body. `bodies.ts`: the enemies, built in code.
-- `src/render/ink.ts`: the pen-and-ink shading (hatching, stonework). `post.ts`: outlines found in the depth, paper, bloom. `sky.ts`, `fx.ts`.
+- `src/ui/`: menus and the HUD. `props.ts`: a little model of everything you can carry; `studio.ts` draws them as icons.
+- `src/render/ink.ts`: the pen-and-ink shading (hatching, stonework, cloth). `air.ts`: what's floating about in each place. `post.ts`: outlines found in the depth, paper, bloom. `sky.ts`, `fx.ts`.
 - `src/debug.ts`, `src/dev-bot.ts` (dev only): `__ug.sheet('first', 'pierce')` lays a swing out frame by frame; `__ug.agg('first', 'good', 4, 6)` has a bot fight it four times at level 6 and gives the averages. Set `__hold = true` first.
 
 The hero model and most of the sound come from `ultraguy2` and `ultraguy`; so does the boss music. Where the work is up to: `docs/progress.md`. Type: IM Fell English (OFL).

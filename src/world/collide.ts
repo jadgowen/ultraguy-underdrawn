@@ -1,6 +1,7 @@
 // Boxes, and bodies moving among them. No Three.js: the tests walk the level with it.
-export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; id?: string; off?: boolean; cam?: boolean }
-export interface Body { x: number; y: number; z: number; vy: number; r: number; h: number; grounded: boolean }
+export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; id?: string; off?: boolean; cam?: boolean; /** Made to be jumped up on. */ hop?: boolean }
+export interface Body { x: number; y: number; z: number; vy: number; r: number; h: number; grounded: boolean; /** In the air: nothing with a top higher than this can be got on to, unless it's made for it. Otherwise he'd be over every wall. */ lim?: number }
+export const CLIMB = 0.5;
 export const STEP = 0.55;
 
 export class World {
@@ -19,13 +20,15 @@ export class World {
     for (const [ox, oz] of r ? [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] : [[0, 0]]) for (const b of this.near(x + ox, z + oz)) if (!b.off && x + ox >= b.x0 && x + ox <= b.x1 && z + oz >= b.z0 && z + oz <= b.z1 && b.y1 <= y + STEP && b.y1 > best) best = b.y1;
     return best;
   }
+  /** The first thing over your head, from `y` up. */
+  ceil(x: number, z: number, y: number, r = 0): number { let best = Infinity; for (const [ox, oz] of r ? [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] : [[0, 0]]) for (const b of this.near(x + ox, z + oz)) if (!b.off && x + ox >= b.x0 && x + ox <= b.x1 && z + oz >= b.z0 && z + oz <= b.z1 && b.y0 >= y - 0.05 && b.y0 < best) best = b.y0; return best; }
   /** Moves a body sideways, sliding along what it meets. */
   slide(b: Body, dx: number, dz: number): boolean {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (b.r * 0.6))); let hit = false;
     for (let i = 0; i < n; i++) {
       b.x += dx / n; b.z += dz / n;
       for (let pass = 0; pass < 2; pass++) for (const [ox, oz] of [[0, 0], [b.r, 0], [-b.r, 0], [0, b.r], [0, -b.r]]) for (const k of this.near(b.x + ox, b.z + oz)) {
-        if (k.off || k.y1 <= b.y + STEP || k.y0 >= b.y + b.h) continue;
+        if (k.off || (k.y1 <= b.y + STEP && (k.hop || b.lim === undefined || k.y1 <= b.lim)) || (k.y0 >= b.y + b.h)) continue;
         const cx = Math.max(k.x0, Math.min(b.x, k.x1)), cz = Math.max(k.z0, Math.min(b.z, k.z1)); const ex = b.x - cx, ez = b.z - cz, d2 = ex * ex + ez * ez;
         if (d2 >= b.r * b.r) continue; hit = true;
         if (d2 > 1e-8) { const d = Math.sqrt(d2), p = (b.r - d) / d; b.x += ex * p; b.z += ez * p; }
@@ -38,7 +41,7 @@ export class World {
   fall(b: Body, dt: number): number {
     const f = this.floor(b.x, b.z, b.y, b.r * 0.6);
     if (b.vy <= 0 && b.y <= f + (b.grounded ? 0.4 : 0.02)) { const v = -b.vy; b.y = f; b.vy = 0; const was = b.grounded; b.grounded = true; return was ? 0 : v; }
-    b.grounded = false; b.vy -= 24 * dt; const ny = b.y + b.vy * dt; if (ny <= f && f > -1e6) { const v = -b.vy; b.y = f; b.vy = 0; b.grounded = true; return v; } b.y = ny; return 0;
+    b.grounded = false; b.vy -= 24 * dt; if (b.vy > 0 && b.y + b.h + b.vy * dt > this.ceil(b.x, b.z, b.y + b.h, b.r)) b.vy = 0; const ny = b.y + b.vy * dt; if (ny <= f && f > -1e6) { const v = -b.vy; b.y = f; b.vy = 0; b.grounded = true; return v; } b.y = ny; return 0;
   }
   /** How far along a ray (0..1) something's in the way; 1 if nothing is. */
   ray(ax: number, ay: number, az: number, bx: number, by: number, bz: number, cam = false): number {

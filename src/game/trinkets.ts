@@ -21,6 +21,10 @@ export const TRINKETS: Record<string, Trinket> = {
   cog: { name: 'Loose Cog', text: 'Their nerve goes a quarter faster.' },
   thread: { name: 'Binder\'s Thread', text: 'Finishing somebody off sews you up a little.' },
   mirror: { name: 'Hand Mirror', text: 'Finishing blows, and cuts from behind, do a third more.' },
+  curl: { name: 'Curled Corner', text: 'Cuts in the air, and coming down on people, do a third more.' },
+  string: { name: 'Bit of String', text: 'Getting out of the way with nothing to spare gives you all of your breath back.' },
+  cord: { name: 'Curly Cord', text: 'The gun hits half as hard again.' },
+  eighth: { name: 'Eighth Part', text: 'For six seconds after you drink, you cut a quarter harder.' },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };
 export const CORNERS = 4;

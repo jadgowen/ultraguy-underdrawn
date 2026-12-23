@@ -1,7 +1,6 @@
 # Where this is up to
 
-For picking the work back up. Version 2 (1 to 8 under Done) is the live game. Version 3 (9 to 14) is built and checked on
-top of it; it's published when it's asked for.
+For picking the work back up. Version 4 is the live game.
 
 ## Done
 1. [x] Zones, gates, boss rooms as data (`src/world/kit.ts`, `src/world/zones/`)
@@ -20,14 +19,39 @@ top of it; it's published when it's asked for.
 13. [x] The Small Hours (opens after the Clean Slate), candles to light, and **The Lamp Left On**
 14. [x] Balance pass by bot over all eight bosses
 
+## Version 4: more of it, and nearer (live)
+- [x] How he moves: momentum, combos that survive a dodge, jump, air cuts, plunge, slide and rising cut, side-step then roll, air dash, last-moment dodge (`FLOW`, `DODGE` in `moves.ts`)
+- [x] The Flipbook (built for jumping) and its boss `tween`; the Shears
+- [x] The Eighth Sheet and Number Eight (`eight`); the Exchange, its operators and ringers, and the Telephone (`phone`); the Receiver
+- [x] Rematches ("Think of somebody") and the Margin, an endless arena with things to pick between pages (`src/game/margin.ts`)
+- [x] Icons are little 3D models, drawn once in the game's own ink (`src/ui/props.ts`, `studio.ts`); menus are paper, tape, wood and felt (`style.css`)
+- [x] Air in every place (`src/render/air.ts`), an echo and a bed of sound for each (`BEDS` in `audio.ts`), footsteps by floor, wet footprints, a heartbeat when he's nearly gone
+- [x] Cloth that hangs and trails (`uHang`, `uLegs` in `ink.ts`), joints that lead and lag (`CHAIN` in `pose.ts`), heads that look at things, idle moves (`fidget` in `player.ts`), roll, slide and air cuts that follow through
+- [x] Every boss gets an entrance the first time, once a page (`meet`, `staged` in `game.ts`; `save.seen`). Any button skips it. Only with a real mouse or pad, so tests and bots never see it
+- [x] Balance pass by bot over all eleven
+Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
+
 ## Balance, as it stands (bot, at the level and kit a player would have)
-Proofreader 9, Straightedge 18, Sitter 21, Running Colour 22, Clean Slate 25, Lamp 29, First Draft 31, The Doubt 34 (levels in all).
-Wins out of ten for a careful bot, 6 to 10 fights each, so give or take two: Proofreader 10, Straightedge 10, Sitter 6, Colour 3, Slate 6,
-Lamp 5, First Draft 6, The Doubt 4. For a button-masher: Straightedge 3, Sitter 2, Lamp 3, and **the Slate 9, which is too many**.
-The gun is the strongest way to play: watch that. The bot doesn't use the bag.
+Wins out of ten, careful bot then button-masher. Ten fights each (Straightedge, Slate, First Draft: twenty and sixteen), so give or take two.
+
+| Boss | Level | Careful | Mashing |
+|---|---|---|---|
+| Proofreader | 9 | 10 | 8 |
+| Straightedge | 18 | 8 | 2 |
+| Number Eight | 20 | 10 | 2 |
+| Sitter | 21 | 7 | 2 |
+| Running Colour | 22 | 3 | 5 |
+| Inbetween | 23 | 8 | 2 |
+| Clean Slate | 25 | 9 | 4 |
+| Telephone | 26 | 8 | 3 |
+| Lamp | 29 | 7 | 6 |
+| First Draft | 31 | 7 | 5 |
+| The Doubt | 34 | 6 | 4 |
+
+The Running Colour is the odd one: the careful bot stands off, and that's where the colour is. The gun is the strongest way to play: watch that. The bot doesn't use the bag.
 
 ## Not tested (needs a person)
-A real mouse or pad, how it sounds, frame rate on a visible screen, whether a first-time player finds their way.
+A real mouse or pad, how it sounds, frame rate on a visible screen (a frame costs about 10 ms at 1440 by 810 here), jumping sweeps in a real fight, whether a first-time player finds their way.
 
 ## Ideas left over
 Cannon heads for the Ultra Gun. A fourth colour. More for Scratch to do. Touch controls.

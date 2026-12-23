@@ -75,3 +75,12 @@ export function sampleAnim(a: Anim, time: number, out: Flat): Flat {
   if (A === B || time <= A.t) { out.set(A.f); return out; }
   return mixFlat(A.f, B.f, EASE[B.e](Math.min(1, (time - A.t) / (B.t - A.t))), out);
 }
+
+/** Which part of him goes first: from the hips, up, and out along the arm. [first slot, one past the last, seconds ahead] */
+const CHAIN: [number, number, number][] = [[0, 3, 0.024], [3, 6, 0.01], [6, 9, 0.016], [9, 12, -0.004], [12, 15, -0.016], [15, 18, -0.032], [18, 21, -0.004], [21, 24, -0.016], [24, 27, -0.032], [27, 39, 0.018], [39, 41, 0]];
+/** The same, but he isn't a plank: every joint gets there in its own time. */
+export function sampleLoose(a: Anim, time: number, out: Flat): Flat {
+  const ks = a.keys, z = ks.length - 1, k = Math.min(1, a.dur / 0.75);
+  for (const [from, to, lead] of CHAIN) { let t = Math.max(0, time + lead * k); if (a.loop) t %= a.dur; let i = 0; while (i < z && ks[i + 1].t <= t) i++; const A = ks[i], B = ks[Math.min(i + 1, z)], e = A === B || t <= A.t ? 0 : EASE[B.e](Math.min(1, (t - A.t) / (B.t - A.t))); for (let j = from; j < to; j++) out[j] = A.f[j] + (B.f[j] - A.f[j]) * e; }
+  return out;
+}

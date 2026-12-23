@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { type Anim, BONES, type Bone, HIP_Y, N, PARENT, quats, sampleAnim, standY } from './pose';
+import { type Anim, BONES, type Bone, HIP_Y, N, PARENT, quats, sampleAnim, sampleLoose, standY } from './pose';
 import { INK, type InkMat, inkify } from '../render/ink';
 
 const B = BONES.length;
@@ -32,8 +32,9 @@ export function bakeHero(g: GLTF): void {
   mixer.stopAllAction(); mixer.uncacheRoot(s);
 }
 
-export interface Motion { speed: number; rel: number; run: number }
+export interface Motion { speed: number; rel: number; run: number; /** 0..1: how much the legs carry on walking under whatever the rest of him is doing. */ legs?: number }
 const tmp = new Float32Array(N), qs = BONES.map(() => new THREE.Quaternion()), qb = BONES.map(() => new THREE.Quaternion()), q1 = new THREE.Quaternion(), v1 = new THREE.Vector3();
+const q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), LEGS = [9, 10, 11, 12], EU = new THREE.Euler();
 const UPPER = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
 
 export class Humanoid {
@@ -43,12 +44,37 @@ export class Humanoid {
   private readonly cur = BONES.map(() => new THREE.Quaternion());
   private readonly from = BONES.map(() => new THREE.Quaternion());
   private curY = HIP_Y; private fromY = HIP_Y; private rollA = 0;
+  private readonly prev = BONES.map(() => new THREE.Quaternion()); private readonly spin = BONES.map(() => new THREE.Quaternion()); private spinK = 0; private lastDt = 1 / 60;
+  // what the weight of him does about it: leaning, and being squashed
+  private px = NaN; private pz = 0; private pyaw = 0; private vx = 0; private vz = 0; private lx = 0; private lz = 0; private lxv = 0; private lzv = 0; private twist = 0; private sq = 0; private sqv = 0; lean = 1;
+  /** Squashes him (or stretches, if it's less than nothing); he springs back. */
+  kick(v: number): void { this.sqv += v; }
+  private weigh(dt: number): void {
+    const p = this.root.position, y = this.root.rotation.y; if (dt < 1e-4) return; if (Number.isNaN(this.px) || Math.hypot(p.x - this.px, p.z - this.pz) > 1.6) { this.px = p.x; this.pz = p.z; this.pyaw = y; this.vx = this.vz = 0; }
+    const nx = (p.x - this.px) / dt, nz = (p.z - this.pz) / dt, k = Math.min(1, dt * 16), ax = ((nx - this.vx) * k) / dt, az = ((nz - this.vz) * k) / dt; this.vx += (nx - this.vx) * k; this.vz += (nz - this.vz) * k; this.px = p.x; this.pz = p.z; const dy = Math.atan2(Math.sin(y - this.pyaw), Math.cos(y - this.pyaw)) / dt; this.pyaw = y; this.spinV += (dy - this.spinV) * Math.min(1, dt * 14);
+    const s = Math.sin(y), c = Math.cos(y), cl = (v: number, m: number) => Math.max(-m, Math.min(m, v)), W = this.lean / Math.max(1, this.root.scale.x); const tx = cl((ax * s + az * c) * 0.0052 + (this.vx * s + this.vz * c) * 0.011, 0.24) * W, tz = -cl((ax * c - az * s) * 0.0062 + (this.vx * c - this.vz * s) * 0.013, 0.26) * W;
+    const n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n; for (let i = 0; i < n; i++) { this.lxv += ((tx - this.lx) * 150 - this.lxv * 17) * h; this.lx += this.lxv * h; this.lzv += ((tz - this.lz) * 150 - this.lzv * 17) * h; this.lz += this.lzv * h; this.sqv += (-this.sq * 420 - this.sqv * 24) * h; this.sq += this.sqv * h; } this.sq = cl(this.sq, 0.22); this.twist += (cl(-dy * 0.022, 0.3) * W - this.twist) * Math.min(1, dt * 12);
+  }
   private fade = 1; private fadeLen = 0.1; private phase = Math.random();
   private act: Anim | null = null; actT = 0; rate = 1;
   /** How he carries his arms while he moves about (over the clips), and how much. */
   stance: Anim | null = null; stanceT = 0; stanceW = 0.8;
   readonly hero: boolean;
   readonly mats: InkMat[] = [];
+  /** Skirts, cloaks, robes: whatever hangs off him and gets there later. */
+  readonly cloths: { mat: InkMat; bone: Bone; p: THREE.Vector4; v: THREE.Vector4 }[] = [];
+  private spinV = 0;
+  private hang(dt: number): void {
+    if (!this.cloths.length || dt < 1e-4) return; const sc = Math.max(1, this.root.scale.x); this.root.updateMatrixWorld(true); const n = Math.max(1, Math.ceil(dt / 0.012)), h = Math.min(0.02, dt / n);
+    for (const c of this.cloths) {
+      this.bones[c.bone].getWorldQuaternion(q1).invert(); v1.set(-this.vx * 0.075 / sc, -1, -this.vz * 0.075 / sc).applyQuaternion(q1); const cl = (v: number, m: number): number => Math.max(-m, Math.min(m, v)), tx = cl(v1.x, 0.62) * 0.62, ty = Math.max(0, 1 + v1.y) * 0.25, tz = cl(v1.z, 0.62) * 0.62, tw = Math.min(0.42, Math.abs(this.spinV) * 0.034);
+      for (let i = 0; i < n; i++) { const p = c.p, v = c.v; v.x += ((tx - p.x) * 95 - v.x * 8) * h; v.y += ((ty - p.y) * 95 - v.y * 12) * h; v.z += ((tz - p.z) * 95 - v.z * 8) * h; v.w += ((tw - p.w) * 60 - v.w * 8) * h; p.addScaledVector(v, h); }
+      c.p.w = Math.max(0, c.p.w); c.mat.u.uHang.value.copy(c.p); if (c.bone === 'hips') { const o = this.bones.hips; (['L', 'R'] as const).forEach((s, i) => { const k = this.bones[`shin${s}`], g = c.mat.u.uLegs.value; o.worldToLocal(k.getWorldPosition(g[i * 2])); o.worldToLocal(k.localToWorld(g[i * 2 + 1].set(0, -0.44, 0.05))); }); }
+    }
+  }
+  /** Something to look at: how far round it is from the way he's facing, how far up, and how much he cares. */
+  private gz = { y: 0, p: 0, w: 0 }; private gt = { y: 0, p: 0, w: 0 };
+  look(yaw: number, pitch: number, w: number): void { const g = this.gt; if (Math.abs(yaw) > 1.9) w *= 0; g.y = Math.max(-1.25, Math.min(1.25, yaw)); g.p = Math.max(-0.5, Math.min(0.6, pitch)); g.w = w; }
   meshRoot: THREE.Object3D | null = null;
 
   constructor(hero: boolean) {
@@ -72,7 +98,8 @@ export class Humanoid {
   stop(fade = 0.18): void { if (this.act) { this.snap(fade); this.act = null; } }
   setStance(a: Anim | null, fade = 0.12): void { if (this.stance !== a) { this.snap(fade); this.stance = a; this.stanceT = 0; } }
   get acting(): Anim | null { return this.act; }
-  private snap(f: number): void { for (let i = 0; i < B; i++) this.from[i].copy(this.cur[i]); this.fromY = this.curY; this.fade = 0; this.fadeLen = f; }
+  /** What he was doing carries on into what he does next, and dies away. */
+  private snap(f: number): void { for (let i = 0; i < B; i++) { this.from[i].copy(this.cur[i]); this.spin[i].copy(this.cur[i]).multiply(q1.copy(this.prev[i]).invert()); if (this.spin[i].w < 0) this.spin[i].set(-this.spin[i].x, -this.spin[i].y, -this.spin[i].z, -this.spin[i].w); } this.spinK = f > 0.03 ? 1 : 0; this.fromY = this.curY; this.fade = 0; this.fadeLen = f; }
 
   private addClip(name: ClipName, w: number, acc: number, ph: number): number {
     const c = clips.get(name); if (!c || w < 0.001) return acc;
@@ -84,6 +111,7 @@ export class Humanoid {
   private baseY = HIP_Y;
 
   update(dt: number, m: Motion): void {
+    this.weigh(dt); { const g = this.gz, t = this.gt, k = Math.min(1, dt * 6.5); g.w += (t.w - g.w) * k; g.y += (t.y * t.w - g.y) * k; g.p += (t.p * t.w - g.p) * k; }
     // what the legs are doing
     const mv = Math.min(1, m.speed / 1.6); const run = clips.get('run'), idle = clips.get('idle');
     this.phase += dt * (mv > 0.02 ? (Math.max(0.5, Math.min(1.5, m.speed / m.run)) / (run?.dur ?? 0.7)) * mv + ((1 - mv) / (idle?.dur ?? 2)) : 1 / (idle?.dur ?? 2));
@@ -100,24 +128,26 @@ export class Humanoid {
     }
     let roll = 0, y = this.baseY;
     if (this.act) {
-      this.actT += dt * this.rate; sampleAnim(this.act, this.actT, tmp); quats(tmp, qs); roll = tmp[40];
+      this.actT += dt * this.rate; sampleLoose(this.act, this.actT, tmp); quats(tmp, qs); roll = tmp[40];
       if (this.act.upper) { for (const i of UPPER) qb[i].copy(qs[i]); }
-      else { for (let i = 0; i < B; i++) qb[i].copy(qs[i]); y = standY(qs) + tmp[39]; }
+      else { const L = m.legs ?? 0; if (L > 0.01) { q2.copy(qs[0]).invert().multiply(qb[0]); for (const i of LEGS) { q1.copy(i === 10 || i === 12 ? qb[i] : q3.copy(q2).multiply(qb[i])); qs[i].slerp(q1, L); } } for (let i = 0; i < B; i++) qb[i].copy(qs[i]); y = standY(qs) + tmp[39]; }
     }
+    if (this.spinK > 0.02 && dt > 1e-4 && this.fade < 1) { const e = Math.min(1.5, dt / this.lastDt) * this.spinK; for (let i = 0; i < B; i++) this.from[i].premultiply(q1.identity().slerp(this.spin[i], Math.min(1, e))); this.spinK *= Math.exp(-dt * 16); }
     this.fade = Math.min(1, this.fade + dt / this.fadeLen); const k = this.fade * this.fade * (3 - 2 * this.fade);
-    for (let i = 0; i < B; i++) this.cur[i].slerpQuaternions(this.from[i], qb[i], k);
-    this.curY = this.fromY + (y - this.fromY) * k; this.rollA = roll; this.apply();
+    for (let i = 0; i < B; i++) { if (dt > 1e-4) this.prev[i].copy(this.cur[i]); this.cur[i].slerpQuaternions(this.from[i], qb[i], k); } if (dt > 1e-4) this.lastDt = dt;
+    this.curY = this.fromY + (y - this.fromY) * k; this.rollA = roll; this.apply(); this.hang(dt);
   }
   private apply(): void {
     for (let i = 0; i < B; i++) {
-      const b = BONES[i], o = this.bones[b];
-      if (!this.hero) { o.quaternion.copy(this.cur[i]); continue; }
-      const p = PARENT[b]; o.quaternion.copy(this.cur[i]); if (p) o.quaternion.premultiply(q1.copy(REST.get(p)!).invert());
+      const b = BONES[i], o = this.bones[b]; q3.copy(this.cur[i]); if (this.gz.w > 0.01 && (b === 'spine' || b === 'head')) { const k = b === 'spine' ? 0.22 : 0.72; q3.premultiply(q2.setFromEuler(EU.set(-this.gz.p * k, this.gz.y * k, 0, 'YXZ'))); }
+      if (!this.hero) { o.quaternion.copy(q3); continue; }
+      const p = PARENT[b]; o.quaternion.copy(q3); if (p) o.quaternion.premultiply(q1.copy(REST.get(p)!).invert());
       if (b !== 'handL' && b !== 'handR') o.quaternion.multiply(REST.get(b)!);
     }
     this.bones.hips.position.y = this.curY;
     const a = (this.rollA * Math.PI) / 180, pv = 0.62; this.body.rotation.x = a; this.body.position.set(0, pv, 0).sub(v1.set(0, pv, 0).applyAxisAngle(v1.clone().set(1, 0, 0), a));
-    if (!this.rollA) this.body.position.set(0, 0, 0);
+    if (!this.rollA) this.body.position.set(0, 0, 0); this.body.rotation.x = a + (this.rollA ? 0 : this.lx); this.body.rotation.z = this.lz; this.body.scale.set(1 + this.sq * 0.5, 1 - this.sq, 1 + this.sq * 0.5);
+    if (this.twist) { const t = this.bones.spine; t.quaternion.premultiply(q1.setFromAxisAngle(UP, this.twist)); this.bones.head.quaternion.premultiply(q1.setFromAxisAngle(UP, -this.twist * 1.3)); }
   }
   at(b: Bone, out = new THREE.Vector3(), local?: THREE.Vector3): THREE.Vector3 { const o = this.bones[b]; o.updateWorldMatrix(true, false); return local ? out.copy(local).applyMatrix4(o.matrixWorld) : out.setFromMatrixPosition(o.matrixWorld); }
   setFade(f: number): void { for (const m of this.mats) m.u.uFade.value = f; }
