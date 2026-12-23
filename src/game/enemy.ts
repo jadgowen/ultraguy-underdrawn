@@ -17,7 +17,7 @@ type State = 'idle' | 'chase' | 'attack' | 'hurt' | 'broken' | 'impaled' | 'roar
 
 export class Enemy {
   readonly d: Def; readonly b: Body; yaw: number; hp: number; post = 0; state: State = 'idle'; t = 0;
-  readonly fig: Figure | null = null; private readonly blot: ReturnType<typeof makeBlot> | ReturnType<typeof makeFolio> | ReturnType<typeof makeBloom> | null = null; /** Made up on the spot: worth nothing, and goes when its maker does. */ temp = false; private sinkK = 0; private dripT = 0; private hum = 0; /** What's left in his flask. */ sips = 3; private shy = 0; /** Between two drawings: not there at all. */ cut = false; bleed = 0; /** Seconds left of drying out, and of being on fire. */ stuck = 0; burn = 0; private burnT = 0; /** On its knees because of the gun. */ byShot = false;
+  readonly fig: Figure | null = null; private readonly blot: ReturnType<typeof makeBlot> | ReturnType<typeof makeFolio> | ReturnType<typeof makeBloom> | null = null; /** Made up on the spot: worth nothing, and goes when its maker does. */ temp = false; private sinkK = 0; private dripT = 0; private hum = 0; /** What's left in his flask. */ sips = 3; private shy = 0; /** How much of that it'll put up with. */ private fed = 0; /** Between two drawings: not there at all. */ cut = false; bleed = 0; /** Seconds left of drying out, and of being on fire. */ stuck = 0; burn = 0; private burnT = 0; /** On its knees because of the gun. */ byShot = false;
   readonly root: THREE.Group; private readonly trail: Trail | null = null; private trailC = '#e8ddc4';
   move: Move | null = null; private cd = 0; private postHold = 0; private landed = false; private glinted = false; private side = 1; private sideT = 0; private readonly cds = new Map<string, number>();
   private flash = 0; private vis = 0; private smoothY: number; private gone = 0; phase = 1; private speed = 0; private rel = 0; seen = 0; showBar = 0; private lost = 0; private leapFrom = new THREE.Vector3(); private leapTo = new THREE.Vector3(); private stepT = 0;
@@ -53,7 +53,7 @@ export class Enemy {
     if (this.d.two && this.phase === 1 && this.hp < this.maxHp * this.d.two && this.state !== 'impaled') { this.phaseTwo(); return; }
     if (this.state === 'broken' || this.state === 'impaled') return;
     // a posture break's how you get your opening
-    this.post += post * (was ? 1 : 1.6); this.postHold = 3; if (this.post >= this.d.post) { this.break(); return; }
+    if (!o.shot && !o.crit && this.move?.name !== this.d.crowd) this.fed++; this.post += post * (was ? 1 : 1.6); this.postHold = 3; if (this.post >= this.d.post) { this.break(); return; }
     const mid = this.state === 'attack' && this.move && this.t > this.move.hit - 0.12 && this.t < this.move.hit + 0.1; if (this.d.flinch && !mid && !o.shot && this.flinches < this.d.nerve) { this.flinches++; this.calm = 2.6; this.set2('hurt'); this.move = null; { const b = Math.abs(Math.atan2(Math.sin(Math.atan2(-away.x, -away.z) - this.yaw), Math.cos(Math.atan2(-away.x, -away.z) - this.yaw))) > 1.9; this.fig?.h.play(b ? this.set.hurtB : this.flinches % 2 ? this.set.hurt : this.set.hurtL, 0.04); } const k = o.lift ? 1.6 : 3.2 + Math.min(2.6, post * 0.07); this.kx = away.x * k; this.kz = away.z * k; this.fig?.h.kick(1.6); if (o.lift && !this.d.fixed) { this.b.vy = Math.max(this.b.vy, o.lift); this.b.grounded = false; this.b.y += 0.05; } } else { this.kx += away.x * 0.9; this.kz += away.z * 0.9; }
   }
   /** Little cuts: enough of them and it all comes out together. */
@@ -111,6 +111,7 @@ export class Enemy {
         if (this.s.k === 'still') { this.frozen = d > 2.9 && g.watching(this); if (this.frozen) break; if (d < 12 && Math.random() < dt * 3) g.audio.step(0.8); }
         this.cd -= dt; this.sideT -= dt; if (this.sideT < 0) { this.sideT = 1 + Math.random() * 2; this.side = Math.random() < 0.5 ? -1 : 1; } this.turn(to, 6, dt);
         const level = Math.abs(p.b.y - b.y) < 1.6; const can = this.cd <= 0 && (level || this.d.fixed) && this.lost < 0.4 && Math.abs(wrap(to - this.yaw)) < 0.6 && g.token(this);
+        if (this.d.crowd && (this.fed = Math.max(0, this.fed - dt * 0.9)) >= 4 && d < 5 && level) { this.fed = 0; this.cd = 0; g.audio.clang(0.5, 0.5); g.hint('crowd', 'HE HAS HAD ENOUGH OF THAT'); this.start(this.d.moves.find((q) => q.name === this.d.crowd)!); break; }
         if (can) { const m = this.pick(d); if (m) { this.start(m); break; } }
         if ((this.s.k === 'eight' || this.s.k === 'doll') && (this.shy -= dt) < 0 && d < 3.4 && p.state === 'attack' && p.t < 0.12) { this.shy = 0.25; if (Math.random() < (this.d.boss ? 0.42 : 0.5)) { this.shy = 1.6; this.start(this.d.moves.find((q) => q.name === 'slip')!); g.audio.play('whoosh', 0.4, 1.3); break; } }
         if (this.d.fixed) break; const near = this.cd > 0 || !g.token(this) ? this.d.keep : Math.min(this.d.keep, 1.7 * this.d.scale);
@@ -206,7 +207,8 @@ export class Enemy {
   }
   private shoot(m: Move, spread: number[], v: number): void { const p = this.g.player.b, at = this.fig ? this.fig.h.at(this.fig.side === 'R' ? 'handL' : 'handR') : this.head(new THREE.Vector3()).setY(this.b.y + 1.4); const a = Math.atan2(p.x - at.x, p.z - at.z), d = Math.hypot(p.x - at.x, p.z - at.z); this.g.audio.play('chargeShot', 0.3, 1.4); for (const s of spread) this.g.shot(at, a + s, (p.y + 1 - at.y) / Math.max(1, d), v, m.dmg * this.bite, m.post, this); }
   private reach(m: Move): void { const p = this.g.player, dx = p.b.x - this.b.x, dz = p.b.z - this.b.z; if (Math.hypot(dx, dz) - p.b.r > m.reach || p.b.y - this.b.y > (m.arc >= 80 && !p.b.grounded ? 0.8 * Math.sqrt(this.d.scale) : 1.9) || this.b.y - p.b.y > 1.9) return; if (Math.abs(wrap(Math.atan2(dx, dz) - this.yaw)) > (m.arc * Math.PI) / 180 && Math.hypot(dx, dz) > this.b.r + 0.5) return; this.deal(m, 1); }
-  private deal(m: Move, k: number): void { if (this.connected) return; const r = this.g.player.take(m.dmg * k * this.bite * this.g.hardDmg, m.post, this.b, { red: m.red, by: this, big: m.dmg >= 34 }); if (r !== 'safe') this.connected = true; }
+  /** Once a swing: if you were out of the way when it got to you, the tail end of it doesn't get another go. */
+  private deal(m: Move, k: number): void { if (this.connected) return; this.connected = true; this.g.player.take(m.dmg * k * this.bite * this.g.hardDmg, m.post, this.b, { red: m.red, by: this, big: m.dmg >= 34 }); }
   /** They don't stand in each other, or in you. */
   private apart(_dt: number): void { for (const o of this.g.enemies) if (o !== this && o.alive && Math.abs(o.b.y - this.b.y) < 1.5) { const dx = this.b.x - o.b.x, dz = this.b.z - o.b.z, l = Math.hypot(dx, dz), r = this.b.r + o.b.r + 0.15; if (l < r && l > 0.001) this.g.world.slide(this.b, (dx / l) * (r - l) * 0.3, (dz / l) * (r - l) * 0.3); } }
   /** Making an entrance: nothing to do yet but be looked at. */

@@ -39,24 +39,25 @@ Testing note: `fake` keys don't count as held for any time; set `input.since` as
 - [x] Tests split up so they run side by side (`tests/reach-*.test.ts`)
 
 ## Balance, as it stands (bot, at the level and kit a player would have)
-Wins out of ten, careful bot then button-masher. Ten fights each (Straightedge, Slate, First Draft: twenty and sixteen; King, Lamp: twenty), so give or take two.
+Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty), so give or take two.
 
 | Boss | Level | Careful | Mashing |
 |---|---|---|---|
-| Proofreader | 8 | 10 | 3 |
-| Straightedge | 18 | 8 | 2 |
-| Number Eight | 20 | 10 | 2 |
-| Sitter | 21 | 7 | 2 |
-| Running Colour | 22 | 5 | 1 |
-| Inbetween | 23 | 8 | 2 |
-| Clean Slate | 25 | 9 | 4 |
-| Telephone | 26 | 8 | 3 |
-| King of One Sheet | 28 | 6 | 1 |
-| Lamp | 29 | 6 | 6 |
-| First Draft | 31 | 7 | 5 |
-| The Doubt | 34 | 6 | 4 |
+| Proofreader | 8 | 10 | 4 |
+| Straightedge | 18 | 10 | 1 |
+| Number Eight | 20 | 9 | 4 |
+| Sitter | 21 | 8 | 4 |
+| Running Colour | 22 | 4 | 3 |
+| Inbetween | 23 | 9 | 0 |
+| Clean Slate | 25 | 10 | 7 |
+| Telephone | 26 | 9 | 4 |
+| King of One Sheet | 28 | 7 | 2 |
+| Lamp | 29 | 9 | 7 |
+| First Draft | 31 | 10 | 5 |
+| The Doubt | 34 | 7 | 0 |
 
-The Lamp is the odd one: mashing does as well as being careful. Making him tougher hurt the careful bot more, so it wants a new move, not bigger numbers. The gun is the strongest way to play: watch that. The bot doesn't use the bag.
+A swing gets one go at you: dodge it and the tail end can't clip you (`deal` in `enemy.ts`). The Lamp and the First Draft swat you off if you stand there hitting them (`crowd` in `moves.ts`).
+The Running Colour is still nearly even, and the Slate and the Lamp are still the easiest to mash. The gun is the strongest way to play: watch that. The bot doesn't use the bag.
 
 ## Not tested (needs a person)
 A real mouse or pad, how it sounds, frame rate on a visible screen (a frame costs about 10 ms at 1440 by 810 here), jumping sweeps in a real fight, whether a first-time player finds their way.

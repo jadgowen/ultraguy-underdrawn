@@ -33,4 +33,5 @@ describe('the bag', () => {
   it('knows who everybody is', () => { for (const k of Object.keys(DEFS)) expect(WHO[k as keyof typeof WHO], k).toBeTruthy(); });
   it('only drops things there are', () => { for (const [k, d] of Object.entries(DROPS)) for (const id of d![1]) expect(ITEMS[id], k).toBeTruthy(); });
   it('charges more for each sharpening', () => { for (let i = 1; i < TEMPER_MAX; i++) expect(temperCost(i).ink).toBeGreaterThan(temperCost(i - 1).ink); });
+  it('gives you time to get out when somebody has had enough of being crowded', () => { for (const d of Object.values(DEFS)) if (d.crowd) { const m = d.moves.find((q) => q.name === d.crowd)!; expect(m, d.name).toBeTruthy(); expect(m.hit, d.name).toBeGreaterThanOrEqual(0.95); expect(m.red).toBe(true); } });
 });
