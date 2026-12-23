@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { INK, type InkMat, inkMat } from '../render/ink';
+import { bandsman, mace, twirler } from './march';
+import { house, knave } from './parlour';
+import { foley, voice } from './wireless';
 import { Humanoid } from './humanoid';
 import type { Bone } from './pose';
 import type { WeaponId } from '../world/kit';
@@ -81,7 +84,7 @@ function skirt(r0: number, r1: number, len: number, y: number, seed: number, ope
 }
 
 export interface Body { h: Humanoid; weapon: Weapon; side: 'L' | 'R'; /** Comes out later. */ second?: Weapon; /** Swings, for as long as he does. */ tick?: THREE.Object3D }
-export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king' | 'maestro' | 'fiddle' | 'poser' | 'tin' | 'outtake' | 'editor' | 'p2' | 'postie' | 'postmaster' | 'carol' | 'diver' | 'extra' | 'punch' | 'stick' | 'dad' | 'dunce' | 'teacher' | 'fuzz' | 'weather' | 'coat' | 'ransom' | 'cut' | 'paste' | 'bopeep' | 'clerk' | 'member' | 'chair';
+export type Look = 'sketch' | 'hatcher' | 'quill' | 'eraser' | 'proof' | 'first' | 'stitch' | 'rule' | 'runner' | 'shaver' | 'bleed' | 'slate' | 'doubt' | 'still' | 'bearer' | 'wick' | 'smudge' | 'sitter' | 'lamp' | 'key' | 'tween' | 'eight' | 'phone' | 'oper' | 'doll' | 'king' | 'maestro' | 'fiddle' | 'poser' | 'tin' | 'outtake' | 'editor' | 'p2' | 'postie' | 'postmaster' | 'carol' | 'diver' | 'extra' | 'punch' | 'stick' | 'dad' | 'dunce' | 'teacher' | 'fuzz' | 'weather' | 'coat' | 'ransom' | 'cut' | 'paste' | 'bopeep' | 'clerk' | 'member' | 'chair' | 'house' | 'knave' | 'foley' | 'voice' | 'bands' | 'twirl';
 const PAPER = '#b9ab8e', GREY = '#77717a', DARK = '#26222e';
 
 /** A steel rule, pointing down from the hand, cut to an angle; and the marks along it. */
@@ -113,10 +116,11 @@ export function makeHero(): { h: Humanoid; w: Weapon; arms: Record<WeaponId, Wea
   const ee = mint(), mark = bang(h, 'L', weapon, 1, ee);
   const ef = mint(), umb = heroBrolly(h, weapon, ef);
   // hers. She's got others
+  const eg = mint(), major = mace(h, 'L', weapon, eg); major.group.visible = false;
   const claw = (sd: 'L' | 'R'): Weapon => { const e = mint(), k = sd === 'L' ? 1 : -1; return weapon(h, sd, [[inkMat({ color: '#d07a34' }), [ell(0.13, 0.12, 0.14, 0, -0.04, 0), cyl(0.1, 0.13, 0.16, 0, 0.08, 0)]], [inkMat({ color: '#f0d8b4' }), [ell(0.125, 0.07, 0.13, 0, -0.12, 0.01)]], [inkMat({ color: '#c8302c' }), [ni(new THREE.TorusGeometry(0.125, 0.025, 7, 18).rotateX(Math.PI / 2).translate(0, 0.15, 0))]], [steel, [-1, 0, 1].map((i) => ni(new THREE.TorusGeometry(0.42, 0.028, 6, 14, 1.35).rotateZ(k > 0 ? -0.62 : Math.PI - 0.73).scale(1, 1.15, 1).translate(k * -0.36, -0.42, i * 0.085)))], [e, [-1, 0, 1].map((i) => ni(new THREE.TorusGeometry(0.44, 0.014, 5, 14, 1.25).rotateZ(k > 0 ? -0.62 : Math.PI - 0.63).scale(1, 1.15, 1).translate(k * -0.36, -0.42, i * 0.085)))]], 0.1, 0.92, e); }; const paws = claw('L'), pw2 = claw('R'); paws.twin = pw2; pw2.group.visible = false;
   for (const x of [scalpel, compass, rule, brush, long, shears, phone, folded, stick, punch, office, mark, umb, paws]) x.group.visible = false;
   const flask = new THREE.Mesh(mergeGeometries([cyl(0.05, 0.07, 0.11, 0, 0, 0, 8), cyl(0.026, 0.03, 0.05, 0, 0.08, 0)]), inkMat({ color: '#e07820', emissive: '#ff8a20', glow: 1.2 })); flask.position.set(0, -0.06, 0.06); flask.visible = false; h.bones.handL.add(flask);
-  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded, baton: stick, fist: punch, mallet: office, bang: mark, brolly: umb, claws: paws }, flask };
+  return { h, w, arms: { edge: w, scalpel, compass, rule, brush, pencil: long, shears, phone, fan: folded, baton: stick, fist: punch, mallet: office, bang: mark, brolly: umb, claws: paws, mace: major }, flask };
 }
 
 export function makeBody(look: Look): Body {
@@ -173,6 +177,12 @@ export function makeBody(look: Look): Body {
   if (look === 'bopeep') return { h, side: 'R', ...bopeep(h, put, weapon) };
   if (look === 'clerk') return { h, side: 'R', ...clerk(h, put, weapon) };
   if (look === 'member' || look === 'chair') return { h, side: 'R', ...member(h, put, weapon, look === 'chair') };
+  if (look === 'house') return { h, side: 'R', ...house(h, put, weapon) };
+  if (look === 'knave') return { h, side: 'R', ...knave(h, put, weapon) };
+  if (look === 'foley') return { h, side: 'R', ...foley(h, put, weapon) };
+  if (look === 'voice') return { h, side: 'R', ...voice(h, put, weapon) };
+  if (look === 'bands') return { h, side: 'R', ...bandsman(h, put, weapon) };
+  if (look === 'twirl') return { h, side: 'R', ...twirler(h, put, weapon) };
   if (look === 'editor') return { h, side: 'R', ...editor(h, put, weapon) };
   if (look === 'poser') { const q = new Humanoid(true); return { h: q, side: 'L', ...poser(q, put, weapon) }; }
   if (look === 'outtake') { const q = new Humanoid(true); return { h: q, side: 'L', ...outtake(q, put, weapon) }; }

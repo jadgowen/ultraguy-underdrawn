@@ -42,6 +42,9 @@ export const TRINKETS: Record<string, Trinket> = {
   tape: { name: 'Magic Tape', text: 'What a blow takes off you hangs there for more than twice as long, so there is longer to win it back.' },
   collar: { name: 'Monday\'s Old Collar', text: 'There is half as long again to get out of the way with nothing to spare.' },
   badge: { name: 'Visitor\'s Badge', text: 'Everybody stops to read it. They come at you one at a time, unless there is somebody in charge.' },
+  die: { name: 'The Lost Die', text: 'It was down the back of the settee. One cut in six goes in twice as hard.' },
+  crystal: { name: 'Crystal Set', text: 'It does not need a battery. When there is somebody in charge, the Ultra meter fills a third faster.' },
+  rosette: { name: 'First Prize', text: 'As long as there is nothing wrong with you at all, you cut a fifth harder.' },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };
 export const CORNERS = 4;

@@ -71,7 +71,7 @@ export class Fx {
   private drop(i: number): void { const k = this.marks[i]; this.scene.remove(k.m); k.mat.dispose(); this.marks.splice(i, 1); }
   splat(x: number, y: number, z: number, size: number, color = INK.ink): void { const m = this.mark(this.blot, x, y, z, color, 0.85, 14, 0); m.scale.setScalar(size); m.rotation.y = Math.random() * 6; }
   /** Where somebody's been. */
-  print(x: number, y: number, z: number, yaw: number, color = INK.ink, a = 0.3): void { const m = this.mark(this.boot, x, y - 0.012, z, color, a, 9, 0); m.scale.set(0.1, 1, 0.17); m.rotation.y = yaw; }
+  print(x: number, y: number, z: number, yaw: number, color = INK.ink, a = 0.3, k = 1): void { const m = this.mark(this.boot, x, y - 0.012, z, color, a, 9, 0); m.scale.set(0.1 * k, 1, 0.17 * k); m.rotation.y = yaw; }
   shock(x: number, y: number, z: number, r: number, color: THREE.Color, life = 0.45): void { this.mark(this.ring, x, y, z, color, 0.9, life, r).scale.setScalar(0.3); }
   /** A line across the floor from a to b. */
   line(ax: number, az: number, bx: number, bz: number, y: number, w: number, color: THREE.Color, life: number): THREE.Mesh {

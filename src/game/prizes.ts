@@ -28,6 +28,9 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   cut: { banner: 'GONE TO PRESS', gives: 'gum', cells: 1, item: ['A POT OF COW GUM', 'A heavy cut sticks them where they are for a bit. It is petrol and rubber, and it never quite sets. And a cell. It was on the board; they had been going to put it in.'] },
   monday: { banner: 'CURLED UP', weapon: 'claws' },
   chair: { banner: 'MEETING ADJOURNED', gives: 'gavel', flask: true, item: ['THE GAVEL', 'Turn a blow at the last moment and everybody near you hears about it. And there was a jug of water on the table, and five glasses, and nobody had touched it.'] },
+  house: { banner: 'BACK IN THE BOX', gives: 'dice', cells: 1, item: ['THE OTHER DIE', 'There were always meant to be two. Finish somebody off and it rolls, and you get whatever it says; unless it is a one. And a cell. It had been doing for a counter.'] },
+  voice: { banner: 'CLOSEDOWN', gives: 'deadair', flask: true, item: ['A BOX OF QUIET', 'He kept some, for in between. Whoever you wake up, nobody else hears. And a glass of water, with a saucer on it, that he had put out for whoever was next.'] },
+  blimp: { banner: 'LET DOWN GENTLY', weapon: 'mace', cells: 1 },
   doubt: { banner: 'NO MORE DOUBT' },
   first: { banner: 'DRAFT FINISHED' },
 };
@@ -36,5 +39,6 @@ export const POWERS: Record<string, [string, string]> = {
   eight: ['His Other Half', 'Get out of the way with nothing to spare, and Number Eight cuts for you.'], frame: ['The Missing Frame', 'Jump again, in the air.'],
   ember: ['A Warm Coal', 'Hold a heavy cut right back to the end, and where it goes stays alight.'], take2: ['Take Two', 'If you are rubbed out, you go again from just before it. Once, until you next sit down.'],
   combo: ['Ten in a Row', 'Every tenth cut that lands without anybody touching you gives you all of your breath back, and a cell.'], scarf: ['The Scarf', 'Hold jump on the way down, and it holds you up.'], memory: ['A Short Memory', 'Three seconds without being hurt again, and you forget some of the last one.'], pup: ['Dog', 'He comes with you, and every few seconds he bites somebody.'],
+  dice: ['The Other Die', 'Finish somebody off and it rolls: ink, breath, a cell, a bit of you back, or something to drink. A one is nothing.'], deadair: ['A Box of Quiet', 'Whoever you wake up, nobody else hears it.'],
   duster: ['The Board Duster', 'Get out of the way with nothing to spare, and everybody near you is slow for a bit.'], gum: ['Cow Gum', 'A heavy cut sticks them where they are for a bit.'], gavel: ['The Gavel', 'Turn a blow at the last moment, and it wears down everybody near you, and not only whoever threw it.'], shade: ['Your Own Shadow', 'Whatever you cut, it cuts too, a moment later, and about a third as hard.'],
 };

@@ -8,7 +8,7 @@ import { areas, gates, lamps, pictures } from '../world/level';
 import { ends, mark } from './compass';
 
 const RES = 10; /** What the ground's washed with, by whose it is. */
-const TINT: Record<string, string> = { hub: '#b98a4a', bindery: '#d3a21c', wash: '#3f74b8', mill: '#b0503c', gallery: '#8a5a8e', hours: '#4a4a78', picture: '#4f97a8', flip: '#6f8f5a', wires: '#4a6f86', eight: '#9a3a34', popup: '#c06a4a', score: '#6b3f5e', edge: '#a8812f', toys: '#b5502f', cuts: '#4c4660', arcade: '#3f5fc0', post: '#a83a30', globe: '#7f9fc4', tank: '#2f8a94', funnies: '#8a857a', fridge: '#3f9e6a', chalk: '#2f6a54', telly: '#3f6fa8', lights: '#5a4a90', paste: '#5f8a9a', mantel: '#a8583a', office: '#6a7a5a', verso: '#7d7468' };
+const TINT: Record<string, string> = { hub: '#b98a4a', bindery: '#d3a21c', wash: '#3f74b8', mill: '#b0503c', gallery: '#8a5a8e', hours: '#4a4a78', picture: '#4f97a8', flip: '#6f8f5a', wires: '#4a6f86', eight: '#9a3a34', popup: '#c06a4a', score: '#6b3f5e', edge: '#a8812f', toys: '#b5502f', cuts: '#4c4660', arcade: '#3f5fc0', post: '#a83a30', globe: '#7f9fc4', tank: '#2f8a94', funnies: '#8a857a', fridge: '#3f9e6a', chalk: '#2f6a54', telly: '#3f6fa8', lights: '#5a4a90', paste: '#5f8a9a', mantel: '#a8583a', office: '#6a7a5a', games: '#b8402f', radio: '#a8783a', parade: '#5f6f90', verso: '#7d7468' };
 const zoneOf = (i: number): string => { const a = areas[i], n = a.name, x = (a.x0 + a.x1) / 2, z = (a.z0 + a.z1) / 2, sh = sheetAt(x, z); if (sh !== 'main') return sh; return n && x < -15 && z > 24 ? 'bindery' : x < -9 && z < 23 ? 'hours' : z < 10 && x > 12 ? 'wash' : x > 80 ? 'mill' : z > 81 && x > 32 ? 'gallery' : 'hub'; };
 let seed = 7; const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
 export class MapView {

@@ -110,6 +110,12 @@ A cut that kills in one isn't a decision. So:
 - The colours were lent out. The three who had them were only minding them, so finding one means following it: a receipt, a certificate of posting, a hole in the shape of a scarf.
 - Whoever has a colour gets up again. The First Draft gets up twice, and the last time he's wearing all three and none of them are in the right place.
 
+## The thirteenth version: other people's rules
+Three places where what's hard isn't the swing, it's knowing when.
+- House Rules is taking turns. Everybody's played with him. The number's out loud, so it's fair, and it's his number, so it isn't.
+- You were on the wireless before there were pictures: a voice to say what you did, and a man to do your feet. So there's a boss you fight by ear. Nothing he does happens until he's said it.
+- The Balloon is you, by somebody who'd lost the photograph. He isn't angry, he's loose. It took thirty people to hold him, and they'd each been told that somebody else had the rope; he only held on to one, the whole way, in the rain.
+
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
 - Each place has its own air, echo and floor. You should know where you are with your eyes shut.
