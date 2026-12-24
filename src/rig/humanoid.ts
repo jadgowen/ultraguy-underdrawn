@@ -4,6 +4,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { type Anim, BONES, type Bone, HIP_Y, N, PARENT, quats, sampleAnim, sampleLoose, standY } from './pose';
 import { INK, type InkMat, inkify } from '../render/ink';
+import { clasp } from './clasp';
 
 const B = BONES.length;
 interface Baked { dur: number; n: number; q: THREE.Quaternion[][]; y: number[] }
@@ -76,6 +77,26 @@ export class Humanoid {
   private gz = { y: 0, p: 0, w: 0 }; private gt = { y: 0, p: 0, w: 0 };
   look(yaw: number, pitch: number, w: number): void { const g = this.gt; if (Math.abs(yaw) > 1.9) w *= 0; g.y = Math.max(-1.25, Math.min(1.25, yaw)); g.p = Math.max(-0.5, Math.min(0.6, pitch)); g.w = w; }
   meshRoot: THREE.Object3D | null = null;
+  /** The other way round: his poses are all written with the sword in his left hand, and he's right-handed. */
+  private flip = 1; mirror(): void { this.flip = -1; this.meshRoot!.scale.x = -1; }
+  /** Both hands on what he's holding: how far along it the other one goes. */
+  grip = 0; /** ...and how much he means it. */ gripW = 0; private gripK = 0; private readonly out = BONES.map(() => new THREE.Quaternion());
+  /** His own forearm, or the gun he wears over it. (It's the right arm in here, whichever side it comes out.) */
+  private bare: { m: THREE.Mesh; gun: THREE.BufferGeometry; hand: THREE.BufferGeometry }[] | null = null; private slung: THREE.Group | null = null;
+  gun(on: boolean): void { if (!this.bare) this.split(); for (const q of this.bare!) q.m.geometry = on ? q.gun : q.hand; this.bones.handR.position.y = on ? 0.53 : 0.3; if (this.slung) this.slung.visible = !on; }
+  private split(): void {
+    this.bare = []; const slung = new THREE.Group(); this.meshRoot!.traverse((o) => {
+      const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const g = m.geometry, names = m.skeleton.bones.map((b) => b.name), L = names.indexOf('foreArmL'), Rr = names.indexOf('foreArmR'), Mz = names.indexOf('muzzle'), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = g.attributes.position.count, main = new Int16Array(n);
+      for (let i = 0; i < n; i++) { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > w) { w = sw.getComponent(i, k); b = si.getComponent(i, k); } main[i] = b; }
+      const ix = g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i), keep: number[] = [], left: number[] = [], off: number[] = []; for (let t = 0; t < ix.length; t += 3) { const f = [ix[t], ix[t + 1], ix[t + 2]], c = (b: (x: number) => boolean) => f.filter((v) => b(main[v])).length >= 2; if (c((x) => x === Rr || x === Mz)) off.push(...f); else { keep.push(...f); if (c((x) => x === L)) left.push(...f); } }
+      const map = new Map<number, number>(), src: number[] = []; for (const v of left) if (!map.has(v)) { map.set(v, n + src.length); src.push(v); } const h = new THREE.BufferGeometry();
+      for (const [name, a] of Object.entries(g.attributes)) { const k = a.itemSize, C = a.array.constructor as new (n: number) => THREE.TypedArray, ar = new C((n + src.length) * k), b = new THREE.BufferAttribute(ar, k, a.normalized); for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) b.setComponent(i, c, a.getComponent(i, c)); src.forEach((v, j) => { for (let c = 0; c < k; c++) { let x = a.getComponent(v, c); if (c === 0 && (name === 'position' || name === 'normal' || name === 'tangent')) x = -x; if (name === 'skinIndex') { const w = names[x], to = names.indexOf(w.endsWith('L') ? `${w.slice(0, -1)}R` : w.endsWith('R') ? `${w.slice(0, -1)}L` : w); x = to < 0 ? x : to; } b.setComponent(n + j, c, x); } }); h.setAttribute(name, b); }
+      const add: number[] = []; for (let t = 0; t < left.length; t += 3) add.push(map.get(left[t])!, map.get(left[t + 2])!, map.get(left[t + 1])!); h.setIndex([...keep, ...add]); this.bare!.push({ m, gun: g, hand: h });
+      if (off.length && m.name !== 'suit') { const s = new THREE.BufferGeometry(), inv = m.skeleton.boneInverses[Rr].clone().multiply(m.bindMatrix); for (const name of ['position', 'normal', 'uv']) if (g.attributes[name]) s.setAttribute(name, g.attributes[name].clone()); s.setIndex(off); s.applyMatrix4(inv); const q = new THREE.Mesh(s, m.material); q.castShadow = true; slung.add(q); }
+    });
+    // off his arm, it hangs at the small of his back
+    slung.position.set(-0.17, 0.02, -0.2); slung.rotation.set(0.15, 0, -1.9); this.bones.spine.add(slung); this.slung = slung;
+  }
 
   constructor(hero: boolean) {
     this.hero = hero; this.root.add(this.body);
@@ -115,7 +136,7 @@ export class Humanoid {
     // what the legs are doing
     const mv = Math.min(1, m.speed / 1.6); const run = clips.get('run'), idle = clips.get('idle');
     this.phase += dt * (mv > 0.02 ? (Math.max(0.5, Math.min(1.5, m.speed / m.run)) / (run?.dur ?? 0.7)) * mv + ((1 - mv) / (idle?.dur ?? 2)) : 1 / (idle?.dur ?? 2));
-    const c = Math.cos(m.rel), s = Math.sin(m.rel); let acc = this.addClip('idle', 1 - mv, 0, this.phase);
+    const c = Math.cos(m.rel), s = Math.sin(m.rel) * this.flip; let acc = this.addClip('idle', 1 - mv, 0, this.phase);
     acc = this.addClip('run', c > 0 ? c * c * mv : 0, acc, this.phase); acc = this.addClip('backpedal', c < 0 ? c * c * mv : 0, acc, this.phase);
     acc = this.addClip('strafeL', s > 0 ? s * s * mv : 0, acc, this.phase); this.addClip('strafeR', s < 0 ? s * s * mv : 0, acc, this.phase);
     // a slow walk's a small run: legs only part of the way
@@ -135,11 +156,12 @@ export class Humanoid {
     if (this.spinK > 0.02 && dt > 1e-4 && this.fade < 1) { const e = Math.min(1.5, dt / this.lastDt) * this.spinK; for (let i = 0; i < B; i++) this.from[i].premultiply(q1.identity().slerp(this.spin[i], Math.min(1, e))); this.spinK *= Math.exp(-dt * 16); }
     this.fade = Math.min(1, this.fade + dt / this.fadeLen); const k = this.fade * this.fade * (3 - 2 * this.fade);
     for (let i = 0; i < B; i++) { if (dt > 1e-4) this.prev[i].copy(this.cur[i]); this.cur[i].slerpQuaternions(this.from[i], qb[i], k); } if (dt > 1e-4) this.lastDt = dt;
-    this.curY = this.fromY + (y - this.fromY) * k; this.rollA = roll; this.apply(); this.hang(dt);
+    this.gripK += (this.gripW - this.gripK) * Math.min(1, dt * 14); this.curY = this.fromY + (y - this.fromY) * k; this.rollA = roll; this.apply(); this.hang(dt);
   }
   private apply(): void {
+    for (let i = 0; i < B; i++) this.out[i].copy(this.cur[i]); if (this.grip) clasp(this.out, this.grip, this.gripK);
     for (let i = 0; i < B; i++) {
-      const b = BONES[i], o = this.bones[b]; q3.copy(this.cur[i]); if (this.gz.w > 0.01 && (b === 'spine' || b === 'head')) { const k = b === 'spine' ? 0.22 : 0.72; q3.premultiply(q2.setFromEuler(EU.set(-this.gz.p * k, this.gz.y * k, 0, 'YXZ'))); }
+      const b = BONES[i], o = this.bones[b]; q3.copy(this.out[i]); if (this.gz.w > 0.01 && (b === 'spine' || b === 'head')) { const k = b === 'spine' ? 0.22 : 0.72; q3.premultiply(q2.setFromEuler(EU.set(-this.gz.p * k, this.gz.y * k * this.flip, 0, 'YXZ'))); }
       if (!this.hero) { o.quaternion.copy(q3); continue; }
       const p = PARENT[b]; o.quaternion.copy(q3); if (p) o.quaternion.premultiply(q1.copy(REST.get(p)!).invert());
       if (b !== 'handL' && b !== 'handR') o.quaternion.multiply(REST.get(b)!);
@@ -147,7 +169,7 @@ export class Humanoid {
     this.bones.hips.position.y = this.curY;
     const a = (this.rollA * Math.PI) / 180, pv = 0.62; this.body.rotation.x = a; this.body.position.set(0, pv, 0).sub(v1.set(0, pv, 0).applyAxisAngle(v1.clone().set(1, 0, 0), a));
     if (!this.rollA) this.body.position.set(0, 0, 0); this.body.rotation.x = a + (this.rollA ? 0 : this.lx); this.body.rotation.z = this.lz; this.body.scale.set(1 + this.sq * 0.5, 1 - this.sq, 1 + this.sq * 0.5);
-    if (this.twist) { const t = this.bones.spine; t.quaternion.premultiply(q1.setFromAxisAngle(UP, this.twist)); this.bones.head.quaternion.premultiply(q1.setFromAxisAngle(UP, -this.twist * 1.3)); }
+    if (this.twist) { const t = this.bones.spine; t.quaternion.premultiply(q1.setFromAxisAngle(UP, this.twist * this.flip)); this.bones.head.quaternion.premultiply(q1.setFromAxisAngle(UP, -this.twist * 1.3 * this.flip)); }
   }
   at(b: Bone, out = new THREE.Vector3(), local?: THREE.Vector3): THREE.Vector3 { const o = this.bones[b]; o.updateWorldMatrix(true, false); return local ? out.copy(local).applyMatrix4(o.matrixWorld) : out.setFromMatrixPosition(o.matrixWorld); }
   setFade(f: number): void { for (const m of this.mats) m.u.uFade.value = f; }

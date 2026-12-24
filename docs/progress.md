@@ -1,6 +1,6 @@
 # Where this is up to
 
-For picking the work back up. Version 5 is the live game.
+For picking the work back up. The newest version below is the live game.
 
 ## Done
 1. [x] Zones, gates, boss rooms as data (`src/world/kit.ts`, `src/world/zones/`)
@@ -31,7 +31,13 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
-## Version 15: you can tell who it is from the walk (live)
+## Version 16: what his hands are doing (live)
+- [x] Every weapon has a grip (`GRIPS`, `grip` in `moves.ts`). **Both hands** (Compass, Wash Brush, Rubber Stamp): no Ultra Gun; a guard costs half the breath and 6% of the blow comes through, and there is 0.05 s longer for a perfect one; about 10% more damage than before. **One hand** (the other nine): the gun, and the guard as it was. **A pair** (Scalpels, War Fans, Shears, Cat's Paws): no gun, a guard that costs more and lets 42% through, and the most damage. The Scalpel and the Fan are two each now
+- [x] He is right-handed, gun on the left. His poses are still written with the sword in `armL`: `Humanoid.mirror()` turns him round, and the weapons are turned back so their lettering reads. The First Draft is still left-handed
+- [x] `Humanoid.gun(false)` swaps the gun for a forearm (his other one, mirrored) and hangs the gun on his back. `src/rig/clasp.ts` keeps both hands on a two-hander through any swing (`haft`: where the second one goes); tested in `tests/clasp.test.ts`
+- [x] Bot: `agg(kind, 'hold')` guards too early on purpose; `'shoot'` only shoots if he has a hand for it
+
+## Version 15: you can tell who it is from the walk
 - [x] Everybody gets about their own way between swings (`src/game/gaits.ts`, `tests/gaits.test.ts`): the Straightedge never goes diagonally, the Sitter only moves when you are not looking, the Hands only when you do, the Doubt is you in a mirror, the Conductor steps to the beat, the Christmas Special slides. Only Paste still just walks (and the two giants, who cannot)
 - [x] Thirteen more tricks, one boss each (`quirks.ts`): applause (voice), minutes (chair), retake (editor), dizzy (dad), swap (cut), isobars (weather), tail (dragon, jump it), fingers (hands), borrow (first: does everybody else's), transpose (proof), box (poser), warp (p2), snakes (house). The Lamp hops
 - [x] Strings with a shape of their own: the pips, going once going twice, the windmill, five snips, the ribbon
@@ -131,6 +137,8 @@ Asked for: slower stats, enemies that take some beating, more of them, better ta
 - [x] What each win opens, said out loud; footprints to follow (N); lights over open doors; a pool of ink back from every boss; Where to next
 
 ## Balance, as it stands (bot, at the level and kit a player would have)
+**After Version 16** (three or four fights each against the Straightedge, the Clean Slate and the King, so rough). Guarding too early on purpose, wins: both hands 26 of 27, one hand 14 of 18, a pair 25 of 36 (before the Shears were strengthened). Shooting takes 40 to 70% off what the Edge Blade is hurt. Mashing beat the King 3 of 3 with the Fans, the Paws, the Wash Brush and the Exclamation Mark; with more life, more posture and his crease coming sooner it is 2 of 4 with each, and careful is 2 of 4 (Edge Blade), 3 of 4 (Stamp), 3 of 4 (Fans). Still the one to watch.
+
 **After Version 15** (three to nine careful fights each, so rough): most were beaten every time. The closest, on their final numbers: the Weatherman 6 of 9, the First Draft 7 of 9, the Inbetween 4 of 6, the Running Colour 4 of 6, the King 6 of 9, the Lamp 7 of 9, the Announcer 5 of 6. Mashing won nothing except one of three against House Rules and one of three (twice) against the Lamp. If the dragon goes soft again, it is because its big floor patterns do nothing to somebody already standing under it (`min` on sweep, swoop and inferno). House Rules and the Committee are still on the easy side for a careful bot.
 
 **After Version 14** (three to six careful fights each, so rough; mashing won none of its three against anybody): seven were beaten every time (the Straightedge, Number Eight, the Sitter, the Conductor, the Running Colour, the Clean Slate and the Telephone), and so were Here Be Dragons, Fully Posable, the Christmas Special, the Doubt, the Goldfish, the Supply Teacher and the Committee. Lamp 6 of 6 and the Final Cut 2 of 3 after easing; the Proofreader about 2 in 3; Player Two and UltraGuy, By Her 2 of 3; the Weatherman 3 of 6 (Version 13 on the same day: 2 of 6); Return to Sender 3 of 6 (Version 13: 2 of 6); the King of One Sheet 2 of 6 (Version 13: 3 of 6), given longer pauses since and not measured again. The rest weren't fought again. The table below is older.

@@ -1,7 +1,7 @@
 // Every pose and swing in the game. Times are in seconds at normal speed.
 import { type Anim, type Key, type Pose, anim } from './pose';
 
-/** UltraGuy at the ready: sword low in his left hand, cannon arm forward. */
+/** UltraGuy at the ready: sword low in his left hand, cannon arm forward. (Every pose of his is written that way round, and he's drawn the other: see `mirror`.) */
 export const READY: Pose = {
   hips: [4, 22, 0], spine: [8, -8, 0], head: [-6, -12, 0], armL: [14, 26, 0], elbL: [38, 0, 0], hndL: [46, 6, 0], armR: [32, 8, 0], elbR: [58, 0, 0], hndR: [0, 0, 0],
   legL: [-14, 8, 0], kneeL: 16, legR: [26, 8, 0], kneeR: 28, y: 0, roll: 0,
@@ -12,6 +12,12 @@ const H = (dur: number, keys: Key[], o = {}): Anim => anim(READY, dur, keys, o);
 export const HERO = {
   carry: H(1, [{ t: 0, p: { armL: [-6, 24, 0], elbL: [34, 0, 0], hndL: [40, -20, 0] } }], { upper: true }),
   guard: H(2, [{ t: 0, p: { hips: [6, 26, 0], spine: [10, 6, 0], head: [-6, -28, 0], armL: [68, -18, 0], elbL: [62, 0, 38], hndL: [66, 62, 0], armR: [46, 2, 0], elbR: [70, 0, 0] } }], { upper: true }),
+  /** One across the other. It'd stop a letter. */
+  cross: H(2, [{ t: 0, p: { hips: [6, 4, 0], spine: [12, 0, 0], head: [-8, 0, 0], armL: [66, -14, 0], elbL: [66, 0, 0], hndL: [44, 34, 0], armR: [60, -12, 0], elbR: [70, 0, 0], hndR: [44, 34, 0] } }], { upper: true }),
+  uncross: H(0.32, [{ t: 0, p: { spine: [4, 0, 0], armL: [78, -20, 0], elbL: [50, 0, 0], hndL: [50, 34, 0], armR: [72, -18, 0], elbR: [54, 0, 0], hndR: [50, 34, 0] } }, { t: 0.08, p: { spine: [-6, 0, 0], armL: [92, 44, 0], elbL: [24, 0, 0], armR: [92, 44, 0], elbR: [24, 0, 0] }, e: 'snap' }, { t: 0.32, p: { spine: [12, 0, 0], armL: [66, -14, 0], elbL: [66, 0, 0], hndL: [44, 34, 0], armR: [60, -12, 0], elbR: [70, 0, 0], hndR: [44, 34, 0] } }], { upper: true }),
+  /** Flat across him, a hand on each end of it. */
+  brace: H(2, [{ t: 0, p: { hips: [8, 16, 0], spine: [12, 4, 0], head: [-10, -18, 0], armL: [58, 4, 0], elbL: [58, 0, 0], hndL: [65, -65, 0], armR: [50, 0, 0], elbR: [70, 0, 0] } }], { upper: true }),
+  shove: H(0.32, [{ t: 0, p: { spine: [16, 0, 0], armL: [70, 0, 0], elbL: [40, 0, 0], hndL: [65, -65, 0] } }, { t: 0.08, p: { spine: [24, 6, 0], armL: [92, 6, 0], elbL: [16, 0, 0] }, e: 'snap' }, { t: 0.32, p: { spine: [12, 4, 0], armL: [58, 4, 0], elbL: [58, 0, 0], hndL: [65, -65, 0] } }], { upper: true }),
   parry: H(0.32, [{ t: 0, p: { spine: [4, -14, 0], armL: [84, 8, 0], elbL: [40, 0, 30], hndL: [70, 50, 0] } }, { t: 0.08, p: { spine: [0, 20, 0], armL: [96, 40, 0], elbL: [22, 0, 20], hndL: [58, 26, 0] }, e: 'snap' }, { t: 0.32, p: { spine: [10, 6, 0], armL: [68, -18, 0], elbL: [62, 0, 38], hndL: [66, 62, 0] } }], { upper: true }),
   light1: H(0.62, [
     { t: 0, p: { hips: [4, 40, 0], spine: [6, 38, 0], head: [0, -60, 0], armL: [84, 78, 0], elbL: [46, 0, 0], hndL: [30, 20, 0], ...low } },
@@ -87,7 +93,7 @@ export const HERO = {
 const held = (p: Pose, b: Pose, dur = 3): Anim => H(dur, [{ t: 0, p }, { t: dur * 0.45, p: { ...p, ...b } }, { t: dur, p }], { upper: true, loop: true });
 export const CARRY = {
   edge: held({ armL: [-6, 24, 0], elbL: [34, 0, 0], hndL: [40, -20, 0] }, { armL: [-3, 27, 0], hndL: [36, -20, 0], spine: [6, -8, 0] }),
-  scalpel: held({ hips: [6, 26, 0], spine: [12, -10, 0], armL: [30, 18, 0], elbL: [92, 0, 0], hndL: [34, 0, 0] }, { armL: [34, 20, 0], elbL: [86, 0, 0], hndL: [26, 0, 0], spine: [9, -10, 0] }, 2.2),
+  scalpel: held({ hips: [6, 26, 0], spine: [12, -10, 0], armL: [30, 18, 0], elbL: [92, 0, 0], hndL: [34, 0, 0], armR: [44, 14, 0], elbR: [84, 0, 0], hndR: [-30, 0, 0] }, { armL: [34, 20, 0], elbL: [86, 0, 0], hndL: [26, 0, 0], armR: [40, 16, 0], spine: [9, -10, 0] }, 2.2),
   compass: held({ spine: [6, 6, 0], armL: [30, 22, 0], elbL: [122, 0, 0], hndL: [100, 0, 0] }, { armL: [34, 22, 0], hndL: [94, 0, 0], spine: [2, 6, 0] }, 3.6),
   rule: held({ spine: [6, 4, 0], armL: [22, 26, 0], elbL: [128, 0, 0], hndL: [98, 0, 0] }, { armL: [26, 26, 0], hndL: [92, 0, 0], spine: [2, 4, 0] }, 3.4),
   brush: held({ spine: [12, 12, 0], armL: [-34, 24, 0], elbL: [14, 0, 0], hndL: [-26, 0, 0] }, { armL: [-30, 26, 0], spine: [8, 12, 0] }, 3.6),
@@ -101,7 +107,7 @@ export const CARRY = {
   mace: held({ hips: [0, 12, 0], spine: [-2, -4, 0], head: [-6, -8, 0], armL: [20, 26, 0], elbL: [112, 0, 0], hndL: [70, 0, 0], armR: [-16, 26, 0], elbR: [70, 0, 0] }, { armL: [26, 26, 0], elbL: [104, 0, 0], hndL: [78, 0, 0], spine: [-5, -4, 0] }, 1.2),
   mallet: held({ spine: [8, 8, 0], armL: [26, 26, 0], elbL: [126, 0, 0], hndL: [96, 0, 0], armR: [6, 16, 0], elbR: [30, 0, 0] }, { armL: [30, 26, 0], hndL: [90, 0, 0], spine: [4, 8, 0] }, 3.4),
   baton: held({ hips: [2, 40, 0], spine: [0, -6, 0], head: [-4, -30, 0], armL: [52, 16, 0], elbL: [58, 0, 0], hndL: [66, 0, 0], armR: [-22, 20, 0], elbR: [64, 0, 0] }, { armL: [56, 17, 0], elbL: [52, 0, 0], hndL: [58, 0, 0], spine: [-2, -6, 0] }, 2.4),
-  fan: held({ hips: [2, 34, 0], spine: [2, -4, 0], head: [-6, -26, 0], armL: [34, 34, 0], elbL: [92, 0, 0], hndL: [44, 0, 30] }, { armL: [38, 36, 0], elbL: [84, 0, 0], hndL: [54, 0, 30], spine: [-1, -4, 0] }, 2.6),
+  fan: held({ hips: [2, 34, 0], spine: [2, -4, 0], head: [-6, -26, 0], armL: [34, 34, 0], elbL: [92, 0, 0], hndL: [44, 0, 30], armR: [16, 40, 0], elbR: [50, 0, 0], hndR: [20, 0, 30] }, { armL: [38, 36, 0], elbL: [84, 0, 0], hndL: [54, 0, 30], armR: [22, 44, 0], hndR: [30, 0, 30], spine: [-1, -4, 0] }, 2.6),
 };
 /** The drafts carry in their right hand; the First Draft (UltraGuy's own body) in his left. `S` writes a swing for either. */
 export type Side = 'L' | 'R';
