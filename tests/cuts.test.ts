@@ -6,7 +6,7 @@ import { build, walk } from './ways';
 
 describe('the Cutting Room', () => {
   it('can be walked, a strip at a time', () => {
-    const w = build('fog14'); for (const [a, to] of [[{ x: 0, y: 3, z: 2119 }, [[0, 2131, 3], [0, 2144.6, 3]]], [{ x: -14, y: 5, z: 2141.6 }, [[-14, 2156.4, 5]]], [{ x: 12, y: 4, z: 2143.6 }, [[12, 2160.6, 4]]], [{ x: 0, y: 3, z: 2173.6 }, [[0, 2195, 3], [0, 2208, 3], [0, 2215.6, 3]]]] as const) expect(walk(w, { ...a }, to.map((q) => [...q]) as never).stuck, JSON.stringify(a)).toBeNull();
+    const w = build('fog14'); for (const [a, to] of [[{ x: 0, y: 3, z: 2431 }, [[0, 2455, 3], [0, 2468.6, 3]]], [{ x: -14, y: 5, z: 2465.6 }, [[-14, 2480.4, 5]]], [{ x: 12, y: 4, z: 2467.6 }, [[12, 2484.6, 4]]], [{ x: 0, y: 3, z: 2497.6 }, [[0, 2519, 3], [0, 2580, 3], [0, 2587.6, 3]]]] as const) expect(walk(w, { ...a }, to.map((q) => [...q]) as never).stuck, JSON.stringify(a)).toBeNull();
   });
   it('puts you down clear of the tape, on some floor', () => { const w = build(); for (const s of splices) { expect(w.floor(s.to[0], s.to[2], s.to[1] + 0.5), s.id).toBeCloseTo(s.to[1], 1); for (const o of splices) expect(Math.hypot(o.at[0] - s.to[0], o.at[2] - s.to[2]) > 1.4 || Math.abs(o.at[1] - s.to[1]) > 1, `${s.id} on ${o.id}`).toBe(true); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) expect(w.floor(s.to[0] + x * 0.8, s.to[2] + z * 0.8, s.to[1] + 0.5), s.id).toBeGreaterThan(s.to[1] - 0.5); } });
   it('has nobody standing on the join', () => { for (const q of [...spawns, ...items, ...notes, ...lamps]) if (inCuts(q)) for (const s of splices) expect(Math.hypot(q.x - s.at[0], q.z - s.at[2]) > 1.5 || Math.abs(q.y - s.at[1]) > 1, `${JSON.stringify(q)} on ${s.id}`).toBe(true); });

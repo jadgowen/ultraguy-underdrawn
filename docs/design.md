@@ -116,6 +116,13 @@ Three places where what's hard isn't the swing, it's knowing when.
 - You were on the wireless before there were pictures: a voice to say what you did, and a man to do your feet. So there's a boss you fight by ear. Nothing he does happens until he's said it.
 - The Balloon is you, by somebody who'd lost the photograph. He isn't angry, he's loose. It took thirty people to hold him, and they'd each been told that somebody else had the rope; he only held on to one, the whole way, in the rain.
 
+## The fourteenth version: room to breathe
+Nothing new behind a picture. What was there was good and got to too fast, and too close together.
+- He drew one end of a street, for people to run away down, and one room of a house, for somebody to wake up in. So the rest of the street and the rest of the house are what he never got round to, and the pictures hang where they'd have been: the telly in the front room, the tank in the kitchen, the snow globe in the loft.
+- You should get to look at a place before it looks at you. A lamp first, then whoever's there.
+- Every boss ought to have one thing you'd tell somebody about, and it should have its own answer: stand where he's measured, get under it, hit it back, take it back to him, let him run into the wall, don't touch her yet. If the answer's "roll", it's somebody else's move.
+- They ought to differ in between, too. The Straightedge waits for you. Number Eight's off again before you've turned round. The Supply Teacher has a timetable.
+
 ## Being there
 - Everything's made of the desk: menus are taped paper and a wooden tray, icons are things you could pick up.
 - Each place has its own air, echo and floor. You should know where you are with your eyes shut.

@@ -3,7 +3,7 @@ import type { Kind } from '../world/kit';
 
 /** About how many of them you'd have put down by the time you got to each of these. */
 export const STAGE: Partial<Record<Kind, number>> = { proof: 0, rule: 1, bleed: 2, sitter: 3, slate: 4, eight: 4, tween: 5, phone: 6, maestro: 7, lamp: 8, king: 8, postmaster: 9, poser: 10, dragon: 10, p2: 12, editor: 12, punch: 13, goldfish: 14, thaw: 14, first: 15, weather: 16, teacher: 17, doubt: 17, dad: 18, hands: 20, cut: 20, paste: 20, monday: 20, chair: 22, member: 22, house: 22, voice: 22, blimp: 24 };
-export const PLACE: Record<string, number> = { hub: 0, bindery: 1, wash: 2, gallery: 3, picture: 3, mill: 4, eight: 4, flip: 5, wires: 6, score: 7, hours: 8, popup: 8, post: 9, toys: 10, edge: 10, arcade: 12, cuts: 12, funnies: 13, tank: 14, globe: 14, telly: 16, chalk: 17, fridge: 18, lights: 20, paste: 20, mantel: 20, office: 22, games: 22, radio: 22, parade: 24 };
+export const PLACE: Record<string, number> = { hub: 0, hall: 2, house: 2, street: 3, bindery: 1, wash: 2, gallery: 3, picture: 3, mill: 4, eight: 4, flip: 5, wires: 6, score: 7, hours: 8, popup: 8, post: 9, toys: 10, edge: 10, arcade: 12, cuts: 12, funnies: 13, tank: 14, globe: 14, telly: 16, chalk: 17, fridge: 18, lights: 20, paste: 20, mantel: 20, office: 22, games: 22, radio: 22, parade: 24 };
 /** Life, for somebody that far in. */
 export const press = (stage: number): number => 1 + 0.12 * stage;
 /** What they do to you grows by some of that. */

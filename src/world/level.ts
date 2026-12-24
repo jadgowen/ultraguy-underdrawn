@@ -1,5 +1,7 @@
 // The whole of the Underdrawing: the hub, and every zone hung off it.
 export * from './layout';
+export * from './zones/street';
+export * from './zones/house';
 export * from './zones/bindery';
 export * from './zones/wash';
 export * from './zones/mill';
@@ -30,4 +32,5 @@ export * from './zones/office';
 export * from './zones/games';
 export * from './zones/radio';
 export * from './zones/parade';
+export * from './zones/more';
 import './crowds';

@@ -5,7 +5,7 @@ import { build, walk } from './ways';
 
 describe('the Pop-Up', () => {
   it('can be walked from the first page to the last', () => {
-    const w = build('fog10'), l = lamps.find((q) => q.id === 'popup')!; const r = walk(w, { x: 0, y: l.y, z: 1390.4 }, [[0, 1417, 3], [0, 1424, 3], [0, 1430], [-1, 1440], [-1, 1450], [0, 1455, 3], [0, 1464, 6], [0, 1479, 6], [0, 1485, 6]]); expect(r.stuck).toBeNull();
+    const w = build('fog10'), l = lamps.find((q) => q.id === 'popup')!; const r = walk(w, { x: 0, y: l.y, z: 1462.4 }, [[0, 1501, 3], [0, 1556, 3], [0, 1562], [-1, 1572], [-1, 1582], [0, 1587, 3], [0, 1596, 6], [0, 1611, 6], [0, 1617, 6]]); expect(r.stuck).toBeNull();
   });
   it('always leaves long enough to get across a page before it shuts', () => {
     for (const c of claps) { expect(CLAP.warn).toBeGreaterThan(((c.r * 2) / 5) * 1.5); expect(CLAP.shut - CLAP.warn).toBeGreaterThanOrEqual(1); let n = 0; for (let t = 0; t < CLAP.period; t += 1 / 60) { const s = clapAt(c, t); if (s.shut) n++; expect(s.k).toBeGreaterThanOrEqual(0); expect(s.k).toBeLessThanOrEqual(1); } expect(n / 60).toBeLessThan(0.5); }

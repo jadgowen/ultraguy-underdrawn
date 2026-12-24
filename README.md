@@ -12,7 +12,7 @@ npm run deploy   # build, then publish dist/ to the gh-pages branch (needs an or
 
 Keyboard and mouse, or a pad in the usual layout (RB cut, RT heavy, LB guard, LT Ultra Gun, B dodge/run, X drink, R3 lock on, Y Ultra move, d-pad right to change weapon, d-pad up to use what's on top of the bag, left for the next thing, Back for the bag). On keys, I or B is the bag, T uses, Z is the next thing.
 
-**The map** is M (L3 on a pad). It starts blank, and each place goes on when you've stood in it. The compass along the top has the way to go, your nearest lamp and any ink you've spilt; it can be turned off in Options.
+**The map** is M (L3 on a pad). It starts blank, and each place goes on when you've stood in it. "To another lamp", when you rest, opens the same map with a cursor: point at a lit lamp to go there, or at a door to turn to the page behind it. The compass along the top has the way to go, your nearest lamp and any ink you've spilt; it can be turned off in Options.
 
 **Lost?** N (or d-pad down) puts down glowing footprints to wherever's next. "Where to next", at any lamp or in the pause menu, lists everywhere there is, what's open, and lets you pick. Doors that'll have you now have a light over them, and every beaten boss leaves a pool of ink that goes back to your last lamp.
 The keys are listed under CONTROLS. No touch controls. It saves in the browser.

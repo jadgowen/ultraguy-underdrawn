@@ -6,8 +6,8 @@ import { build, walk } from './ways';
 
 describe('the Score', () => {
   it('can be walked from the first bar to the last', () => {
-    const r = walk(build('fog11'), { x: 0, y: 3, z: 1590.6 }, [[0, 1605, 3], [0, 1620, 3], [0, 1639, 3], [0, 1650, 3], [0, 1660], [0, 1670, 6], [0, 1680, 6], [0, 1686, 6]]); expect(r.stuck).toBeNull();
-    for (const x of [-14, 14]) expect(walk(build(), { x: 0, y: 3, z: 1646 }, [[x, 1646, 3]]).stuck).toBeNull();
+    const r = walk(build('fog11'), { x: 0, y: 3, z: 1722.6 }, [[0, 1749, 3], [0, 1764, 3], [0, 1783, 3], [0, 1842, 3], [0, 1852], [0, 1862, 6], [0, 1872, 6], [0, 1878, 6]]); expect(r.stuck).toBeNull();
+    for (const x of [-14, 14]) expect(walk(build(), { x: 0, y: 3, z: 1838 }, [[x, 1838, 3]]).stuck).toBeNull();
   });
   it('sends the notes down the lines, always on one, always on the beat', () => {
     for (const r of runners) for (let b = 0; b < 40; b += 0.05) { const p = runnerAt(r, b), n = runnerAt(r, b + 0.05); expect(STAVE.xs).toContain(p.x); expect(p.y).toBeGreaterThanOrEqual(STAVE.y - 1e-9); if (p.k === 1 && n.k === 1) { expect(n.z).toBeLessThanOrEqual(p.z + 1e-9); expect(p.z - n.z).toBeLessThan(0.4); } if (b % 1 > 0.6 && b % 1 < 0.95) expect(p.y).toBeCloseTo(STAVE.y, 5); }
@@ -15,7 +15,7 @@ describe('the Score', () => {
   it('leaves somewhere to stand on every bar line, and a gap to get along in', () => {
     for (const z of STAVE.bars) for (const x of [-3.6, -1.2, 1.2, 3.6]) for (let b = 0; b < 36; b += 0.05) for (const r of runners) { const p = runnerAt(r, b); if (p.k > 0.5) expect(Math.hypot(p.x - x, p.z - z)).toBeGreaterThan(0.95); }
     // one bar to the next is eight metres; there has to be a time to go
-    for (let lane = 0; lane < 5; lane++) { let gap = 0, best = 0; for (let b = 0; b < 40; b += 0.1) { const near = runners.some((r) => r.lane === lane && Math.abs(runnerAt(r, b).z - 1618) < 4.6 && runnerAt(r, b).k > 0.5); gap = near ? 0 : gap + 0.1; best = Math.max(best, gap); } expect(best * BEAT).toBeGreaterThan(8 / 5); }
+    for (let lane = 0; lane < 5; lane++) { let gap = 0, best = 0; for (let b = 0; b < 40; b += 0.1) { const near = runners.some((r) => r.lane === lane && Math.abs(runnerAt(r, b).z - 1762) < 4.6 && runnerAt(r, b).k > 0.5); gap = near ? 0 : gap + 0.1; best = Math.max(best, gap); } expect(best * BEAT).toBeGreaterThan(8 / 5); }
   });
   it('never plays the key next to the one it is playing, and says so first', () => {
     expect(KEYS.warn * BEAT).toBeGreaterThanOrEqual(1.2); for (let b = 0; b < 32; b += 0.05) for (let i = 0; i + 1 < KEYS.n; i++) { const p = keyAt(i, b), q = keyAt(i + 1, b); expect(p.down && q.down).toBe(false); if (p.down) expect(q.warn).toBe(0); }

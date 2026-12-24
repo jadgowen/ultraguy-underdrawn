@@ -26,13 +26,24 @@ export class Atlas {
   }
   /** Gets on with it, for so many milliseconds. */
   work(ms: number): boolean {
-    if (!this.way) return true; if (!this.way.work(ms)) return false; const all = [...this.way.cells()].filter((b) => sheetAt(b.x, b.z)).map((b) => ({ i: Math.round(b.x / CELL), j: Math.round(b.z / CELL), x: b.x, y: b.y, z: b.z, a: areaAt(b.x, b.z) })), by = new Map<number, typeof all>(), K = (i: number, j: number): number => (i + 2000) * 8192 + j + 2000;
+    if (!this.way) return true; if (!this.way.work(ms)) return false; const all = [...this.way.cells()].filter((b) => sheetAt(b.x, b.z)).map((b) => ({ i: Math.round(b.x / CELL), j: Math.round(b.z / CELL), x: b.x, y: b.y, z: b.z, a: areaAt(b.x, b.z) })), by = new Map<number, typeof all>(), K = (i: number, j: number): number => (i + 2000) * 65536 + j + 2000;
     for (const c of all) { const k = K(c.i, c.j); if (!by.has(k)) by.set(k, []); by.get(k)!.push(c); }
     // what's in between two places belongs to whichever you'd be coming from; and a door's the end of it, so nothing behind one's given away
     const door = (c: { x: number; y: number; z: number }): boolean => [...gates, ...fogs].some(({ box: q }) => c.x > q.x0 - 0.3 && c.x < q.x1 + 0.3 && c.z > q.z0 - 0.3 && c.z < q.z1 + 0.3 && c.y > q.y0 - 1 && c.y < q.y1), q = all.filter((c) => c.a >= 0 && sheetAt(...mid(areas[c.a]))); for (let n = 0; n < q.length; n++) { const c = q[n]; if (door(c)) continue; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const o of by.get(K(c.i + di, c.j + dj)) ?? []) if (o.a < 0 && Math.abs(o.y - c.y) < 1.2) { o.a = c.a; q.push(o); } }
     for (const c of all) if (c.a >= 0) this.cells[c.a].push([c.i, c.j, c.y]);
     this.way = null; return (this.ready = true);
   }
+}
+/** Somewhere to put your finger: a lamp that's lit, or a door that's got some on the far side of it. */
+export interface Stop { k: 'lamp' | 'door'; id: string; name: string; /** Whose floor it's on; or, for a door, the page it turns to. */ to: string; n: number; x: number; z: number }
+/** Everything on that page you could go to from it. */
+export function stops(lit: readonly string[], page: string): Stop[] {
+  const on = (id: string): number => lamps.filter((l) => lit.includes(l.id) && sheetAt(l.x, l.z) === id).length, out: Stop[] = lamps.filter((l) => lit.includes(l.id) && sheetAt(l.x, l.z) === page).map((l) => ({ k: 'lamp', id: l.id, name: l.name, to: areas[areaAt(l.x, l.z)]?.name ?? '', n: 0, x: l.x, z: l.z }));
+  for (const p of pictures) { const to = sheetAt(p.to[0], p.to[2]), n = to && to !== page && sheetAt(p.at[0], p.at[2]) === page ? on(to) : 0; if (n) out.push({ k: 'door', id: p.id, name: sheets.find((q) => q.id === to)!.name, to, n, x: p.at[0], z: p.at[2] }); } return out;
+}
+/** The one you'd mean, if you pushed that way from here: near, and more or less in line. Right on the page is west. */
+export function steer(l: readonly Stop[], x: number, z: number, right: number, up: number): Stop | null {
+  let best: Stop | null = null, bd = Infinity; for (const q of l) { const a = x - q.x, b = q.z - z, d = Math.hypot(a, b); if (d < 0.5) continue; const on = (a * right + b * up) / d; if (on < 0.38) continue; const w = d * (1 + (1 - on) * 2.4); if (w < bd) { bd = w; best = q; } } return best;
 }
 /** Puts somewhere on the map. True if it wasn't already. */
 export function find(s: Save, i: number): boolean { const a = areas[i]; if (!a || !sheetAt(...mid(a))) return false; const id = areaId(a); if (s.found.includes(id)) return false; s.found.push(id); return true; }

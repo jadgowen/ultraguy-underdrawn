@@ -4,7 +4,7 @@ import { channelAt, CHAN, flats, inTelly, items, lamps, LISTINGS, MAPP, notes, P
 import { build, walk } from './ways';
 
 describe('the Television', () => {
-  it('can be walked, from the front of the set to the map', () => { expect(walk(build('fog22'), { x: 0, y: 3, z: 3508.4 }, [[0, 3528, 3], [0, 3550, 3], [0, 3562, 3], [0, 3590, 3], [0, 3612, 6], [0, 3622, 6]]).stuck).toBeNull(); });
+  it('can be walked, from the front of the set to the map', () => { expect(walk(build('fog22'), { x: 0, y: 3, z: 4300.4 }, [[0, 4332, 3], [0, 4354, 3], [0, 4414, 3], [0, 4442, 3], [0, 4464, 6], [0, 4474, 6]]).stuck).toBeNull(); });
   it('puts everything on, in turn, and round again', () => { const seen = new Set<string>(); for (let t = 0; t < PROGRAMME * 8; t += 1) seen.add(channelAt(t).k); expect([...seen].sort()).toEqual(['card', 'film', 'moon', 'snow']); expect(new Set(LISTINGS.map((l) => l.k)).size).toBe(4); });
   it('lets you jump over the weather, wherever you are in it', () => { const v = 7.6, up = (24 / 2), t = [(v - Math.sqrt(v * v - 4 * up * FRONTAL.high)) / (2 * up), (v + Math.sqrt(v * v - 4 * up * FRONTAL.high)) / (2 * up)]; expect((t[1] - t[0]) * FRONTAL.v).toBeGreaterThan(0.9 * 3); expect(FRONTAL.wait).toBeGreaterThan(0.7); });
   it('brings you down again on the moon, in the end', () => { expect(MOON).toBeLessThan(0.8); expect(MOON).toBeGreaterThan(0.4); });

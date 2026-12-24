@@ -31,6 +31,16 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
+## Version 14: room to breathe (live)
+Asked for: no ambush on the way in, a way back to the front after a boss, longer picture areas, bosses less alike, doors spread out over more Underdrawing, and lamps picked off the map. No new picture areas.
+- **Arriving**: every first room is 12 m longer, and nobody's within 15 m of where a picture lets you out, 8 m on the way back out of one, or on top of a lamp (`SPACE` in `zones/more.ts`; tested in `tests/arrive.test.ts`).
+- **Longer** (`zones/more.ts`, `world/movers.ts`): 21 areas have an extra 48 m room in the middle, in seven layouts, each with something that drops, crosses or jets (`dropAt`, `crossAt`, `jetAt`), its own look, eight or so enemies, two things to find and a note. Old saves are moved along to match (`moved` in `save.ts`, `rev: 14`).
+- **The High Street** (`zones/street.ts`) and **the House** (`zones/house.ts`): two new districts off Ruled Street and the Landing, both open after the Proofreader. Sixteen doors moved out to them: letters, school, printers, cinema, arcade, news, lift and parade in the street; games, telly, fire, tank, wireless, shadows, toys and snow globe in the house. Dressed in `world/dress4.ts`; five lamps.
+- **Back after a boss** (`guide.ts`, `wayIn` and `wayUp`): two lit pools inside the door of every arena. Green goes to the front of that area, orange to your last lamp.
+- **Travel by map** (`ui/map.ts`, `stops` and `steer` in `atlas.ts`): "To another lamp" opens the map with a cursor. Mouse, stick or WASD to point, arrows or d-pad to step from lamp to lamp, and a door turns to the page behind it. Tested in `tests/travel.test.ts`.
+- One thing at a time: nobody swings at you while a pattern of theirs is still on the floor (`busy`).
+- **Bosses** (`game/quirks.ts`, `tests/quirks.test.ts`): eighteen new tricks, nearly all of them one boss's alone, in place of about fifty shared spins, leaps, volleys, puddles and dashes. Seventeen or fewer still have the red spin (it was nearly all of them). Plus habits (`HABITS`): some hold a swing late, some hit and run, some wait for you to go first, some do more of what's worked, one goes through his moves in order.
+
 ## Version 13: the Compendium, the Wireless and the Parade (live)
 - **The Compendium** (`zones/games.ts`, `world/compendium.ts`, `game/house.ts`, `rig/parlour.ts`): opens after Monday, a box in the Sewing Room. A board with four pieces going round it (`pieceAt`; the next square's marked), snakes and ladders that move you, a Spinner to jump (`armAt`), then **House Rules**. He rolls, and that's how many swings he gets; he counts them aloud. Hitting him before he's done only half counts, and it counts half as much again while it's your go (`turn`). Later on two dice, a bit of cheating, and squares that light up by colour. Prize: the Other Die (rolls when you finish somebody) and a cell.
 - **The Wireless** (`zones/radio.ts`, `world/wireless.ts`, `game/onair.ts`, `rig/wireless.ts`): opens after Cut and Paste, on the wall in the Spill. A dial whose stations burst on when the needle's on them, valves that glow and then burn, then **The Announcer**, who can't be seen: he's got a shadow, footprints, footsteps you can hear to one side of you, and he says what he's about to do. He shows up mid-swing, and for a bit when he's cut or just missed. Later on somebody else does some of the footsteps. Prize: a Box of Quiet (they don't wake each other) and an inkwell.
@@ -114,6 +124,8 @@ Asked for: slower stats, enemies that take some beating, more of them, better ta
 - [x] What each win opens, said out loud; footprints to follow (N); lights over open doors; a pool of ink back from every boss; Where to next
 
 ## Balance, as it stands (bot, at the level and kit a player would have)
+**After Version 14** (three to six careful fights each, so rough; mashing won none of its three against anybody): seven were beaten every time (the Straightedge, Number Eight, the Sitter, the Conductor, the Running Colour, the Clean Slate and the Telephone), and so were Here Be Dragons, Fully Posable, the Christmas Special, the Doubt, the Goldfish, the Supply Teacher and the Committee. Lamp 6 of 6 and the Final Cut 2 of 3 after easing; the Proofreader about 2 in 3; Player Two and UltraGuy, By Her 2 of 3; the Weatherman 3 of 6 (Version 13 on the same day: 2 of 6); Return to Sender 3 of 6 (Version 13: 2 of 6); the King of One Sheet 2 of 6 (Version 13: 3 of 6), given longer pauses since and not measured again. The rest weren't fought again. The table below is older.
+
 Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty), so give or take two.
 
 | Boss | Level | Careful | Mashing |

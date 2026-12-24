@@ -12,7 +12,7 @@ describe('how hard it is', () => {
   it('catches up with you, most of the way, and pays for how far in it is', () => { expect(caught(3, 1)).toBe(3); expect(caught(3, 13)).toBeGreaterThan(3); expect(caught(3, 13)).toBeLessThan(13); expect(purse(10)).toBeLessThan(press(10)); });
 });
 describe('emptying a room', () => {
-  it('has somebody to put down in nearly every place, and nobody counted twice', () => { const all = [...ROOMS.values()].flat().map((s) => s.id); expect(new Set(all).size).toBe(all.length); expect(ROOMS.size).toBeGreaterThan(60); for (const z of Object.keys(PLACE)) if (!['eight', 'picture', 'flip'].includes(z)) expect(roomsIn(z).length, z).toBeGreaterThan(0); });
+  it('has somebody to put down in nearly every place, and nobody counted twice', () => { const all = [...ROOMS.values()].flat().map((s) => s.id); expect(new Set(all).size).toBe(all.length); expect(ROOMS.size).toBeGreaterThan(60); for (const z of Object.keys(PLACE)) if (!['eight', 'picture', 'flip', 'hall'].includes(z)) expect(roomsIn(z).length, z).toBeGreaterThan(0); });
   it('gives everybody an id of their own', () => { expect(new Set(spawns.map((s) => s.id)).size).toBe(spawns.length); });
   it('puts one who has been inked in a good many of them', () => { const e = spawns.filter((s) => s.elite); expect(e.length).toBeGreaterThan(35); for (const s of e) expect(ROOMS.get(roomAt(s.x, s.z))!.length, s.id).toBeGreaterThanOrEqual(6); });
 });

@@ -1,12 +1,14 @@
 // Getting about, for the tests: walking in straight lines, and everywhere he could possibly get to.
 import { type Body, CLIMB, World } from '../src/world/collide';
-import { curls, fogs, gates, lamps, leaves, pictures, ports, solids, START, TILE } from '../src/world/level';
+import { curls, fogs, gates, lamps, leaves, pictures, ports, rooms, solids, START, through, TILE } from '../src/world/level';
 export const build = (...open: string[]): World => { const w = new World(); for (const s of solids) w.add({ ...s }); w.add({ x0: TILE.x0, x1: TILE.x0 + TILE.n * TILE.size, z0: TILE.z0, z1: TILE.z0 + TILE.n * TILE.size, y0: 14, y1: TILE.y }); for (const l of leaves) w.add({ x0: l.x0, x1: l.x1, y0: l.y - 0.4, y1: l.y, z0: l.z0, z1: l.z1, hop: true }); for (const b of [...gates.map((g) => g.box), ...fogs.map((f) => f.box)]) w.add({ ...b, off: open.includes(b.id!) }); return w; };
 export type P = [number, number] | [number, number, number];
+/** A straight line through one of the extra rooms isn't one: this is the way that goes round what's in it. */
+const round = (from: { x: number; z: number }, path: P[]): P[] => path.flatMap((p, i) => { const a = i ? path[i - 1][1] : from.z, q = rooms.find((r) => a < r.z + 1 && p[1] > r.z + 47); return q ? [[0, q.z + 0.6], ...(through[q.zone] as P[]), [0, q.z + 47.4], p] : [p]; });
 /** Walks in straight lines from point to point (a third number checks how high up it's got); says where it got stuck. */
 export function walk(w: World, from: { x: number; y: number; z: number }, path: P[]): { b: Body; stuck: string | null } {
   const b: Body = { x: from.x, y: from.y, z: from.z, vy: 0, r: 0.36, h: 1.7, grounded: true };
-  for (const [x, z, y] of path) { let t = 0; while (Math.hypot(x - b.x, z - b.z) > 0.4) { const l = Math.hypot(x - b.x, z - b.z); w.slide(b, ((x - b.x) / l) * 5 / 60, ((z - b.z) / l) * 5 / 60); w.fall(b, 1 / 60); if (++t > 60 * 30 || b.y < -7) return { b, stuck: `on the way to ${x},${z}: at ${b.x.toFixed(1)},${b.y.toFixed(1)},${b.z.toFixed(1)}` }; } if (y !== undefined && Math.abs(b.y - y) > 0.5) return { b, stuck: `at ${x},${z} but ${b.y.toFixed(1)} up, not ${y}` }; }
+  for (const [x, z, y] of round(from, path)) { let t = 0; while (Math.hypot(x - b.x, z - b.z) > 0.4) { const l = Math.hypot(x - b.x, z - b.z); w.slide(b, ((x - b.x) / l) * 5 / 60, ((z - b.z) / l) * 5 / 60); w.fall(b, 1 / 60); if (++t > 60 * 30 || b.y < -7) return { b, stuck: `on the way to ${x},${z}: at ${b.x.toFixed(1)},${b.y.toFixed(1)},${b.z.toFixed(1)}` }; } if (y !== undefined && Math.abs(b.y - y) > 0.5) return { b, stuck: `at ${x},${z} but ${b.y.toFixed(1)} up, not ${y}` }; }
   return { b, stuck: null };
 }
 export const lamp = (id: string) => lamps.find((l) => l.id === id)!;

@@ -45,10 +45,10 @@ describe('the Small Hours', () => {
 });
 describe('the Exchange', () => {
   const o = ['fog8'];
-  it('goes along the wires, through the Trunk Room, to the last telephone', () => expect(walk(build(...o), { x: 0, y: 3, z: 905 }, [[0, 920], [0, 931], [0, 945], [0, 958], [0, 969.6], [1, 979], [0, 987], [0, 995], [0, 1006, 3]]).stuck).toBeNull());
+  it('goes along the wires, through the Trunk Room, to the last telephone', () => expect(walk(build(...o), { x: 0, y: 3, z: 905 }, [[0, 932], [0, 943], [0, 957], [0, 1018], [0, 1029.6], [1, 1039], [0, 1047], [0, 1055], [0, 1066, 3]]).stuck).toBeNull());
   it('leaves time to get to whichever one is ringing', () => { for (const [x, z] of PHONES) for (const [u, v] of PHONES) expect((Math.hypot(x - u, z - v) - 2) / 5.8).toBeLessThan(6.5); });
 });
-describe('the Eighth Sheet', () => { it('goes up to where he is waiting', () => expect(walk(build('fog9'), { x: 0, y: 0, z: 1090 }, [[0, 1100], [0, 1112], [0, 1122, 3], [0, 1140, 3]]).stuck).toBeNull()); });
+describe('the Eighth Sheet', () => { it('goes up to where he is waiting', () => expect(walk(build('fog9'), { x: 0, y: 0, z: 1150 }, [[0, 1172], [0, 1184], [0, 1194, 3], [0, 1212, 3]]).stuck).toBeNull()); });
 describe('everything', () => {
   it('has floor under it', () => { const w = build(); for (const q of [...spawns.filter((s) => s.k !== 'monday' && s.k !== 'blimp'), ...items, ...notes, ...lamps]) expect(Math.abs(w.floor(q.x, q.z, q.y) - q.y), JSON.stringify(q)).toBeLessThan(0.06); });
   it('starts outside of walls', () => { const w = build(); for (const s of [...spawns.filter((q) => q.k !== 'monday' && q.k !== 'blimp'), ...lamps.map((l) => ({ ...l, z: l.z - 2.1 }))]) { const b: Body = { x: s.x, y: s.y, z: s.z, vy: 0, r: 0.4, h: 1.7, grounded: true }; w.slide(b, 0.0001, 0); expect(Math.hypot(b.x - s.x, b.z - s.z), s.id).toBeLessThan(0.1); } });
