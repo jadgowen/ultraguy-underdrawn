@@ -8,8 +8,9 @@ export class World {
   private readonly grid = new Map<number, Box[]>();
   private static readonly C = 6;
   readonly boxes: Box[] = [];
-  add(b: Box): Box {
-    this.boxes.push(b); const c = World.C;
+  /** `low`: in the way of your feet, but nobody's view. */
+  add(b: Box, low = false): Box {
+    if (!low) this.boxes.push(b); const c = World.C;
     for (let i = Math.floor(b.x0 / c); i <= Math.floor(b.x1 / c); i++) for (let j = Math.floor(b.z0 / c); j <= Math.floor(b.z1 / c); j++) { const k = i * 4096 + j; let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); l.push(b); }
     return b;
   }

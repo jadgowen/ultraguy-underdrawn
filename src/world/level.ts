@@ -34,3 +34,4 @@ export * from './zones/radio';
 export * from './zones/parade';
 export * from './zones/more';
 import './crowds';
+export * from './clutter';
