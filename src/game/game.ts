@@ -116,6 +116,8 @@ export class Game {
   arrive(s: Spawn): void { const e = new Enemy(this, s); e.yaw = Math.atan2(this.player.b.x - s.x, this.player.b.z - s.z); this.enemies.push(e); this.fx.burst(e.head(), INK.ink, 50, { speed: 5, size: 0.09, floor: s.y }); this.audio.play('splash', 0.5, 0.7); e.wake(false); }
   token(e: Enemy): boolean { if (e.d.pair) return !this.enemies.some((o) => o.s.k === e.d.pair && o.state === 'attack' && o.move!.reach > 0 && o.t < o.move!.hit + 0.25); if (e.d.boss) return true; let n = 0, soon = false; for (const o of this.enemies) if (o !== e && o.state === 'attack') { n++; if (o.t < 0.35) soon = true; } if (e.s.k === 'member') return n < ((this.boss?.phase ?? 1) >= 2 ? 2 : 1); return !soon && n < (this.wears('badge') && !this.inBoss ? 1 : this.inBoss || this.reached < 4 ? 2 : 3); }
   persist(): void { writeSave(this.save); }
+  /** A different run: nothing comes across from the last one. */
+  load(s: Save): void { this.save = s; this.ended = false; this.stats.perfect = this.stats.hair = 0; for (const k in this.player.buffs) delete this.player.buffs[k]; this.player.ultra = 0; this.area = ''; this.hinted.clear(); this.guide.forget(); this.reset(true); }
 
   /** Everything drawn again as it was; him at the last lamp he sat by. */
   reset(place: boolean, who: Kind | '' = ''): void {

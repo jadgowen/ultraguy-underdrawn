@@ -114,3 +114,4 @@ menu { list-style: none; padding: 0; margin: 14px 0 0; max-width: 540px; } menu 
 .boss .lives { position: absolute; right: 2px; top: 6px; display: flex; gap: 9px; } .boss .lives i { width: 13px; height: 13px; transform: rotate(45deg); background: linear-gradient(135deg, #ff7a5c, #a81c10); border: 1px solid #ffcfb8; box-shadow: 0 0 8px #e2584a99; }
 
 .eb.inked { transform-origin: center; } .eb.inked .bar { height: 11px; width: 120%; margin-left: -10%; border: 1px solid #ffb84a; box-shadow: 0 0 10px #ff9a3088; }
+.books menu button { min-height: 78px; } .books menu button:last-child { min-height: 0; } .books menu button span { text-align: right; white-space: nowrap; }

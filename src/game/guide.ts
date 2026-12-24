@@ -23,6 +23,8 @@ export class Guide {
   get next(): Chapter | undefined { const d = this.g.save.downed, c = chapterOf(this.g.save.goal); return c && stateOf(c, d) === 'open' ? c : nextUp(d); }
   /** One of them's just gone down. It keeps until he's got a moment. */
   fell(k: Kind, wait: number): void { this.news = { k, t: wait }; if (this.g.save.goal === k) this.g.save.goal = ''; this.quiet(); }
+  /** Somebody else's trail altogether. */
+  forget(): void { this.news = null; this.quiet(); }
   quiet(): void { this.way = null; this.marks = []; this.t = 99; }
   /** Shows him. */
   ask(): void {

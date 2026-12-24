@@ -11,5 +11,14 @@ export function mend(o: Old): Save { const { gate, proof, first, ...k } = o; con
 /** Where the book was cut open for the fourteenth printing, and how much went in: anything past that's further on than it was. */
 const CUT: [number, number][] = [[910.7, 12], [955, 48], [1093, 12], [1393.2, 12], [1420, 48], [1592.5, 12], [1639.95, 48], [1773.5, 12], [1842.15, 48], [1952, 12], [2013.95, 48], [2122.5, 12], [2195.95, 48], [2298.8, 12], [2370.1, 48], [2463, 12], [2501.95, 48], [2636.5, 12], [2652.1, 48], [2841, 12], [2865.35, 48], [2991, 12], [3091.9, 48], [3181, 12], [3206.3, 48], [3356.5, 12], [3418.7, 48], [3510.2, 12], [3557.7, 48], [3704.7, 48], [3890.5, 12], [3940.7, 48], [4079.5, 12], [4091.95, 48], [4277.6, 12], [4323.7, 48], [4478.8, 12], [4528.1, 48], [4707.5, 12], [4754.1, 48], [4899.5, 12], [4960.1, 48]];
 export const moved = (z: number): number => z + CUT.reduce((a, [at, n]) => a + (z > at ? n : 0), 0);
-export function readSave(): Save | null { try { const r = localStorage.getItem(KEY); return r ? mend(JSON.parse(r) as Old) : null; } catch { return null; } }
-export function writeSave(s: Save): void { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: play on without */ } }
+/** Three books, and which one's open. The first is kept where there only used to be the one, so nobody's lost theirs. */
+export const SLOTS = 3;
+const BOOK = `${KEY}.book`, keyOf = (n: number): string => (n ? `${KEY}.${n + 1}` : KEY);
+let book: number | null = null;
+export function slot(): number { if (book === null) { try { const n = Number(localStorage.getItem(BOOK) ?? 0); book = Number.isInteger(n) && n >= 0 && n < SLOTS ? n : 0; } catch { book = 0; } } return book; }
+export function openSlot(n: number): void { book = n; try { localStorage.setItem(BOOK, String(n)); } catch { /* it'll open at the first one next time */ } }
+export function readSave(n = slot()): Save | null { try { const r = localStorage.getItem(keyOf(n)); return r ? mend(JSON.parse(r) as Old) : null; } catch { return null; } }
+export function writeSave(s: Save, n = slot()): void { try { localStorage.setItem(keyOf(n), JSON.stringify(s)); } catch { /* private window: play on without */ } }
+export function rubOut(n: number): void { try { localStorage.removeItem(keyOf(n)); } catch { /* nothing there anyway */ } }
+/** The one he was last in, or failing that any with something in it. */
+export function lastSlot(): number | null { for (const n of [slot(), ...Array(SLOTS).keys()]) if (readSave(n)) return n; return null; }
