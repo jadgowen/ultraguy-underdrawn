@@ -2,11 +2,12 @@ import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ARM, clasp, palm } from '../src/rig/clasp';
 import { CARRY, HERO } from '../src/rig/anims';
+import { FINISH } from '../src/game/finish';
 import { ARTS, FLOW, GRIPS, WEAPON_ORDER, WEAPONS } from '../src/game/moves';
 import { type Anim, BONES, N, quats, sampleAnim } from '../src/rig/pose';
 
 const two = WEAPON_ORDER.filter((w) => WEAPONS[w].grip === 'two'), f = new Float32Array(N);
-const all = (w: (typeof two)[number]): Anim[] => { const F = FLOW[w]; return [...Object.values(WEAPONS[w].moves).map((m) => m.anim), WEAPONS[w].charge, F.roll.anim, F.rise.anim, F.air.anim, F.air2.anim, ...ARTS[w].beats.flatMap((b) => (b.anim ? [b.anim] : [])), CARRY[w], HERO.brace, HERO.shove, HERO.plunge, HERO.crit, HERO.roll]; };
+const all = (w: (typeof two)[number]): Anim[] => { const F = FLOW[w]; return [...Object.values(WEAPONS[w].moves).map((m) => m.anim), WEAPONS[w].charge, F.roll.anim, F.rise.anim, F.air.anim, F.air2.anim, ...ARTS[w].beats.flatMap((b) => (b.anim ? [b.anim] : [])), CARRY[w], HERO.brace, HERO.shove, HERO.plunge, FINISH[w].anim, HERO.roll]; };
 describe('what his hands are doing', () => {
   it('keeps both of them on it, all the way through everything, without going through him or letting go', () => {
     for (const w of two) for (const [n, a] of all(w).entries()) for (let t = 0; t <= a.dur; t += 0.03) {

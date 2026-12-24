@@ -108,6 +108,8 @@ export const ARTS: Record<WeaponId, { name: string; text: string; dur: number; g
   fan: { name: 'A THOUSAND CRANES', text: 'Fourteen, at a time. They know who you mean.', dur: 1.25, beats: [{ t: 0.24, k: 'flock', dmg: 17, post: 9, anim: big('spin', 0.16, 0.4, 0.8) }, { t: 0.74, k: 'flock', dmg: 19, post: 10, anim: big('back', 0.1, 0.22, 0.6) }] },
   phone: { name: 'IT IS FOR YOU', text: 'Round, and round, and round your head; and then you put it down.', dur: 1.75, glide: 2, beats: [0, 1, 2, 3].map((i): Beat => ({ t: 0.18 + i * 0.22, k: 'cut', dmg: 24, post: 14, anim: big('spin', 0.02, 0.2, 0.4, 0) })).concat([{ t: 1.24, k: 'ring', dmg: 80, post: 60, anim: big('slam', 0.14, 0.26, 0.6) }]) },
 };
+/** When a press stops being a tap and starts being a hold. A thumb takes a tenth of a second over a tap, whatever's in the other hand. */
+export const holdAt = (m: HeroMove): number => Math.max(0.17, m.on[0] * 0.93);
 export const RULES = {
   hp: 100, stamina: 100, regen: 50, /** How long after he's finished doing something before he gets his breath: and after he's spent the lot. */ regenDelay: 0.6, winded: 1.25, run: 5.8, walk: 2.1, sprint: 8.4, sprintCost: 10, guardWalk: 3.1,
   /** How quickly he gets going, and stops: metres a second, every second. */ grip: 46, airGrip: 15, jump: 7.6, jumpCost: 9, /** A dodge this late slows everything else down for this long. */ hair: 0.2, slowFor: 0.6, slowTo: 0.22,
