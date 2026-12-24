@@ -47,8 +47,11 @@ export class Hud {
   /** And the other one. */
   mate(name: string | null, title?: string): void { this.q('.boss').classList.toggle('two', !!name); if (name) { this.q('.mate p').innerHTML = `${name}<span>${title ?? ''}</span>`; this.mateGhost = 1; } }
   /** How many more of him there are after this one. */
-  lives(n: number): void { this.q('.lives').innerHTML = '<i></i>'.repeat(Math.max(0, n)); if (n >= 0) this.bossGhost = 1; }
-  boss(name: string | null, title?: string): void { this.lives(0); this.bossE = name ? [name, title] : null; if (!name) this.mate(null); this.q('.boss').classList.toggle('on', !!name); if (name) { this.q('.boss p').innerHTML = `${name}<span>${title ?? ''}</span>`; this.bossGhost = 1; } }
+  lives(n: number): void { this.q('.lives').innerHTML = '<i></i>'.repeat(Math.max(0, n)); if (this.up > 1) this.bossGhost = 1; }
+  /** Seconds since he got up again: the bar goes right down before it fills. */ private up = 9; /** One of two has gone: which row, how long it has been empty, and what to put there after. */ private gone: { mate: boolean; t: number; then: () => void } | null = null;
+  again(): void { this.up = 0; }
+  fell(mate: boolean, then: () => void): void { this.gone = { mate, t: 0, then }; }
+  boss(name: string | null, title?: string): void { this.up = 9; this.gone = null; this.lives(0); this.bossE = name ? [name, title] : null; if (!name) this.mate(null); this.q('.boss').classList.toggle('on', !!name); if (name) { this.q('.boss p').innerHTML = `${name}<span>${title ?? ''}</span>`; this.bossGhost = 1; } }
   popup(at: THREE.Vector3, t: string, big: boolean): void { V.copy(at).project(this.cam!); if (V.z > 1) return; const e = el('pop' + (big ? ' big' : ''), t, this.root); e.style.left = `${(V.x * 0.5 + 0.5) * innerWidth + (Math.random() - 0.5) * 40}px`; e.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight - 40}px`; setTimeout(() => e.remove(), 800); }
   private cam: THREE.Camera | null = null;
   note(t: string): void { this.talk('A note, in his hand', [t]); }
@@ -70,7 +73,10 @@ export class Hud {
     const pr = this.q('.prompt'); const crit = g.playing && p.state === 'free' ? g.critTarget() : null; const u = !this.reading && g.playing ? (crit ? { label: crit.state === 'broken' ? 'Finish it' : 'From behind' } : g.use) : null; pr.classList.toggle('on', !!u); if (u) this.text(pr, `<kbd>${crit ? (i ? 'RB' : 'Click') : BIND.use[i]}</kbd>${u.label}`);
     const dot = this.q('.dot'); if (g.lock) { g.lock.head(V).project(g.cam); dot.style.display = V.z < 1 ? 'block' : 'none'; dot.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; dot.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; } else dot.style.display = 'none';
     let n = 0; for (const e of g.enemies as Enemy[]) { if (n >= this.ebs.length) break; if (!e.alive || e.d.boss || (e.showBar <= 0 && g.lock !== e) || e.dist() > 24) continue; V.set(e.b.x, e.root.position.y + e.d.h * 1.08 + 0.25, e.b.z).project(g.cam); if (V.z > 1) continue; const b = this.ebs[n++]; b.e.style.display = 'block'; b.e.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; b.e.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; b.f.style.transform = `scaleX(${Math.max(0, e.hp / e.maxHp)})`; b.p.style.width = `${Math.min(100, (e.post / e.maxPost) * 100)}%`; b.e.classList.toggle('inked', !!e.s.elite); } for (; n < this.ebs.length; n++) this.ebs[n].e.style.display = 'none';
-    if (g.mate) { const k = Math.max(0, g.mate.hp / g.mate.maxHp); this.mateGhost = Math.max(k, this.mateGhost - dt * 0.12); sc('.mate .fill', k); sc('.mate .ghost', this.mateGhost); this.q('.mate .post i').style.width = `${Math.min(100, (g.mate.post / g.mate.d.post) * 100)}%`; }
-    if (this.bossE && g.boss) { const k = Math.max(0, g.boss.hp / g.boss.maxHp); this.bossGhost = Math.max(k, this.bossGhost - dt * 0.12); sc('.boss .fill', k); sc('.boss .ghost', this.bossGhost); this.q('.boss .post i').style.width = `${Math.min(100, (g.boss.post / g.boss.d.post) * 100)}%`; }
+    if (this.gone && (this.gone.t += dt) > 1) this.gone.then(); this.up += dt;
+    if (this.bossE) { /* Nobody there, and his name's still up: he's just been beaten, and it ought to say so. */
+      const q = this.gone, row = (sel: string, e: Enemy | null, was: number): number => { const full = e ? Math.max(0, e.hp / e.maxHp) : 0, k = sel === '.boss' && e ? full * Math.max(0, Math.min(1, (this.up - 0.45) / 0.6)) : full, gh = k > 0 || this.up < 1.05 ? Math.max(k, was - dt * (this.up < 1.05 ? 1.6 : 0.12)) : Math.max(0, was - dt * 1.4); sc(`${sel} .fill`, k); sc(`${sel} .ghost`, gh); this.q(`${sel} .post i`).style.width = `${e ? Math.min(100, (e.post / e.d.post) * 100) : 0}%`; return gh; };
+      this.bossGhost = row('.boss', q && !q.mate ? null : g.boss, this.bossGhost); if (q || g.mate) this.mateGhost = row('.mate', !q ? g.mate : q.mate ? null : g.boss, this.mateGhost);
+    }
   }
 }
