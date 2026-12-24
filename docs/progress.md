@@ -31,7 +31,14 @@ For picking the work back up. Version 5 is the live game.
 - [x] Balance pass by bot over all eleven
 Testing note: `fake` keys don't count as held for any time; set `input.since` as well to make him sprint.
 
-## Version 14: room to breathe (live)
+## Version 15: you can tell who it is from the walk (live)
+- [x] Everybody gets about their own way between swings (`src/game/gaits.ts`, `tests/gaits.test.ts`): the Straightedge never goes diagonally, the Sitter only moves when you are not looking, the Hands only when you do, the Doubt is you in a mirror, the Conductor steps to the beat, the Christmas Special slides. Only Paste still just walks (and the two giants, who cannot)
+- [x] Thirteen more tricks, one boss each (`quirks.ts`): applause (voice), minutes (chair), retake (editor), dizzy (dad), swap (cut), isobars (weather), tail (dragon, jump it), fingers (hands), borrow (first: does everybody else's), transpose (proof), box (poser), warp (p2), snakes (house). The Lamp hops
+- [x] Strings with a shape of their own: the pips, going once going twice, the windmill, five snips, the ribbon
+- [x] The plain red spin is mostly only for people who stand there hitting them (`crowd`, `w: 0`)
+- [x] New floors: spokes, a box, rings in rings (`Shape` 4 to 6)
+
+## Version 14: room to breathe
 Asked for: no ambush on the way in, a way back to the front after a boss, longer picture areas, bosses less alike, doors spread out over more Underdrawing, and lamps picked off the map. No new picture areas.
 - **Arriving**: every first room is 12 m longer, and nobody's within 15 m of where a picture lets you out, 8 m on the way back out of one, or on top of a lamp (`SPACE` in `zones/more.ts`; tested in `tests/arrive.test.ts`).
 - **Longer** (`zones/more.ts`, `world/movers.ts`): 21 areas have an extra 48 m room in the middle, in seven layouts, each with something that drops, crosses or jets (`dropAt`, `crossAt`, `jetAt`), its own look, eight or so enemies, two things to find and a note. Old saves are moved along to match (`moved` in `save.ts`, `rev: 14`).
@@ -124,6 +131,8 @@ Asked for: slower stats, enemies that take some beating, more of them, better ta
 - [x] What each win opens, said out loud; footprints to follow (N); lights over open doors; a pool of ink back from every boss; Where to next
 
 ## Balance, as it stands (bot, at the level and kit a player would have)
+**After Version 15** (three to nine careful fights each, so rough): most were beaten every time. The closest, on their final numbers: the Weatherman 6 of 9, the First Draft 7 of 9, the Inbetween 4 of 6, the King 6 of 9, the Announcer 8 of 9. Mashing won nothing except one of three against House Rules and one of three (twice) against the Lamp. If the dragon goes soft again, it is because its big floor patterns do nothing to somebody already standing under it (`min` on sweep, swoop and inferno). House Rules and the Committee are still on the easy side for a careful bot.
+
 **After Version 14** (three to six careful fights each, so rough; mashing won none of its three against anybody): seven were beaten every time (the Straightedge, Number Eight, the Sitter, the Conductor, the Running Colour, the Clean Slate and the Telephone), and so were Here Be Dragons, Fully Posable, the Christmas Special, the Doubt, the Goldfish, the Supply Teacher and the Committee. Lamp 6 of 6 and the Final Cut 2 of 3 after easing; the Proofreader about 2 in 3; Player Two and UltraGuy, By Her 2 of 3; the Weatherman 3 of 6 (Version 13 on the same day: 2 of 6); Return to Sender 3 of 6 (Version 13: 2 of 6); the King of One Sheet 2 of 6 (Version 13: 3 of 6), given longer pauses since and not measured again. The rest weren't fought again. The table below is older.
 
 Wins out of ten, careful bot then button-masher. Ten fights each (Lamp: twenty), so give or take two.
