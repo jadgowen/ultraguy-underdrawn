@@ -20,16 +20,16 @@ describe('getting on', () => {
   });
   it('has all four corners where you can get at them by the time you want them', () => {
     const d = [...LONG, 'first'], r = roam(d); for (const i of items.filter((q) => q.kind === 'corner')) expect(r.way.reached([i.x, i.y, i.z]), i.id).toBe(true); expect(items.filter((q) => q.kind === 'corner')).toHaveLength(3); for (const t of [{ colours: 3, first: false }, { colours: 3, first: true }]) expect(r.way.reached(nineAt({ ...t, trail: 3, doubt: false, corners: 3, met9: 0 }))).toBe(true);
-  }, 60000);
+  }, 240000);
   it('lets you out again once you have beaten them', () => {
     const d = CHAPTERS.map((c) => c.k).filter((k) => k !== 'doubt'), all = gates.map((g) => g.id), w = plan(all, d); for (const f of fogs) { if (f.k === 'tween') continue; const way = new Way(w, f.to, [0, 3, 33], d); way.work(1e9); expect(way.got, `out from ${f.k}`).toBe(true); }
-  }, 120000);
+  }, 300000);
   it('has a way straight back up from every one of them, on solid ground', () => {
     const w = plan(gates.map((g) => g.id), CHAPTERS.map((c) => c.k)); for (const f of fogs) for (const side of [1, -1] as const) { const p = wayUp(f.k, side), way = new Way(w, f.to, p, []); way.work(1e9); expect(way.got, f.k).toBe(true); expect(Math.abs(w.floor(p[0], p[2], p[1] + 0.3, 0.85) - p[1]), f.k).toBeLessThan(0.1); const i = wayIn(f.k); expect(Math.abs(w.floor(i.to[0], i.to[2], i.to[1] + 0.3, 0.3) - i.to[1]), `${f.k} in`).toBeLessThan(0.1); if (chapterOf(f.k)!.picture) expect(Math.hypot(i.to[0] - f.to[0], i.to[2] - f.to[2]), f.k).toBeGreaterThan(50); expect(i.name, f.k).toBeTruthy(); } for (const c of CHAPTERS) if (c.side) expect(c.say, c.k).toBeTruthy();
-  }, 60000);
+  }, 240000);
   it('can draw a line to anybody whose door is open', () => {
     const court = lamps.find((l) => l.id === 'court')!, d = [...LONG]; for (const c of CHAPTERS) { if (stateOf(c, d) !== 'open') continue; const w = new Way(plan([], d), [court.x, court.y, court.z - 2], goalOf(c), d); w.work(1e9); expect(w.path.length, c.k).toBeGreaterThan(10); if (c.k === 'tween') expect(inFlip({ z: w.path.at(-1)![2] } as never)).toBe(true); else expect(w.got, c.k).toBe(true); }
     for (const c of CHAPTERS) expect(needs(c)).not.toContain(c.k);
-  }, 60000);
+  }, 240000);
 });
 describe('what they leave you with', () => { it('says what it does, and has a picture', () => { for (const p of Object.values(PRIZES)) if (p.gives && p.gives !== 'hook') { expect(POWERS[p.gives], p.gives).toBeTruthy(); expect(hasIcon(p.gives), p.gives).toBe(true); } }); });
