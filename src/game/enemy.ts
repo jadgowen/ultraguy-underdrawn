@@ -28,6 +28,7 @@ import { Entering, ENTRANCES, lurks } from './entrances';
 import { footing, HOP } from './paths';
 import { ENDINGS, Ending } from './endings';
 import { BACK } from './chalk';
+import { BOLTS, boltOf } from './bolts';
 import { IT } from './fridge';
 import { CONTINUE } from './arcade';
 import { PAID } from './mail';
@@ -53,6 +54,7 @@ export const LENT = ['#ffc21c', '#2f7dff', '#ff4a30'].map((c) => new THREE.Color
 /** Once somebody's seen you, or you've hit them: how much further they see, how long they'll look for you, how far they'll come, and how long being hit keeps them at it. */
 export const ANGER = { sight: 30, wider: 1.8, looks: 9, leash: 62, sore: 10, far: 95, mends: 0.22, /** They'll keep coming if it's no further round than this. */ round: 34 };
 /** The longest a boss will go without having a go at you, whatever he thinks he's waiting for. */ export const DAWDLE = 9;
+/** Has to get to you in a straight line, more or less. */ export const AIMED: ReadonlySet<string> = new Set(['nib', 'fan', 'shots', 'thread', 'pie', 'bubbles', 'letters', 'wave', 'launch', 'beam', 'rally']);
 const fastOf = (e: Enemy): number => (e.phase >= 2 ? PRESTO : 1);
 export class Enemy {
   readonly d: Def; readonly b: Body; yaw: number; hp: number; post = 0; state: State = 'idle'; t = 0;
@@ -156,7 +158,8 @@ export class Enemy {
   edge(): THREE.Vector3 { return this.tip(); }
   now(name: string): void { const m = this.d.moves.find((q) => q.name === name); if (m && this.alive) { this.chained = false; this.start(m); } }
   private pick(d: number): Move | null {
-    const ok = this.d.moves.filter((m) => m.w > 0 && d >= m.min && d <= m.max && (!m.only2 || this.phase >= 2) && (!m.only3 || this.phase >= 3) && (m.special !== 'mend' || this.g.gum.canMend(this)) && (m.special !== 'swap' || !!this.g.quirks.partner(this)) && (m.special !== 'drink' || (this.sips > 0 && this.hp < this.maxHp * 0.62)) && !(this.cds.get(m.name)! > 0)); if (!ok.length) return null; { const m = this.g.quirks.prefer(this, ok); if (m) return m; }
+    let sight: boolean | null = null; /* there's no point throwing it at the back of a wardrobe */ const clear = (): boolean => { const b = this.b, p = this.g.player.b; return (sight ??= !this.g.blocked(b.x, b.y + 1.3, b.z, p.x, p.y + 1, p.z)); };
+    const ok = this.d.moves.filter((m) => m.w > 0 && d >= m.min && d <= m.max && (!m.only2 || this.phase >= 2) && (!m.only3 || this.phase >= 3) && (m.special !== 'mend' || this.g.gum.canMend(this)) && (m.special !== 'swap' || !!this.g.quirks.partner(this)) && (m.special !== 'drink' || (this.sips > 0 && this.hp < this.maxHp * 0.62)) && !(this.cds.get(m.name)! > 0) && (this.d.boss || !m.special || !AIMED.has(m.special) || clear())); if (!ok.length) return null; { const m = this.g.quirks.prefer(this, ok); if (m) return m; }
     // caught drinking: something long
     let sum = 0; const wt = (m: Move) => m.w * (this.g.player.state === 'heal' && m.min >= 2 ? 3 : 1) * (this.move === m ? 0.4 : 1) * this.g.quirks.weigh(this, m); for (const m of ok) sum += wt(m); let r = Math.random() * sum; for (const m of ok) if ((r -= wt(m)) <= 0) return m; return ok[0];
   }
@@ -270,7 +273,7 @@ export class Enemy {
     if (m.special === 'shots') { this.shoot(m, [0], 19); g.after(0.26, () => this.alive && this.state === 'attack' && this.shoot(m, [0], 19)); g.after(0.52, () => this.alive && this.state === 'attack' && this.shoot(m, [0], 19)); }
     if (m.special === 'wave') g.wave(b.x + f.x * 2, b.y, b.z + f.z * 2, this.yaw, m.dmg, this);
     if (m.special === 'dash') g.redLine(this.leapFrom.x, this.leapFrom.z, b.x, b.z, b.y, 0.001, m.dmg, this);
-    if (m.special === 'thread') { const at = this.fig!.h.at('handL'); g.audio.swish(1.5); g.shot(at, Math.atan2(p.x - at.x, p.z - at.z), (p.y + 1 - at.y) / Math.max(1, this.dist()), 17, m.dmg, m.post, this, true); }
+    if (m.special === 'thread') { const at = this.fig!.h.at('handL'); BOLTS[boltOf(this.s.k)].say(g.audio); g.shot(at, Math.atan2(p.x - at.x, p.z - at.z), (p.y + 1 - at.y) / Math.max(1, this.dist()), 17, m.dmg, m.post, this, true); }
     if (m.special === 'ruled') { const rule = (a: number, dl: number) => g.after(dl, () => { if (!this.alive) return; const q = g.player.b, ox = Math.cos(a), oz = -Math.sin(a), n = 3; for (let i = -n; i <= n; i++) { const x = q.x + ox * i * 2.5, z = q.z + oz * i * 2.5; g.redLine(x - Math.sin(a) * 9, z - Math.cos(a) * 9, x + Math.sin(a) * 9, z + Math.cos(a) * 9, b.y, 1, m.dmg, this); } }); rule(this.yaw, 0); if (this.phase >= 2) rule(this.yaw + Math.PI / 2, 1.15); }
     if (m.special === 'pose') g.holdStill(m.dmg, this);
     if (m.special === 'frame') { const n = this.phase >= 2 ? 4 : 2; for (let i = 0; i < n; i++) g.after(i * 0.62, () => { if (this.alive) g.frameUp(g.player.b.x, b.y, g.player.b.z, 2.3, 1.05, m.dmg, this); }); }
@@ -328,7 +331,7 @@ export class Enemy {
     if (m.special === 'bolts') { const n = this.phase >= 3 ? 8 : this.s.k === 'first' ? 6 : 5, gap = this.s.k === 'first' ? 0.46 : 0.56; if (this.s.k !== 'first') g.quirks.rest(this, n * gap + 0.6); for (let i = 0; i < n; i++) g.after(i * gap, () => { if (!this.alive || this.state === 'broken') return; const q = g.player.b, lead = i % 3 === 2 ? 2.4 : 0, x = q.x + Math.sin(g.moveYaw) * lead * g.moveLen, z = q.z + Math.cos(g.moveYaw) * lead * g.moveLen; g.pool2(x, b.y, z, 1.7, 0.8, m.dmg, this); g.after(0.78, () => { if (!this.alive) return; let ax = x + (Math.random() - 0.5) * 3, az = z + (Math.random() - 0.5) * 3, ay = b.y + 9; for (let k = 5; k >= 0; k--) { const f = k / 6, nx = x + (Math.random() - 0.5) * 2 * f, nz = z + (Math.random() - 0.5) * 2 * f, ny = b.y + 9 * f; for (let s = 0; s < 7; s++) g.fx.mote(V.set(ax + ((nx - ax) * s) / 7, ay + ((ny - ay) * s) / 7, az + ((nz - az) * s) / 7).clone(), INK.red, 0.01, 0.11, 0.28); ax = nx; ay = ny; az = nz; } }); }); }
     if (m.special === 'cross') { const c = (dl: number) => g.after(dl, () => { if (!this.alive) return; const { x, z } = g.player.b, a = Math.random() * 1.2; for (const o of [0, Math.PI / 2]) g.redLine(x - Math.sin(a + o) * 9, z - Math.cos(a + o) * 9, x + Math.sin(a + o) * 9, z + Math.cos(a + o) * 9, b.y, 0.95, m.dmg, this); }); c(0); c(0.75); c(1.5); }
   }
-  private shoot(m: Move, spread: number[], v: number): void { const p = this.g.player.b, at = this.fig ? this.fig.h.at(this.fig.side === 'R' ? 'handL' : 'handR') : this.head(new THREE.Vector3()).setY(this.b.y + 1.4); const a = Math.atan2(p.x - at.x, p.z - at.z), d = Math.hypot(p.x - at.x, p.z - at.z); this.g.audio.play('chargeShot', 0.3, 1.4); for (const s of spread) this.g.shot(at, a + s, (p.y + 1 - at.y) / Math.max(1, d), v, m.dmg * this.bite, m.post, this); }
+  private shoot(m: Move, spread: number[], v: number): void { const p = this.g.player.b, at = this.fig ? this.fig.h.at(this.fig.side === 'R' ? 'handL' : 'handR') : this.head(new THREE.Vector3()).setY(this.b.y + 1.4); const a = Math.atan2(p.x - at.x, p.z - at.z), d = Math.hypot(p.x - at.x, p.z - at.z); BOLTS[boltOf(this.s.k)].say(this.g.audio); for (const s of spread) this.g.shot(at, a + s, (p.y + 1 - at.y) / Math.max(1, d), v, m.dmg * this.bite, m.post, this); }
   private reach(m: Move): void { const p = this.g.player, dx = p.b.x - this.b.x, dz = p.b.z - this.b.z; if (Math.hypot(dx, dz) - p.b.r > m.reach * (this.s.k === 'dad' && this.phase >= 2 ? 1.18 : 1) || p.b.y - this.b.y > (m.arc >= 80 && !p.b.grounded ? 0.8 * Math.sqrt(this.d.scale) : 1.9) || this.b.y - p.b.y > 1.9) return; if (Math.abs(wrap(Math.atan2(dx, dz) - this.yaw)) > (m.arc * Math.PI) / 180 && Math.hypot(dx, dz) > this.b.r + 0.5) return; this.deal(m, 1); }
   /** Once a swing: if you were out of the way when it got to you, the tail end of it doesn't get another go. */
   private deal(m: Move, k: number): void { if (this.connected) return; this.connected = true; const r = this.g.player.take(m.dmg * k * this.bite * this.g.hardDmg, m.post, this.b, { red: m.red, by: this, big: m.dmg >= 34 }); if (r === 'hit') { this.caught = true; if (m.special === 'grab') this.g.quirks.grabbed(this); } if (r === 'hit' && m.special === 'gulp') this.g.tank.gulped(); if ((r === 'hit' || r === 'blocked') && m.special === 'it' && !this.g.player.dead) this.g.fridge.tag(); }

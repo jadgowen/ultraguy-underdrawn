@@ -31,7 +31,7 @@ s('sunday', -19, 19, DEEP, 3, 3765.6, 3805); for (const [x0, x1, z0, z1] of [[-2
 pictures.push(
   { id: 'funnies', name: 'THE FUNNIES', at: [100.6, 3, 17], to: [0, 3, 3608], yaw: 0, hang: [99, 5.2, 17], face: Math.PI / 2, w: 2.5, h: 3.3, look: 'funnies', after: 'postmaster', label: 'Turn to the back page', text: 'A newspaper, pasted up. The front of it is all bad news. There is something on the back page that is trying very hard to get your attention.' },
   { id: 'funniesback', name: 'THE YARD BEHIND', at: [0, 3, 3604.4], to: [102.8, 3, 17], yaw: Math.PI / 2, hang: [0, 5.2, 3602.2], face: 0, w: 2.5, h: 3.3, look: 'funnies', label: 'Fold it up' });
-fogs.push({ k: 'punch', box: shut('fog19', -2.2, 2.2, 3, 8, 3764.4, 3765.2), at: [0, 3, 3714.6], to: [0, 3, 3769.4], yaw: 0 });
+fogs.push({ k: 'punch', box: shut('fog19', -2.2, 2.2, 3, 8, 3764.4, 3765.2), at: [0, 3, 3762.9], to: [0, 3, 3769.4], yaw: 0 });
 lamps.push({ id: 'monday', name: 'MONDAY', x: 4.6, y: 3, z: 3611 }, { id: 'thursday', name: 'THURSDAY', x: 6, y: 3, z: P(3, 3) }, { id: 'saturday', name: 'SATURDAY NIGHT', x: 5.4, y: 3, z: P(5, 13.6) });
 spawns.push(
   { k: 'extra', x: 2, y: 3, z: P(1, 8), yaw: 180, id: 'fu1' }, { k: 'extra', x: -3, y: 3, z: P(1, 9.4), yaw: 180, id: 'fu2' }, { k: 'balloon', x: -4, y: 3, z: P(2, 8), yaw: 180, id: 'fu3' }, { k: 'balloon', x: 3, y: 3, z: P(2, 6), yaw: 180, id: 'fu4' }, { k: 'extra', x: 0, y: 3, z: P(2, 12), yaw: 180, id: 'fu5' },

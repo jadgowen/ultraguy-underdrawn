@@ -25,7 +25,7 @@ export class Edge {
   /** Lights the paper there, in a bit. By nobody means by you. */
   light(x: number, y: number, z: number, r: number, wait: number, life: number, dmg: number, by: Enemy | null): void { if (Math.abs(this.g.world.floor(x, z, y + 0.4) - y) > 0.5) return; if (this.fires.length > 46) { this.out(this.fires[0]); this.fires.shift(); } this.fires.push({ x, y, z, r, t: 0, life, wait, dmg, by, tick: 0, m: null }); if (by) this.g.fx.disc(x, y, z, r, INK.orange, wait); }
   /** A line of it, going away from here. */
-  trail(x: number, y: number, z: number, yaw: number, from: number, n: number, gap: number, r: number, life: number, dmg: number, by: Enemy | null, wait = 0, each = 0.05): void { for (let i = 0; i < n; i++) { const d = from + i * gap; this.light(x + Math.sin(yaw) * d, y, z + Math.cos(yaw) * d, r, wait + i * each, life, dmg, by); } }
+  trail(x: number, y: number, z: number, yaw: number, from: number, n: number, gap: number, r: number, life: number, dmg: number, by: Enemy | null, wait = 0, each = 0.05): void { for (let i = 0; i < n; i++) { const d = from + i * gap; /* it doesn't burn through walls */ if (by && this.g.blocked(x, y + 0.9, z, x + Math.sin(yaw) * d, y + 0.9, z + Math.cos(yaw) * d)) break; this.light(x + Math.sin(yaw) * d, y, z + Math.cos(yaw) * d, r, wait + i * each, life, dmg, by); } }
   private burning(dt: number): void {
     const g = this.g, p = g.player; let hot = false; for (let i = this.fires.length - 1; i >= 0; i--) {
       const f = this.fires[i]; f.t += dt; if (f.t < f.wait) { if (f.by && !f.by.alive) this.fires.splice(i, 1); continue; } const t = f.t - f.wait, k = Math.min(1, t / 0.15, (f.life - t) / 0.7);
