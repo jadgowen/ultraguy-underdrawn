@@ -17,6 +17,7 @@ import { paint } from '../ui/studio';
 import { COATS, ITEMS } from './items';
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)); const V = new THREE.Vector3(), W = new THREE.Vector3();
+/** How quickly he goes through a door: it's a walk. */ const STROLL = 2.2;
 export type PState = 'free' | 'attack' | 'charge' | 'roll' | 'shoot' | 'heal' | 'hurt' | 'crit' | 'rest' | 'dead' | 'busy' | 'art' | 'item' | 'air' | 'plunge';
 export interface Stats { line: number; weight: number; edge: number; charge: number; press: number; stock: number; flourish: number; pigment: number }
 type Buf = 'attack' | 'heavy' | 'dodge' | 'shoot' | 'heal' | 'art' | 'item' | 'jump';
@@ -55,8 +56,16 @@ export class Player {
   refill(): void { this.hp = this.ghost = this.maxHp; this.stam = this.maxStam; this.flasks = this.maxFlasks; this.cells = this.maxCells; this.sealed = false; if (this.g.cuts) this.g.cuts.used = false; }
   put(x: number, y: number, z: number, yaw: number): void { this.g.cuts?.forget(); Object.assign(this.b, { x, y, z, vy: 0, grounded: true, lim: undefined }); this.yaw = yaw; this.smoothY = y; this.safeAt.set(x, y, z); this.pushV.set(0, 0, 0); this.vx = this.vz = 0; this.fell = false; }
   chest(out = new THREE.Vector3()): THREE.Vector3 { return out.set(this.b.x, this.smoothY + 1.15, this.b.z); }
-  private go(s: PState, dur = 0): void { this.state = s; this.t = 0; this.dur = dur; this.did = false; this.rig.flask.visible = false; }
+  private go(s: PState, dur = 0): void { this.stroll = null; this.state = s; this.t = 0; this.dur = dur; this.did = false; this.rig.flask.visible = false; }
   free(): void { this.go('free'); this.rig.h.stop(0.22); }
+  /** On his own two feet, to there, facing that way: and what's in the way of him, `door` short of it. */ private stroll: { x: number; z: number; yaw: number; door: number; n: number } | null = null;
+  walk(x: number, z: number, yaw: number, door: number, done: () => void): void { this.go('busy', 6); this.guarding = false; this.rig.h.stop(0.2); this.stroll = { x, z, yaw, door, n: 0 }; this.onDone = done; }
+  private strolling(dt: number): boolean {
+    const s = this.stroll!, g = this.g, b = this.b, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw), left = (s.x - b.x) * fx + (s.z - b.z) * fz; if (left < 0.06) return true; const on = Math.min(left, 1.3), a = Math.atan2(s.x - fx * (left - on) - b.x, s.z - fz * (left - on) - b.z), v = STROLL * Math.min(1, 0.35 + this.t * 2.2, 0.4 + left);
+    this.yaw += wrap(a - this.yaw) * Math.min(1, dt * 9); this.drive(dt, Math.sin(a) * v, Math.cos(a) * v, 26); this.rel = 0;
+    if (s.n === 0 && left < s.door + 1.15) { s.n = 1; this.rig.h.play(HERO.part, 0.18); g.audio.gust(0.8, 0.35, true); } if (s.n === 1 && left < s.door + 0.45) { s.n = 2; g.audio.play('whoosh', 0.45, 0.6); g.audio.leave('ball', 0.35); } if (s.n === 2 && left < s.door + 0.1) { s.n = 3; g.audio.play('splash', 0.35, 0.8); for (let i = 0; i < 3; i++) g.fx.burst(V.set(b.x, b.y + 0.4 + i * 0.6, b.z).clone(), i % 2 ? INK.ink : INK.paper, 9, { speed: 1.4, up: 0.3, size: 0.045, life: 0.9, grav: 4, floor: b.y }); }
+    if (s.n > 0 && this.rig.h.acting === HERO.part && this.rig.h.actT > 1.1) this.rig.h.stop(0.3); return false;
+  }
   act(anim: keyof typeof HERO, dur: number, done?: () => void, st: PState = 'busy'): void { this.go(st, dur); this.guarding = false; this.rig.h.play(HERO[anim] as never, 0.2); this.onDone = done ?? null; }
   push(yaw: number, v: number): void { this.pushV.set(Math.sin(yaw) * v, 0, Math.cos(yaw) * v); }
   private spend(n: number): boolean { if (this.stam <= 0) { this.g.hud.noStam(); return false; } if (this.g.wears('quarter') && Math.random() < 0.2) return true; this.stam = Math.max(-12, this.stam - n * 0.88 ** this.g.boon('coffee')); this.stamT = this.stam <= 0 ? RULES.winded : RULES.regenDelay; return true; }
@@ -177,7 +186,7 @@ export class Player {
         if (over) this.free(); break;
       }
       case 'hurt': if (over || (this.dur < 1 && this.t > 0.26 && this.buf?.a === 'dodge' && this.doBuf())) { if (this.state === 'hurt') this.free(); } break;
-      case 'busy': if (over) { const f = this.onDone; this.onDone = null; this.free(); f?.(); } break;
+      case 'busy': if (over || (this.stroll && this.strolling(dt))) { const f = this.onDone; this.onDone = null; this.free(); f?.(); } break;
       case 'rest': break;
       case 'dead': break;
     }

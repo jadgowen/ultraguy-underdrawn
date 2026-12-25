@@ -35,7 +35,8 @@ export class Hud {
   /** Four pips, and which of them it is. */ private pips: HTMLElement | null = null; private pip = 0; private pipT = 0;
   beat(one: boolean): void { const e = (this.pips ??= el('beat', '<i></i><i></i><i></i><i></i>', this.root)); this.pip = one ? 0 : (this.pip + 1) % 4; [...e.children].forEach((c, i) => (c.className = i === this.pip ? 'on' : '')); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); clearTimeout(this.pipT); this.pipT = window.setTimeout(() => e.classList.remove('go'), 1500); }
   say(t: string): void { this.once('.say', t); }
-  item(t: string, d: string): void { this.once('.item', `<h4>${t}</h4><p>${d}</p>`); }
+  /** What you've got, and what it's a picture of: the same one that's in the bag. */
+  item(t: string, d: string, ic?: string): void { this.once('.item', `${ic ? icon(ic) : ''}<div><h4>${t}</h4><p>${d}</p></div>`, ic ? 'pic' : ''); }
   /** Where there is to go. */
   news(t: string, l: { name: string; where: string; side?: boolean }[], brief = false): void { this.once('.news', `<h4>${t}</h4>${l.map((c) => `<div><b>${c.name}</b>${c.side ? '<i>if you like</i>' : ''}<p>${c.where}</p></div>`).join('')}${brief ? '' : `<small>${key('way')}follow the footprints</small>`}`, brief ? 'brief' : ''); }
   /** Something small, picked up. */

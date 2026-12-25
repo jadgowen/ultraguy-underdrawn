@@ -34,6 +34,8 @@ export const PRIZES: Partial<Record<Kind, Prize>> = {
   doubt: { banner: 'NO MORE DOUBT' },
   first: { banner: 'DRAFT FINISHED' },
 };
+/** What it's a picture of, when he holds it up. */
+export const prizeIcon = (z: Prize): string => (z.colour && !z.item && !z.weapon && !z.gives ? ({ YELLOW: 'yellow', BLUE: 'bluec', RED: 'redc' } as Record<string, string>)[z.colour[0]] : z.weapon ?? z.gives ?? (z.cells ? 'cells' : 'flask'));
 /** What you can do now that you couldn't, and who from. */
 export const POWERS: Record<string, [string, string]> = {
   eight: ['His Other Half', 'Get out of the way with nothing to spare, and Number Eight cuts for you.'], frame: ['The Missing Frame', 'Jump again, in the air.'],
