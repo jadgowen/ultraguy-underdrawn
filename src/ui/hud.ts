@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import type { Enemy } from '../game/enemy';
 import type { Game } from '../game/game';
+import { key } from '../core/pads';
 import { ARTS, GRIPS } from '../game/moves';
 import { Compass } from './compass';
 import { icon } from './icons';
 const el = (cls: string, html = '', p?: HTMLElement): HTMLElement => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; p?.append(e); return e; };
 const bar = (cls: string) => `<div class="bar ${cls}"><i class="ghost"></i><i class="fill"></i><i class="hatch"></i></div>`;
 const V = new THREE.Vector3();
-const BIND: Record<string, [string, string]> = { use: ['E', 'A'], heal: ['R', 'X'], shoot: ['F', 'LT'], art: ['G', 'Y'], swap: ['X', '→'], item: ['T', '↑'], next: ['Z', '←'], way: ['N', '↓'] };
 export class Hud {
   opts = { shake: 1, flash: 1, compass: 1 }; private readonly compass: Compass; isPale = false; private readonly root = document.getElementById('hud')!; private readonly q = <T extends HTMLElement>(s: string): T => this.root.querySelector<T>(s)!;
   private bossE: [string, string | undefined] | null = null; private bossGhost = 1; private readonly ebs: { e: HTMLElement; f: HTMLElement; p: HTMLElement }[] = []; private pages: string[] = []; private who = ''; reading = false; private readT = 0; private shown = 0; private readonly cache = new Map<HTMLElement, string>();
@@ -22,7 +22,7 @@ export class Hud {
   /** Black at the top, black at the bottom, and who it is. */
   meet(n: string, t: string): void { this.root.classList.toggle('cine', !!n); if (n) this.q('.meet').innerHTML = `<i></i><i></i><div><b>${n}</b><u></u><span>${t}</span></div>`; }
   banner(t: string, cls: string): void { this.once('.banner', t, cls); }
-  area(t: string, fresh = false): void { this.once('.area', `${t}${fresh ? `<small><kbd>${['M', 'L3'][this.pad]}</kbd>drawn on the map</small>` : ''}`); }
+  area(t: string, fresh = false): void { this.once('.area', `${t}${fresh ? `<small>${key('map')}drawn on the map</small>` : ''}`); }
   /** What a toy says, in what it says it in. */ private burst: HTMLElement | null = null; private burstT = 0;
   /** How many in a row. */ private tally: HTMLElement | null = null; private tallyT = 0;
   count(n: number): void { const e = (this.tally ??= el('streak', '', this.root)); e.innerHTML = `<b>${n}</b><i>IN A ROW</i>`; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); clearTimeout(this.tallyT); this.tallyT = window.setTimeout(() => e.classList.remove('go'), 2200); }
@@ -37,8 +37,7 @@ export class Hud {
   say(t: string): void { this.once('.say', t); }
   item(t: string, d: string): void { this.once('.item', `<h4>${t}</h4><p>${d}</p>`); }
   /** Where there is to go. */
-  news(t: string, l: { name: string; where: string; side?: boolean }[], brief = false): void { this.once('.news', `<h4>${t}</h4>${l.map((c) => `<div><b>${c.name}</b>${c.side ? '<i>if you like</i>' : ''}<p>${c.where}</p></div>`).join('')}${brief ? '' : `<small><kbd>${BIND.way[this.pad]}</kbd>follow the footprints</small>`}`, brief ? 'brief' : ''); }
-  private pad = 0;
+  news(t: string, l: { name: string; where: string; side?: boolean }[], brief = false): void { this.once('.news', `<h4>${t}</h4>${l.map((c) => `<div><b>${c.name}</b>${c.side ? '<i>if you like</i>' : ''}<p>${c.where}</p></div>`).join('')}${brief ? '' : `<small>${key('way')}follow the footprints</small>`}`, brief ? 'brief' : ''); }
   /** Something small, picked up. */
   got(id: string, name: string, n: number): void { const e = el('got', `${icon(id)}<span>${name}</span>${n > 1 ? `<b>${n}</b>` : ''}`, this.q('.gots')); setTimeout(() => e.remove(), 3600); }
   gain(n: number): void { this.once('.ink em', `+${n}`); this.q('.ink > *').className = 'go'; }
@@ -65,12 +64,12 @@ export class Hud {
   private leftWas = '';
   update(g: Game, dt: number): void {
     { const q = g.inBoss || g.margin || g.trial ? null : g.rooms.here, t = !q ? '' : q.n ? `<b>${q.n}</b> ${q.done ? 'about' : q.n === 1 ? 'left in here' : 'in here'}` : q.done ? 'quiet' : ''; if (t !== this.leftWas) { this.leftWas = t; const e = this.q('.left'); if (t) { e.innerHTML = t; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } e.classList.toggle('on', !!t); } }
-    this.cam = g.cam; const p = g.player, i = this.pad = g.input.pad ? 1 : 0; this.compass.update(g, dt, !!this.opts.compass); const sc = (s: string, k: number) => { this.q(s).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
-    this.q('.hp').style.width = `${p.maxHp * 2.7}px`; this.q('.stam').style.width = `${p.maxStam * 2.1}px`; sc('.hp .fill', p.hp / p.maxHp); sc('.hp .ghost', p.ghost / p.maxHp); sc('.stam .fill', p.stam / p.maxStam); sc('.ultra .fill', p.ultra); this.q('.ultra').classList.toggle('full', p.ultra >= 1); const many = g.save.weapons.length > 1; this.text(this.q('.wpn span'), icon(g.save.weapon)); this.text(this.q('.wpn p'), many || p.ultra >= 1 ? p.wp.name : ''); this.text(this.q('.wpn small'), `${many ? `${GRIPS[p.wp.grip].name.toLowerCase()} &nbsp;<kbd>${BIND.swap[i]}</kbd>change ` : ''}${p.ultra >= 1 ? `<kbd>${BIND.art[i]}</kbd>${ARTS[g.save.weapon].name.toLowerCase()}` : ''}`);
+    this.cam = g.cam; const p = g.player; this.compass.update(g, dt, !!this.opts.compass); const sc = (s: string, k: number) => { this.q(s).style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`; };
+    this.q('.hp').style.width = `${p.maxHp * 2.7}px`; this.q('.stam').style.width = `${p.maxStam * 2.1}px`; sc('.hp .fill', p.hp / p.maxHp); sc('.hp .ghost', p.ghost / p.maxHp); sc('.stam .fill', p.stam / p.maxStam); sc('.ultra .fill', p.ultra); this.q('.ultra').classList.toggle('full', p.ultra >= 1); const many = g.save.weapons.length > 1; this.text(this.q('.wpn span'), icon(g.save.weapon)); this.text(this.q('.wpn p'), many || p.ultra >= 1 ? p.wp.name : ''); this.text(this.q('.wpn small'), `${many ? `${GRIPS[p.wp.grip].name.toLowerCase()} &nbsp;${key('swap')}change ` : ''}${p.ultra >= 1 ? `${key('art')}${ARTS[g.save.weapon].name.toLowerCase()}` : ''}`);
     this.q('.tally').classList.toggle('on', !!g.margin); if (g.margin) this.text(this.q('.tally'), g.margin.tally);
-    this.text(this.q('.f b'), `${p.flasks}`); this.text(this.q('.c b'), `${p.cells}`); this.text(this.q('.f u'), BIND.heal[i]); this.text(this.q('.c u'), BIND.shoot[i]); this.q('.f').classList.toggle('none', !p.flasks); this.q('.c').classList.toggle('none', !p.cells || !p.armed); this.text(this.q('.ink span'), g.save.ink.toLocaleString('en'));
-    const id = g.save.quick, n0 = g.save.bag[id] ?? 0; this.text(this.q('.i span'), n0 ? icon(id) : ''); this.text(this.q('.i b'), n0 ? `${n0}` : ''); this.text(this.q('.i u'), BIND.item[i]); this.q('.i').classList.toggle('none', !n0); this.text(this.q('.buffs'), Object.entries(p.buffs).filter(([, t]) => t > 0).map(([k, t]) => `<span>${icon(k)}${Math.ceil(t)}</span>`).join(''));
-    const pr = this.q('.prompt'); const crit = g.playing && p.state === 'free' ? g.critTarget() : null; const u = !this.reading && g.playing ? (crit ? { label: crit.state === 'broken' ? 'Finish it' : 'From behind' } : g.use) : null; pr.classList.toggle('on', !!u); if (u) this.text(pr, `<kbd>${crit ? (i ? 'RB' : 'Click') : BIND.use[i]}</kbd>${u.label}`);
+    this.text(this.q('.f b'), `${p.flasks}`); this.text(this.q('.c b'), `${p.cells}`); this.text(this.q('.f u'), key('heal', 's')); this.text(this.q('.c u'), key('shoot', 's')); this.q('.f').classList.toggle('none', !p.flasks); this.q('.c').classList.toggle('none', !p.cells || !p.armed); this.text(this.q('.ink span'), g.save.ink.toLocaleString('en'));
+    const id = g.save.quick, n0 = g.save.bag[id] ?? 0; this.text(this.q('.i span'), n0 ? icon(id) : ''); this.text(this.q('.i b'), n0 ? `${n0}` : ''); this.text(this.q('.i u'), key('item', 's')); this.q('.i').classList.toggle('none', !n0); this.text(this.q('.buffs'), Object.entries(p.buffs).filter(([, t]) => t > 0).map(([k, t]) => `<span>${icon(k)}${Math.ceil(t)}</span>`).join(''));
+    const pr = this.q('.prompt'); const crit = g.playing && p.state === 'free' ? g.critTarget() : null; const u = !this.reading && g.playing ? (crit ? { label: crit.state === 'broken' ? 'Finish it' : 'From behind' } : g.use) : null; pr.classList.toggle('on', !!u); if (u) this.text(pr, `${key(crit ? 'cut' : 'use')}${u.label}`);
     const dot = this.q('.dot'); if (g.lock) { g.lock.head(V).project(g.cam); dot.style.display = V.z < 1 ? 'block' : 'none'; dot.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; dot.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; } else dot.style.display = 'none';
     let n = 0; for (const e of g.enemies as Enemy[]) { if (n >= this.ebs.length) break; if (!e.alive || e.d.boss || (e.showBar <= 0 && g.lock !== e) || e.dist() > 24) continue; V.set(e.b.x, e.root.position.y + e.d.h * 1.08 + 0.25, e.b.z).project(g.cam); if (V.z > 1) continue; const b = this.ebs[n++]; b.e.style.display = 'block'; b.e.style.left = `${(V.x * 0.5 + 0.5) * innerWidth}px`; b.e.style.top = `${(-V.y * 0.5 + 0.5) * innerHeight}px`; b.f.style.transform = `scaleX(${Math.max(0, e.hp / e.maxHp)})`; b.p.style.width = `${Math.min(100, (e.post / e.maxPost) * 100)}%`; b.e.classList.toggle('inked', !!e.s.elite); } for (; n < this.ebs.length; n++) this.ebs[n].e.style.display = 'none';
     if (this.gone && (this.gone.t += dt) > 1) this.gone.then(); this.up += dt;

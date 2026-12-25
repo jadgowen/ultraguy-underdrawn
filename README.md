@@ -10,7 +10,7 @@ npm run build    # typecheck + tests + static files in dist/
 npm run deploy   # build, then publish dist/ to the gh-pages branch (needs an origin remote on GitHub)
 ```
 
-Keyboard and mouse, or a pad in the usual layout (RB cut, RT heavy, LB guard, LT Ultra Gun, B dodge/run, X drink, R3 lock on, Y Ultra move, d-pad right to change weapon, d-pad up to use what's on top of the bag, left for the next thing, Back for the bag). On keys, I or B is the bag, T uses, Z is the next thing.
+Keyboard and mouse, or a pad in the usual layout (RB cut, RT heavy, LB guard, LT Ultra Gun, B dodge/run, X drink, R3 lock on, Y Ultra move, d-pad right to change weapon, d-pad up to use what's on top of the bag, left for the next thing, Back for the bag). Those are Xbox names: the game shows the ones on whatever pad you've plugged in (Xbox, PS5, PS4, Switch), or you can say which in Options. On keys, I or B is the bag, T uses, Z is the next thing.
 
 **The map** is M (L3 on a pad). It starts blank, and each place goes on when you've stood in it. "To another lamp", when you rest, opens the same map with a cursor: point at a lit lamp to go there, or at a door to turn to the page behind it. The compass along the top has the way to go, your nearest lamp and any ink you've spilt; it can be turned off in Options.
 
