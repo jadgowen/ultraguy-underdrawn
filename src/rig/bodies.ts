@@ -49,6 +49,11 @@ const SQ = new THREE.Quaternion(), SQ2 = new THREE.Quaternion();
 /** What's on the end of a cord gets there after the hand does, and goes on past it. */
 export function sway(w: Weapon, dt: number, on: { pull: number; ground: number; who: { x: number; y: number; z: number; r: number; h: number } | null; aim?: THREE.Vector3; lag?: number } = { pull: 0, ground: -1e4, who: null }): void { w.cord?.update(dt, on.pull, on.ground, on.who, on.aim, on.lag); const s = w.sway; if (!s) return; w.group.getWorldQuaternion(SQ); if (dt > 0.5) s.q.copy(SQ); const lag = s.q.angleTo(SQ); s.q.slerp(SQ, Math.min(1, dt * 15)); if (lag > 1.5) s.q.slerp(SQ, 1 - 1.5 / lag); s.g.quaternion.copy(SQ2.copy(SQ).invert().multiply(s.q)); s.len += (1 + Math.min(0.32, lag * 0.35) - s.len) * Math.min(1, dt * 12); s.g.scale.set(1, s.len, 1); }
 /** Where the cutting part of it is now. */
+/** The outsides of it, from the palm it's in: enough of them to know what it'd touch. */
+export function outsides(g: THREE.Group): THREE.Vector3[] {
+  const all: THREE.Vector3[] = [], m = new THREE.Matrix4(); const go = (o: THREE.Object3D, up: THREE.Matrix4): void => { o.updateMatrix(); const w = m.clone().multiplyMatrices(up, o.matrix), a = (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.attributes.position; if (a) for (let i = 0; i < a.count; i++) all.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(w)); for (const c of o.children) go(c, w); }; go(g, new THREE.Matrix4());
+  const lo = all.reduce((k, v) => Math.min(k, v.y), 1e9), hi = all.reduce((k, v) => Math.max(k, v.y), -1e9), N = 9, far = new Map<string, [number, THREE.Vector3]>(); for (const v of all) { const b = Math.min(N - 1, Math.floor(((v.y - lo) / (hi - lo + 1e-6)) * N)); for (const [k, d] of [['x', v.x], ['-x', -v.x], ['z', v.z], ['-z', -v.z], ['y', v.y], ['-y', -v.y]] as const) { const q = far.get(b + k); if (!q || d > q[0]) far.set(b + k, [d, v]); } } return [...new Set([...far.values()].map((q) => q[1]))];
+}
 export const edgeAt = (w: Weapon, v: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 => w.cord ? w.cord.at(v === w.tip ? 1 : 0.62, out) : (w.sway?.g ?? w.group).localToWorld(out.copy(v));
 /** A telephone's handset, on its cord. */
 function handset(h: Humanoid, side: 'L' | 'R', len: number, full: number, k: number, blk: InkMat, brass: InkMat, e: InkMat): Weapon {

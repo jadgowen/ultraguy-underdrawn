@@ -1,8 +1,9 @@
 // UltraGuy, down here: slower, heavier, and everything he does costs him.
 import { adds, loads, PER, WELLS, wells } from './scale';
 import * as THREE from 'three';
-import { edgeAt, makeHero, sway } from '../rig/bodies';
+import { edgeAt, makeHero, outsides, sway } from '../rig/bodies';
 import { CARRY, HERO } from '../rig/anims';
+import type { Bone } from '../rig/pose';
 import { Trail } from '../render/fx';
 import { INK } from '../render/ink';
 import { type Body, CLIMB } from '../world/collide';
@@ -50,7 +51,8 @@ export class Player {
   coat(id: string): void { paint(this.rig.h.mats, (COATS[id] ?? COATS.own).main); }
   /** Changes what's in his hand. */
   private inHand: WeaponId = 'edge'; get holding(): WeaponId { return this.inHand; }
-  wield(id: WeaponId): void { const w = this.rig.arms[id]; if (!w) return; this.inHand = id; this.rig.w.group.visible = false; this.rig.w = w; w.group.visible = true; for (const q of Object.values(this.rig.arms)) if (q.twin) q.twin.group.visible = q === w; this.wp = WEAPONS[id]; this.combo = 0; this.rig.h.gun(this.armed); this.rig.h.grip = this.wp.haft ?? 0; this.rig.h.setStance(CARRY[id], 0.14); }
+  wield(id: WeaponId): void { const w = this.rig.arms[id]; if (!w) return; this.inHand = id; this.rig.w.group.visible = false; this.rig.w = w; w.group.visible = true; for (const q of Object.values(this.rig.arms)) if (q.twin) q.twin.group.visible = q === w; this.wp = WEAPONS[id]; this.combo = 0; this.rig.h.gun(this.armed); this.rig.h.grip = this.wp.haft ?? 0; this.rig.h.setStance(CARRY[id], 0.14); let o = this.shapes.get(id); if (!o) this.shapes.set(id, (o = w.cord ? [] : [['handL', outsides(w.group)], ...(w.twin ? [['handR', outsides(w.twin.group)] as [Bone, THREE.Vector3[]]] : [])])); this.rig.h.held = o; this.rig.h.pair = !!w.twin; }
+  private readonly shapes = new Map<WeaponId, [Bone, THREE.Vector3[]][]>();
   /** Has he a hand for the gun? */
   get armed(): boolean { return this.wp.grip === 'gun'; }
   charge(n: number): void { if (this.dead) return; const was = this.ultra; this.ultra = Math.min(1, this.ultra + n * (1 + adds('flourish', this.g.save.stats.flourish)) * (this.g.wears('carbon') ? 1.5 : 1) * (this.g.wears('crystal') && this.g.inBoss ? 1.35 : 1) * (1 + this.g.boon('blue') * 0.35)); if (was < 1 && this.ultra >= 1) { this.g.audio.play('powerUp', 0.4, 1.3); this.g.fx.glint(this.chest(V), '#5ef0c8', 1.6); } }
@@ -233,7 +235,9 @@ export class Player {
   }
   private eyeT = 0; private eye: { x: number; y: number; z: number } | null = null;
   private draw(dt: number): void {
-    const h = this.rig.h; h.gripW = ['heal', 'item', 'rest', 'dead', 'busy'].includes(this.state) || (this.idling && this.last === 2) ? 0 : 1; if (this.guarding) h.setStance({ two: HERO.brace, gun: HERO.guard, pair: HERO.cross }[this.wp.grip], 0.07); else h.setStance(CARRY[this.inHand], 0.14); h.stanceW = this.guarding ? 1 : this.speed > 6 ? 0.45 : 0.75;
+    const h = this.rig.h; h.gripW = ['heal', 'item', 'rest', 'dead', 'busy'].includes(this.state) || (this.idling && this.last === 2) || /* too big to go on a shoulder with both hands on it, without going through his neck */ (this.inHand === 'compass' && this.state === 'free' && !this.guarding) ? 0 : 1; if (this.guarding) h.setStance({ two: HERO.brace, gun: HERO.guard, pair: HERO.cross }[this.wp.grip], 0.07); else h.setStance(CARRY[this.inHand], 0.14); h.stanceW = this.guarding ? 1 : this.speed > 6 ? 0.45 : 0.75; h.armW = 0.92;
+    // it's only meant to go in the floor when he's hitting something, or rolling over it
+    h.floor = this.smoothY; h.clearW = ['attack', 'charge', 'art', 'plunge', 'crit', 'roll', 'dead'].includes(this.state) || h.acting === HERO.landing ? 0 : 1;
     this.gaze(dt); h.root.position.set(this.b.x, this.smoothY, this.b.z); h.root.rotation.y = this.yaw; h.update(dt, { speed: this.speed, rel: this.rel, run: 6, legs: this.legs }); this.stepT += this.speed * dt; if (this.stepT > (this.sprinting ? 2.3 : 1.75)) { this.stepT = 0; this.foot = -this.foot; const g = this.g, on = g.floor(this.b), sx = this.b.x - Math.cos(this.yaw) * 0.15 * this.foot, sz = this.b.z + Math.sin(this.yaw) * 0.15 * this.foot; g.audio.step(this.quiet ? 0.4 : this.sprinting ? 1.4 : 1, on);
       if (on === 'wet') { this.soaked = 9; g.fx.burst(V.set(sx, this.b.y + 0.05, sz), INK.blue, this.sprinting ? 9 : 4, { speed: 1.3, up: 2.2, size: 0.03, life: 0.4 }); } else if (this.soaked > 0) { g.fx.print(sx, this.b.y, sz, this.yaw, INK.blue, 0.045 * this.soaked--); } else if (on === 'grit') g.fx.print(sx, this.b.y, sz, this.yaw, INK.ink, 0.22);
       if (this.sprinting && on !== 'wet') g.fx.burst(V.set(sx, this.b.y + 0.05, sz), INK.paper, 3, { speed: 0.9, up: 0.9, size: 0.024, life: 0.45, grav: 3 }); }

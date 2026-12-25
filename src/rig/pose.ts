@@ -61,9 +61,9 @@ export function standY(q: Quaternion[]): number {
 export type Ease = 'lin' | 'in' | 'out' | 'io' | 'snap';
 const EASE: Record<Ease, (x: number) => number> = { lin: (x) => x, in: (x) => x * x, out: (x) => 1 - (1 - x) ** 2, io: (x) => x * x * (3 - 2 * x), snap: (x) => 1 - (1 - x) ** 4 };
 export interface Key { t: number; p: Pose; e?: Ease }
-export interface Anim { dur: number; keys: { t: number; f: Flat; e: Ease }[]; upper?: boolean; loop?: boolean }
+export interface Anim { dur: number; keys: { t: number; f: Flat; e: Ease }[]; upper?: boolean; loop?: boolean; /** The arm with the weapon in it stays how it was. */ still?: boolean }
 /** Builds an animation: every key only says what changed since the one before. */
-export function anim(base: Pose, dur: number, keys: Key[], o: { upper?: boolean; loop?: boolean } = {}): Anim {
+export function anim(base: Pose, dur: number, keys: Key[], o: { upper?: boolean; loop?: boolean; still?: boolean } = {}): Anim {
   let f = flat(base); const out = [];
   for (const key of keys) { f = flat(key.p, f); out.push({ t: key.t, f, e: key.e ?? 'io' }); }
   return { dur, keys: out, ...o };
