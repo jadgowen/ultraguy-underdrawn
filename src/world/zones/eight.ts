@@ -5,7 +5,7 @@ inZone({ id: 'eight', x0: -34, x1: 34, z0: 1140, z1: 1248 });
 export const inEight = (b: { z: number }): boolean => b.z > 1136 && b.z < 1302;
 export const RING = { x: 0, y: 3, z: 1222, r: 15 };
 ground(-7, 7, 0, 1146, 1178); s('stone', -9, -7, DEEP, 9, 1144, 1180); s('stone', 7, 9, DEEP, 9, 1144, 1180); s('stone', -9, 9, DEEP, 11, 1144, 1146); s('stone', -9, -2.5, DEEP, 9, 1178, 1191); s('stone', 2.5, 9, DEEP, 9, 1178, 1191);
-ground(-2.5, 2.5, 0, 1178, 1186); for (let i = 0; i < 10; i++) s('stone', -2.5, 2.5, DEEP, 0.3 * (i + 1), 1186 + i * 0.6, 1186.6 + i * 0.6);
+ground(-2.5, 2.5, 0, 1178, 1186); for (let i = 0; i < 10; i++) s('stone', -2.5, 2.5, DEEP, 0.3 * (i + 1), 1186 + i * 0.6, 1186.6 + i * 0.6, { hop: true });
 ground(-9, 9, 3, 1192, 1204); s('stone', -11, -9, DEEP, 12, 1190, 1205); s('stone', 9, 11, DEEP, 12, 1190, 1205);
 s('stone', -11, -2.2, DEEP, 14, 1204, 1205); s('stone', 2.2, 11, DEEP, 14, 1204, 1205); s('stone', -2.2, 2.2, 8.4, 14, 1204, 1205); ground(-2.2, 2.2, 3, 1204, 1205);
 s('page', -26, 26, DEEP, 3, 1205, 1248); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, x = Math.sin(a) * (RING.r + 2.2), z = RING.z + Math.cos(a) * (RING.r + 2.2); if (z < 1209 && Math.abs(x) < 4) continue; s('none', x - 2.1, x + 2.1, 3, 11, z - 2.1, z + 2.1, { cam: false }); }

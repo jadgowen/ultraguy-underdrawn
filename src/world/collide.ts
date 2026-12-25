@@ -28,6 +28,8 @@ export class World {
   /** Moves a body sideways, sliding along what it meets. */
   slide(b: Body, dx: number, dz: number): boolean {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (b.r * 0.6))); let hit = false;
+    // over some steps: he could come down on that one and set off again, so he's as good as set off from there
+    if (b.lim !== undefined) for (const k of this.near(b.x, b.z)) if (k.hop && !k.off && k.y1 + CLIMB > b.lim && k.y1 <= b.y + STEP && b.x >= k.x0 && b.x <= k.x1 && b.z >= k.z0 && b.z <= k.z1) b.lim = k.y1 + CLIMB;
     for (let i = 0; i < n; i++) {
       b.x += dx / n; b.z += dz / n;
       for (let pass = 0; pass < 2; pass++) for (const [ox, oz] of [[0, 0], [b.r, 0], [-b.r, 0], [0, b.r], [0, -b.r]]) for (const k of this.near(b.x + ox, b.z + oz)) {

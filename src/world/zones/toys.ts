@@ -34,7 +34,7 @@ const PAINT: Mat[] = ['red', 'cobalt', 'yell', 'green'];
 const block = (x: number, z: number, y: number, k: number, c: number, t: string) => { blocks.push({ x, y, z, s: k, m: PAINT[c % 4], t }); s(PAINT[c % 4], x - k / 2, x + k / 2, y, y + k, z - k / 2, z + k / 2); };
 
 s('wood', -10, 10, 2.2, 3, 2196, 2226); s('wood', -13, 13, DEEP, 13, 2195, 2196); for (const k of [-1, 1]) s('wood', Math.min(k * 10, k * 11), Math.max(k * 10, k * 11), DEEP, 13, 2196, 2226); s('wood', -13, 13, 12.6, 13.4, 2195, 2226);
-for (let i = 0; i < 6; i++) { const z = 2226 + i * 1.4; s(PAINT[i % 4], -3, 3, 2 + (i + 1) * 0.5 - 1.1, 3 + (i + 1) * 0.5, z, z + 1.4); s(PAINT[(i + 2) % 4], -3, 3, 2 + (6 - i) * 0.5 - 1.1, 3 + (6 - i) * 0.5, z + 11.6, z + 13); } s('yell', -3, 3, 5, 6, 2234.4, 2237.6);
+for (let i = 0; i < 6; i++) { const z = 2226 + i * 1.4; s(PAINT[i % 4], -3, 3, 2 + (i + 1) * 0.5 - 1.1, 3 + (i + 1) * 0.5, z, z + 1.4, { hop: true }); s(PAINT[(i + 2) % 4], -3, 3, 2 + (6 - i) * 0.5 - 1.1, 3 + (6 - i) * 0.5, z + 11.6, z + 13, { hop: true }); } s('yell', -3, 3, 5, 6, 2234.4, 2237.6);
 s('rug', -18, 18, 2.2, 3, 2246, 2278);
 block(-7, 2258, 3, 2, 0, 'U'); block(-7, 2260.1, 3, 2, 1, 'L'); block(-6.6, 2259, 5, 1.8, 2, 'T'); block(7.4, 2266.4, 3, 2, 3, 'R'); block(5.3, 2267, 3, 2, 2, 'A'); block(-15.4, 2249.4, 3, 2.2, 1, 'G'); block(15.6, 2275, 3, 2.2, 0, 'U'); block(15.8, 2250, 3, 1.8, 3, 'Y'); block(-15.6, 2274.6, 3, 2, 2, '?');
 stairsZ(-RUN.w, RUN.w, RUN.z0, RUN.z1, RUN.y0, RUN.y1, 18, 'wood'); for (const k of [-1, 1]) s('red', Math.min(k * 4, k * 4.4), Math.max(k * 4, k * 4.4), 2, 3.9, 2326, 2332), s('cobalt', Math.min(k * 4, k * 4.4), Math.max(k * 4, k * 4.4), 4, 5.9, 2332, 2338), s('yell', Math.min(k * 4, k * 4.4), Math.max(k * 4, k * 4.4), 6, 9.6, 2338, 2344);

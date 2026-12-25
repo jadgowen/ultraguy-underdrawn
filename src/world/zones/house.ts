@@ -9,7 +9,7 @@ inZone({ id: 'hall', x0: 8.2, x1: 23, z0: -12.6, z1: 11 }); zones.unshift(zones.
 s('walnut', 7, 9, DEEP, 0, -5.4, -2.2); s('walnut', 9, 21.4, DEEP, 0, -7.4, 9.6); s('walnut', 9, 11.7, DEEP, 0, -13.4, -7.4);
 s('paper', 21.4, 22, DEEP, HIGH_UP, -8, 10.2); s('paper', 9, 22, DEEP, HIGH_UP, 9.6, 10.2); s('paper', 11.7, 22, DEEP, HIGH_UP, -8, -7.4); s('paper', 11.7, 12, DEEP, HIGH_UP, -14, -8); s('paper', 9, 9.05, 0, HIGH_UP, -12, -5.4); s('paper', 9, 9.05, 0, HIGH_UP, -2.2, 9.6); s('paper', 9, 9.05, 3.7, HIGH_UP, -5.4, -2.2); s('none', 9, 22, HIGH_UP, 20, -13.4, 10.2);
 // the stairs that go up to where there isn't anything
-for (let i = 0; i < 9; i++) s('walnut', 15.2 + i * 0.62, 15.2 + (i + 1) * 0.62, 0, 0.3 * (i + 1), 7.4, 9.6); 
+for (let i = 0; i < 9; i++) s('walnut', 15.2 + i * 0.62, 15.2 + (i + 1) * 0.62, 0, 0.3 * (i + 1), 7.4, 9.6, { hop: true }); 
 inZone({ id: 'house', x0: -9, x1: 12, z0: -95, z1: -12.6 });
 const X0 = -8.4, X1 = 11.6;
 const room = (z0: number, z1: number, floor: Mat, wall: Mat, y = 0): void => { s(floor, X0, X1, DEEP, y, z0, z1); s(wall, -9, X0, DEEP, y + HIGH_UP, z0, z1); s(wall, X1, 12, DEEP, y + HIGH_UP, z0, z1); s('none', -9, 12, y + HIGH_UP, 20, z0, z1); };

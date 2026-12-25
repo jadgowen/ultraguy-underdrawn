@@ -32,7 +32,8 @@ export const inZone = (z: Zone): void => { zone = z.id; zones.push(z); };
 export const s = (m: Mat, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, o: Partial<Solid> = {}): Solid => { const b: Solid = { m, x0, x1, y0, y1, z0, z1, zone, ...o }; solids.push(b); return b; };
 export const DEEP = -16;
 export const ground = (x0: number, x1: number, y: number, z0: number, z1: number): Solid => s('flag', x0, x1, DEEP, y, z0, z1);
-export function stairsZ(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, n: number, m: Mat = 'stone'): void { const d = (z1 - z0) / n, h = (y1 - y0) / n; for (let i = 0; i < n; i++) s(m, x0, x1, DEEP, y0 + h * (i + 1), Math.min(z0 + d * i, z0 + d * (i + 1)), Math.max(z0 + d * i, z0 + d * (i + 1))); }
-export function stairsX(z0: number, z1: number, x0: number, x1: number, y0: number, y1: number, n: number, m: Mat = 'stone'): void { const d = (x1 - x0) / n, h = (y1 - y0) / n; for (let i = 0; i < n; i++) s(m, Math.min(x0 + d * i, x0 + d * (i + 1)), Math.max(x0 + d * i, x0 + d * (i + 1)), DEEP, y0 + h * (i + 1), z0, z1); }
+/** Steps can be walked up, so they can be jumped up on: you couldn't get anywhere by it that you couldn't get to anyway. */
+export function stairsZ(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, n: number, m: Mat = 'stone'): void { const d = (z1 - z0) / n, h = (y1 - y0) / n; for (let i = 0; i < n; i++) s(m, x0, x1, DEEP, y0 + h * (i + 1), Math.min(z0 + d * i, z0 + d * (i + 1)), Math.max(z0 + d * i, z0 + d * (i + 1)), { hop: true }); }
+export function stairsX(z0: number, z1: number, x0: number, x1: number, y0: number, y1: number, n: number, m: Mat = 'stone'): void { const d = (x1 - x0) / n, h = (y1 - y0) / n; for (let i = 0; i < n; i++) s(m, Math.min(x0 + d * i, x0 + d * (i + 1)), Math.max(x0 + d * i, x0 + d * (i + 1)), DEEP, y0 + h * (i + 1), z0, z1, { hop: true }); }
 /** A way that's shut, not a thing that's drawn: the box alone. */
 export const shut = (id: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Solid => ({ m: 'none', id, x0, x1, y0, y1, z0, z1 });
