@@ -24,6 +24,7 @@ import { makeValve } from '../rig/wireless';
 import { makeBlimp } from '../rig/march';
 import { draftSet } from '../rig/anims';
 import { Leaving, wayOf } from './leaving';
+import { ENDINGS, Ending } from './endings';
 import { BACK } from './chalk';
 import { IT } from './fridge';
 import { CONTINUE } from './arcade';
@@ -125,10 +126,10 @@ export class Enemy {
   /** Up off the ground. The big ones don't go as far. */ hop(v: number): void { if (this.d.giant || this.d.fixed) return; this.b.vy = v * (this.d.boss ? 0.6 : 1); this.b.grounded = false; }
   /** Flat; and then not. */ squash(n: number): void { if (!this.d.giant) this.flatK = Math.min(0.75, n * 0.08); }
   private phaseTwo(): void { this.phase++; this.bleed = 0; this.post = 0; this.move = null; this.set2('roar'); this.fig?.h.play(ROAR[this.fig.side], 0.2); if (this.fig?.second) this.fig.second.group.visible = true; this.g.phaseTwo(this); }
-  /** On his way off the page. */ leaving: Leaving | null = null;
-  /** Gone, and not just fallen over. The big names still do it their own way. */
+  /** On his way off the page. */ leaving: Leaving | Ending | null = null;
+  /** Gone, and not just fallen over. The big names each do it their own way (see endings.ts). */
   private leave(from: { x: number; z: number }, o: { crit?: boolean; shot?: boolean }): void {
-    if (this.d.boss || this.d.giant) return; const down = this.state === 'impaled' || this.wasDown, by = this.g.player.holding, w = Leaving.force ?? wayOf(this.s.k, { burning: this.burn > 0, shot: !!o.shot, crit: down, by }); this.leaving = new Leaving(this.g, this, w, from, w === 'run' && by === 'brush' && !o.shot ? (Math.random() < 0.5 ? INK.blue : INK.orange) : undefined);
+    if (ENDINGS[this.s.k]) { this.leaving = new Ending(this.g, this, from); this.kx = this.kz = 0; return; } if (this.d.giant) { const g = this.g, cat = this.s.k === 'monday'; for (let i = 0; i < (cat ? 5 : 1); i++) g.after(1.8 + i * 1.7, () => { if (!cat) { for (let k = 0; k < 16; k++) g.audio.tone(210 - k * 9, 90 - k * 3, 0.13, 0.14, 'sawtooth', k * 0.11 + (k % 3) * 0.02); return; } for (let k = 0; k < 14; k++) g.audio.tone(46, 34, 0.06, 0.3, 'triangle', k * 0.06); const h = this.head(V); for (let k = 0; k < 3; k++) g.fx.mote(h.clone(), INK.paper, 0.9 + k * 0.3, 0.1, 2.2); }); return; } if (this.d.boss || this.d.giant) return; const down = this.state === 'impaled' || this.wasDown, by = this.g.player.holding, w = Leaving.force ?? wayOf(this.s.k, { burning: this.burn > 0, shot: !!o.shot, crit: down, by }); this.leaving = new Leaving(this.g, this, w, from, w === 'run' && by === 'brush' && !o.shot ? (Math.random() < 0.5 ? INK.blue : INK.orange) : undefined);
     if (this.fig) { this.fig.h.setFade(0); if (!down) { const s = draftSet(this.fig.side); this.fig.h.play({ rub: s.dither, run: s.buckle, ball: s.curl, burn: s.buckle, thin: s.drift }[w], 0.05, w === 'burn' ? 0.7 : w === 'run' ? 0.62 : 1); } } const a = Math.atan2(this.b.x - from.x, this.b.z - from.z), k = down ? 0 : w === 'rub' ? 2.4 : 4.2; this.kx = Math.sin(a) * k; this.kz = Math.cos(a) * k;
   }
   private wasDown = false;
@@ -331,7 +332,7 @@ export class Enemy {
   stage(dt: number): void { this.t += this.state === 'roar' ? 0 : dt; this.speed = 0; this.draw(dt); }
   entrance(): void { if (this.fig) { this.fig.h.play(ROAR[this.fig.side], 0.3, 0.62); } this.g.audio.play('quake', 0.8, 0.8); }
   private draw(dt: number): void {
-    const near = this.dist() < 75; if (this.cut && this.state !== 'attack') this.cut = false; this.root.visible = near && this.gone < 1 && !this.cut; if (!near) return; const f = this.flash * this.flash; if (this.washT > 0) this.washT -= dt; if (this.flatK > 0) { this.flatK *= Math.exp(-dt * 4.5); if (this.flatK < 0.01) this.flatK = 0; const S = this.d.scale * (this.s.elite ? 1.18 : 1), q = this.flatK; this.root.scale.set(S * (1 + q * 0.5), S * (1 - q), S * (1 + q * 0.5)); }
+    const near = this.dist() < 75; if (this.cut && this.state !== 'attack') this.cut = false; this.root.visible = near && this.gone < 1 && !this.cut && !this.leaving?.hid; if (!near) return; const f = this.flash * this.flash; if (this.washT > 0) this.washT -= dt; if (this.flatK > 0) { this.flatK *= Math.exp(-dt * 4.5); if (this.flatK < 0.01) this.flatK = 0; const S = this.d.scale * (this.s.elite ? 1.18 : 1), q = this.flatK; this.root.scale.set(S * (1 + q * 0.5), S * (1 - q), S * (1 + q * 0.5)); }
     if (this.blot && 'lid' in this.blot) { const { body, lid, mat, bait } = this.blot, m = this.move, tm = performance.now() / 1000; let o = 0; if (this.state === 'attack' && m) o = this.t < m.wind ? 0.25 + 0.9 * Math.min(1, this.t / m.wind) : this.t < m.hit ? 1.25 : this.t < m.hit + 0.1 ? 0 : 0.2; else if (this.state === 'chase') o = 0.35 + 0.25 * Math.sin(tm * 11); else if (this.state === 'broken' || this.state === 'dead') o = 2.2; else if (this.state === 'hurt') o = 0.9; lid.rotation.x += (-o - lid.rotation.x) * Math.min(1, dt * 22); body.position.y = this.state === 'chase' ? Math.abs(Math.sin(tm * 9)) * 0.16 : 0; bait.visible = this.state === 'idle'; bait.rotation.y = tm * 1.6; bait.position.y = 0.98 + Math.sin(tm * 2) * 0.07; mat.u.uFlash.value.setScalar(f * 0.8); return; }
     if (this.blot && 'pose' in this.blot) { const m = this.move; this.hum += dt; this.blot.pose({ state: this.state, t: this.t, wind: m?.wind ?? 1, hit: m?.hit ?? 1, tm: this.hum + this.s.x, dt, move: m?.name, speed: this.speed, rel: wrap(Math.atan2(this.g.player.b.x - this.b.x, this.g.player.b.z - this.b.z) - this.yaw) } as Pose); for (const q of 'mats' in this.blot ? (this.blot as Beast).mats : [this.blot.mat]) q.u.uFlash.value.setScalar(f * 0.8); return; }
     if (this.fig?.tick && this.s.k === 'editor') { const v = !this.alive ? 0 : this.state === 'attack' && this.move && this.t < this.move.hit ? -7 : 2.2; for (const c of this.fig.tick.children) c.rotation.z += dt * v; } else if (this.fig?.tick) this.fig.tick.rotation.z = Math.sin(this.g.tune.beat * Math.PI) * (this.alive ? 0.62 : 0.1);

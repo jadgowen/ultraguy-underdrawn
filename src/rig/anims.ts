@@ -106,7 +106,7 @@ export const CARRY = {
 };
 /** The drafts carry in their right hand; the First Draft (UltraGuy's own body) in his left. `S` writes a swing for either. */
 export type Side = 'L' | 'R';
-const mir = (p: Pose, s: Side): Pose => {
+export const mir = (p: Pose, s: Side): Pose => {
   if (s === 'R') return p; const f = (v?: readonly [number, number, number]) => v && ([v[0], -v[1], -v[2]] as const);
   return Object.fromEntries(Object.entries({ hips: f(p.hips), spine: f(p.spine), head: f(p.head), armL: p.armR, elbL: p.elbR, hndL: p.hndR, armR: p.armL, elbR: p.elbL, hndR: p.hndL, legL: p.legR, legR: p.legL, kneeL: p.kneeR, kneeR: p.kneeL, y: p.y, roll: p.roll }).filter((e) => e[1] !== undefined)) as Pose;
 };

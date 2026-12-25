@@ -33,7 +33,7 @@ const BANDS = 5, R = 0.3;
 
 export class Leaving {
   /** For looking at one of them on purpose. */ static force: Way | null = null;
-  t = 0; done = false; private readonly mats: InkMat[] = []; private readonly odd: THREE.Object3D[] = []; private readonly meshes: THREE.Mesh[] = []; private readonly ax = new THREE.Vector2(1, 0); private readonly h: number; private readonly w: number; private readonly seed = Math.random() * 40; private readonly ink: THREE.Color;
+  t = 0; done = false; readonly hid = false; private readonly mats: InkMat[] = []; private readonly odd: THREE.Object3D[] = []; private readonly meshes: THREE.Mesh[] = []; private readonly ax = new THREE.Vector2(1, 0); private readonly h: number; private readonly w: number; private readonly seed = Math.random() * 40; private readonly ink: THREE.Color;
   private tool: THREE.Mesh | null = null; private band = -1; private poolT = 0; private vy = 0; private y = 0; private roll = 0; private rv = 0; private off = 0; private lit = true; private n = 0; private readonly go = new THREE.Vector2();
   constructor(private readonly g: Game, private readonly e: Enemy, readonly way: Way, from: { x: number; z: number }, color?: THREE.Color) {
     this.h = Math.max(0.6, e.d.h * (e.s.elite ? 1.18 : 1)); this.w = Math.max(e.b.r * 1.5, this.h * 0.42); this.ink = color ?? INK.ink; const a = Math.atan2(e.b.x - from.x, e.b.z - from.z), c = g.cam.matrixWorld.elements; this.go.set(Math.sin(a), Math.cos(a)); this.ax.set(c[0], c[2]).normalize();

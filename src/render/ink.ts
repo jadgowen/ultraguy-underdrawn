@@ -90,6 +90,14 @@ const GONE_VERT = `uniform vec4 uGone,uAt,uTurn;
 float gh(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float gn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }
 vec3 gone(vec3 w){ vec3 r=w-uAt.xyz; float p=uGone.y, H=uGone.w;
+  if(uGone.x>6.5){ vec3 X=vec3(uTurn.x,0.,uTurn.y), N=vec3(-uTurn.y,0.,uTurn.x); float u=dot(r,X), d=dot(r,N), y=r.y;
+    if(uGone.x<7.5){ // flat, and then in half, and in half, and in half
+      d*=mix(1.,.02,min(1.,p)); float f=uGone.z, a=3.1*clamp(f,0.,1.); if(u>0.){ d+=u*sin(a); u*=cos(a); } a=3.1*clamp(f-1.,0.,1.); if(y>H*.5){ float q=y-H*.5; y=H*.5+q*cos(a); d+=q*sin(a); } a=3.1*clamp(f-2.,0.,1.); float m=-uAt.w*.5; if(u<m){ float q=m-u; u=m-q*cos(a); d+=q*sin(a); }
+      float c=cos(uTurn.z), s=sin(uTurn.z); return uAt.xyz+X*u+N*(y*s+d*c)+vec3(0.,y*c-d*s+.02,0.); }
+    if(uGone.x<8.5){ if(uTurn.z<.5){ float a=smoothstep(0.,.4,p); y=H*.5+(y-H*.5)*(1.-.993*a); u*=(1.+.7*a)*(1.-smoothstep(.55,1.,p)); d*=1.-.97*a; } // the telly's gone off
+      else { float a=smoothstep(0.,.45,p), b=smoothstep(.45,1.,p); u*=1.-.975*a; d*=1.-.975*a; y=y*(1.+a*.5+b*2.)+b*b*16.; } return uAt.xyz+X*u+N*d+vec3(0.,y,0.); }
+    if(uGone.x<9.5){ float s=mix(.05,.46,p); vec3 g=floor(r/s); r=mix(r,(g+.5)*s,min(1.,p*5.)); float q=max(0.,p-.45-gh(g)*.3); r.y=max(.03,r.y-q*q*26.); return uAt.xyz+r; }
+    r.y=r.y*mix(1.,.01,min(1.,p))+.13*min(1.,p); return uAt.xyz+r; }
   if(uGone.x<2.5){ float up=clamp(r.y/H,0.,1.), a=gn(vec3(r.xz*7.,uGone.z)), k=pow(1.-p,1.25); // like a candle
     float y=max(0.,r.y)*mix(1.,k,smoothstep(0.,.25,p+.1)) - a*H*.42*p*(1.-p)*2.*up; r.xz*=(1.-.45*p*up)*(1.+1.1*p*p*(1.-up*.6)); r.xz+=(vec2(gn(vec3(r.y*5.,a*4.,uGone.z)),gn(vec3(a*4.,r.y*5.,uGone.z+7.)))-.5)*.16*p; r.xz*=1.-.72*smoothstep(.62,1.,p); r.y=max(y,.012+.03*a*(1.-p)); return uAt.xyz+r; }
   float k=min(1.,p); vec3 d=normalize(r+vec3(1e-4)); float c=gn(d*3.1+uGone.z)*.6+gn(d*7.3+uGone.z)*.4, R=.3*(.62+.62*c)*(1.-.12*max(0.,p-1.)); float kk=clamp(k*1.25-.25*gn(d*4.+9.),0.,1.); r=mix(r,d*R,kk); r+=d*sin(k*9.4)*.05*(1.-k);
@@ -102,6 +110,16 @@ const GONE_FRAG = `if(uGone.x>.5){ float p=uGone.y, H=uGone.w; vec3 r=vWP-uAt.xy
     else if(uGone.x<3.5){ float k=min(1.,p); vec3 fn=normalize(cross(dFdx(vWP),dFdy(vWP))); float l=.42+.62*max(dot(fn,normalize(vec3(.35,.85,.3))),0.); float cr=smoothstep(.06,.0,abs(vn(vHP.xy*9.+vHP.z*7.)-.5)); vec3 q=pap*1.12*l; q=mix(q,uInk,cr*.45); c=mix(c,q,smoothstep(.1,.85,k)*.92);
       float t=max(0.,p-1.); float soak=t*1.5-(r.y/.36+.5)+(gr-.5)*.3; if(t>0.) c=mix(c,uFlood,smoothstep(-.12,.05,soak)); if(t>.45 && big*.7+gr*.3<(t-.45)*1.9) discard; }
     else if(uGone.x<4.5){ float e=p*1.55-(big*.55+gr*.12+up*.75); if(e>0.) discard; c=mix(c,vec3(.03,.02,.03),smoothstep(-.34,-.06,e)); c+=vec3(3.2,.95,.12)*smoothstep(-.075,-.012,e)*step(.001,p); }
+    else if(uGone.x>5.5){ float x=clamp(dot(r.xz,uTurn.xy)/uAt.w*.5+.5,0.,.999), was=l2(c), gn2=big*.6+gr*.4;
+      if(uGone.x<6.5){ float l=dot(vHP,uTurn.xyz); if(l<uAt.x || l>uAt.y) discard; if(!gl_FrontFacing) c=uInk*1.3; c=mix(c,uFlood*(.6+.5*was),uTurn.w); if(p>0. && gn2<p*1.05) discard; }
+      else if(uGone.x<7.5){ c=mix(c,uFlood*(.55+.7*was),uTurn.w); if(p>1. && gn2<(p-1.)*1.05) discard; }
+      else if(uGone.x<8.5) c=mix(c,vec3(1.7,1.95,2.3),smoothstep(0.,.35,p));
+      else if(uGone.x<9.5){ float s=mix(.05,.46,p); vec3 g=floor(r/s); c=mix(c,floor(c*5.+.6)/5.*1.2,min(1.,p*6.)); if(p>.5 && h21(g.xy+g.z*7.)<(p-.5)*2.) discard; }
+      else if(uGone.x<10.5){ float b=clamp(1.-up,0.,.999)*3., i=floor(b), e=p*1.25-(i+(mod(i,2.)<.5?x:1.-x))/3.+(gr-.5)*.2; c=mix(c,vec3(.84,.87,.82)*(.55+.6*was),smoothstep(-.45,-.05,e)); if(e>0. && gr<.45+e*3.) discard; } // one arm's reach at a time
+      else if(uGone.x<11.5){ float l=abs(fract(r.y/H*5.)-.5)*2.; c=mix(c,uFlood,smoothstep(0.,.45,p)); if(p>0. && l<smoothstep(0.,.5,p)*.9) discard; if(p>.6 && x>1.-(p-.6)*2.5) discard; }
+      else if(uGone.x<12.5){ float a=atan(r.z,r.x)/6.2832+.5, t=(1.-up)*11.-a, e=p*1.2-(floor(t)+a+1.)/12.; c=mix(c,uFlood,smoothstep(-.2,-.02,e)); if(e>0.) discard; if(abs(fract(t)-.5)*2.>1.-smoothstep(-.4,0.,e)*.75) discard; }
+      else if(uGone.x<13.5){ float k=min(1.,p); bool ol=uTurn.w>.5; c=mix(c,ol?uFlood:mix(uInk,uFlood,smoothstep(.03,.34,was)),smoothstep(.05,.8,k)); if(ol && k>.5 && abs(fract((r.x*.8+r.z*.6)*7.+vn(r.xz*5.)*.5)-.5)*2.<(k-.5)*.9) discard; if(dot(r.xz,uTurn.xy)>uTurn.z) discard; if(p>1. && gn2<(p-1.)*1.05) discard; }
+      else { float e=p*1.6-(big*.5+gr*.2+up*.75); if(e>0.) discard; c=mix(c,uFlood*(.8+.5*was),smoothstep(-.6,-.04,e)); } }
     else { float d=(vHP.x+vHP.y*.8+vHP.z*.6)/.045+vn(vHP.xy*5.)*1.4, s=abs(fract(d)-.5)*2., th=smoothstep(.12,1.,p+(big-.5)*.3); c=mix(c,pap*(.55+.5*l2(c)),smoothstep(0.,.3,p)); c=mix(c,uInk*2.,smoothstep(.2,.6,p)*.8); if(p>.12 && s<th) discard; if(p>.7 && gr<(p-.7)*3.4) discard; }
   }`;
 
@@ -117,7 +135,7 @@ export function inkify(m: THREE.MeshStandardMaterial, pattern: Pattern = 'none',
       ${world ? '' : `if(cloth>0.){ float q=length(uHang.xz)+uHang.w*.4; vec2 o=normalize(position.xz+vec2(1e-4)); transformed+=uHang.xyz*cloth; transformed.xz+=o*cloth*(uHang.w+(.03+q*.16)*sin(atan(o.x,o.y)*5.+position.y*7.+uTime*(3.+q*5.)));
         for(int l=0;l<2;l++){ vec2 g=legAt(uLegs[l*2],uLegs[l*2+1],transformed.y); float r=length(g),t=length(transformed.xz); if(r>.02) transformed.xz+=o*smoothstep(.05,.8,dot(normalize(transformed.xz+1e-4),g/r))*max(0.,r+.085+.12*length(position.xz)-t); } }`}`).replace('#include <project_vertex>', `#include <project_vertex>
       vWP=(modelMatrix*vec4(transformed,1.)).xyz; ${world ? 'vHP=vWP; vHN=mat3(modelMatrix)*normal;' : `vHP=position; vHN=normal;
-      if(uGone.x>1.5 && uGone.x<3.5){ vWP=gone(vWP); mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition; }`}`);
+      if((uGone.x>1.5 && uGone.x<3.5) || (uGone.x>6.5 && uGone.x<9.5) || (uGone.x>12.5 && uGone.x<13.5)){ vWP=gone(vWP); mvPosition=viewMatrix*vec4(vWP,1.); gl_Position=projectionMatrix*mvPosition; }`}`);
     s.fragmentShader = FRAG_HEAD.replace('__BODY__', world ? '0.' : '1.') + (world ? '' : 'uniform vec4 uGone,uAt,uTurn; uniform vec3 uFlood; float l2(vec3 c){ return dot(c,vec3(.3,.59,.11)); }\n') + s.fragmentShader.replace('#include <opaque_fragment>', (world ? FRAG_MAIN : FRAG_MAIN.replace('// GONE', GONE_FRAG)) + '\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'ink' + (world ? 'W' : 'O');
