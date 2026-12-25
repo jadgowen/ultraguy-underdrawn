@@ -34,7 +34,7 @@ export class Trail {
 export class Fx {
   private readonly ps: P[] = [];
   private readonly mesh: THREE.InstancedMesh;
-  private readonly marks: { m: THREE.Mesh; t: number; life: number; grow: number; mat: THREE.MeshBasicMaterial; a: number }[] = [];
+  private readonly marks: { m: THREE.Mesh; t: number; life: number; grow: number; mat: THREE.MeshBasicMaterial; a: number; /** Spreading to this, over so long, once it's waited. */ to?: number; over?: number; wait?: number }[] = [];
   private readonly glints: { s: THREE.Sprite; t: number; at: THREE.Vector3; size: number }[] = [];
   shake = 0;
   private readonly ring = new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2);
@@ -70,6 +70,8 @@ export class Fx {
   }
   private drop(i: number): void { const k = this.marks[i]; this.scene.remove(k.m); k.mat.dispose(); this.marks.splice(i, 1); }
   splat(x: number, y: number, z: number, size: number, color = INK.ink): void { const m = this.mark(this.blot, x, y, z, color, 0.85, 14, 0); m.scale.setScalar(size); m.rotation.y = Math.random() * 6; }
+  /** Coming out from under somebody. */
+  pool(x: number, y: number, z: number, size: number, color: THREE.Color, over: number, wait = 0): void { const m = this.mark(this.blot, x, y, z, color, 0.9, 14 + over, 0); m.scale.setScalar(0.001); m.rotation.y = Math.random() * 6; Object.assign(this.marks[this.marks.length - 1], { to: size, over, wait }); }
   /** Where somebody's been. */
   print(x: number, y: number, z: number, yaw: number, color = INK.ink, a = 0.3, k = 1): void { const m = this.mark(this.boot, x, y - 0.012, z, color, a, 9, 0); m.scale.set(0.1 * k, 1, 0.17 * k); m.rotation.y = yaw; }
   shock(x: number, y: number, z: number, r: number, color: THREE.Color, life = 0.45): void { this.mark(this.ring, x, y, z, color, 0.9, life, r).scale.setScalar(0.3); }
@@ -92,7 +94,7 @@ export class Fx {
     }
     for (const p of this.ps) { const k = Math.min(1, (p.life / p.max) * 2) * p.size; this.o.position.set(p.x, p.y, p.z); this.o.scale.set(k, k * (1 + Math.min(3, Math.abs(p.vy) * 0.25)), k); this.o.updateMatrix(); this.o.matrix.toArray(this.mesh.instanceMatrix.array, n * 16); col[n * 3] = p.r; col[n * 3 + 1] = p.g; col[n * 3 + 2] = p.b; n++; }
     this.mesh.count = n; this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor!.needsUpdate = true;
-    for (let i = this.marks.length - 1; i >= 0; i--) { const m = this.marks[i]; m.t += dt; const k = m.t / m.life; if (k >= 1) { this.drop(i); continue; } if (m.grow) m.m.scale.setScalar(0.3 + m.grow * (1 - (1 - k) * (1 - k))); m.mat.opacity = m.a * (k > 0.6 ? (1 - k) / 0.4 : 1); }
+    for (let i = this.marks.length - 1; i >= 0; i--) { const m = this.marks[i]; m.t += dt; const k = m.t / m.life; if (k >= 1) { this.drop(i); continue; } if (m.to) { const q = Math.max(0, Math.min(1, (m.t - m.wait!) / m.over!)); m.m.scale.setScalar(Math.max(0.001, m.to * (1 - (1 - q) ** 2.4))); } if (m.grow) m.m.scale.setScalar(0.3 + m.grow * (1 - (1 - k) * (1 - k))); m.mat.opacity = m.a * (k > 0.6 ? (1 - k) / 0.4 : 1); }
     for (let i = this.glints.length - 1; i >= 0; i--) { const g = this.glints[i]; g.t += dt; const k = g.t / 0.28; if (k >= 1) { this.scene.remove(g.s); g.s.material.dispose(); this.glints.splice(i, 1); continue; } g.s.position.copy(g.at); g.s.scale.setScalar(g.size * Math.sin(k * Math.PI)); g.s.material.rotation = k * 1.2; }
     this.shake = Math.max(0, this.shake - dt * 2.2);
   }

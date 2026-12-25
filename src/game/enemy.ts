@@ -22,6 +22,8 @@ import { makeTyper } from '../rig/suits';
 import { makePawn } from '../rig/parlour';
 import { makeValve } from '../rig/wireless';
 import { makeBlimp } from '../rig/march';
+import { draftSet } from '../rig/anims';
+import { Leaving, wayOf } from './leaving';
 import { BACK } from './chalk';
 import { IT } from './fridge';
 import { CONTINUE } from './arcade';
@@ -65,8 +67,8 @@ export class Enemy {
   get aware(): boolean { return this.state !== 'idle' && this.state !== 'home'; }
   private get set() { return setOf(this.s.k, this.fig?.side ?? 'R'); }
   head(out = new THREE.Vector3()): THREE.Vector3 { if (this.d.giant) return this.g.giantOf(this).eye(this, out); return out.set(this.b.x, this.smoothY + this.d.h * 0.62, this.b.z); }
-  dispose(): void { this.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.g.scene.remove(this.root); if (this.trail) this.g.scene.remove(this.trail.mesh); }
-  private place(): void { if (this.d.giant) { this.root.position.set(this.s.x, this.s.y, this.s.z); this.root.rotation.y = Math.PI; return; } this.root.position.set(this.b.x, this.smoothY - this.sinkK * this.d.h * 1.2, this.b.z); this.root.rotation.y = this.yaw; }
+  dispose(): void { this.leaving?.stop(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.g.scene.remove(this.root); if (this.trail) this.g.scene.remove(this.trail.mesh); }
+  private place(): void { if (this.d.giant) { this.root.position.set(this.s.x, this.s.y, this.s.z); this.root.rotation.y = Math.PI; return; } this.root.position.set(this.b.x, this.smoothY - this.sinkK * this.d.h * 1.2, this.b.z); this.root.rotation.y = this.yaw; this.leaving?.place(this.root); }
   dist(): number { const p = this.g.player.b; return Math.hypot(p.x - this.b.x, p.z - this.b.z); }
   private set2(s: State): void { if (s !== 'chase') this.cue = null; this.state = s; this.t = 0; }
   /** What there is of it, if it isn't somebody. */ get beast(): unknown { return this.blot; }
@@ -91,7 +93,7 @@ export class Enemy {
     const was = this.aware; this.hp -= dmg; this.flash = 1; this.showBar = 5; { const cold = !was; this.sore = ANGER.sore; this.lost = 0; this.wake(); if (cold && this.state === 'chase') this.cd = Math.min(this.cd, 0.12); }
     const at = this.head(V).clone(); const away = W.set(this.b.x - from.x, 0, this.b.z - from.z).normalize().clone();
     this.g.fx.burst(at, INK.ink, o.crit && !o.light ? 60 : 16, { speed: o.crit ? 6 : 3.6, size: 0.075, life: 0.8, dir: away.clone().multiplyScalar(3), floor: this.b.y }); this.g.fx.splat(this.b.x + away.x * (0.6 + Math.random()), this.b.y, this.b.z + away.z * (0.6 + Math.random()), 0.3 + Math.random() * 0.4 + (o.crit ? 0.6 : 0)); this.g.popup(at, Math.round(dmg), o.crit);
-    if (this.hp <= 0) { this.die(); return; }
+    if (this.hp <= 0) { this.die(from, o); return; }
     if (this.d.two && !this.d.lives && this.phase === 1 && this.hp < this.maxHp * this.d.two && this.state !== 'impaled') { this.phaseTwo(); return; }
     if (this.alive && this.state !== 'broken' && this.state !== 'impaled') { if (this.s.k === 'goldfish' && this.blanks < 2 && this.hp < this.maxHp * [0.75, 0.25][this.blanks]) { this.blanks++; this.start(this.d.moves.find((q) => q.name === 'blank')!); this.g.tank.forgot(this); return; } if (this.s.k === 'dad' && !this.nod && this.phase >= 2 && this.hp < this.maxHp * 0.3) { this.nod = true; this.start(this.d.moves.find((q) => q.name === 'no')!); return; } }
     if (this.state === 'broken' || this.state === 'impaled') return;
@@ -123,12 +125,19 @@ export class Enemy {
   /** Up off the ground. The big ones don't go as far. */ hop(v: number): void { if (this.d.giant || this.d.fixed) return; this.b.vy = v * (this.d.boss ? 0.6 : 1); this.b.grounded = false; }
   /** Flat; and then not. */ squash(n: number): void { if (!this.d.giant) this.flatK = Math.min(0.75, n * 0.08); }
   private phaseTwo(): void { this.phase++; this.bleed = 0; this.post = 0; this.move = null; this.set2('roar'); this.fig?.h.play(ROAR[this.fig.side], 0.2); if (this.fig?.second) this.fig.second.group.visible = true; this.g.phaseTwo(this); }
-  private die(): void {
+  /** On his way off the page. */ leaving: Leaving | null = null;
+  /** Gone, and not just fallen over. The big names still do it their own way. */
+  private leave(from: { x: number; z: number }, o: { crit?: boolean; shot?: boolean }): void {
+    if (this.d.boss || this.d.giant) return; const down = this.state === 'impaled' || this.wasDown, by = this.g.player.holding, w = Leaving.force ?? wayOf(this.s.k, { burning: this.burn > 0, shot: !!o.shot, crit: down, by }); this.leaving = new Leaving(this.g, this, w, from, w === 'run' && by === 'brush' && !o.shot ? (Math.random() < 0.5 ? INK.blue : INK.orange) : undefined);
+    if (this.fig) { this.fig.h.setFade(0); if (!down) { const s = draftSet(this.fig.side); this.fig.h.play({ rub: s.dither, run: s.buckle, ball: s.curl, burn: s.buckle, thin: s.drift }[w], 0.05, w === 'burn' ? 0.7 : w === 'run' ? 0.62 : 1); } } const a = Math.atan2(this.b.x - from.x, this.b.z - from.z), k = down ? 0 : w === 'rub' ? 2.4 : 4.2; this.kx = Math.sin(a) * k; this.kz = Math.cos(a) * k;
+  }
+  private wasDown = false;
+  private die(from = { x: this.g.player.b.x, z: this.g.player.b.z }, o: { crit?: boolean; shot?: boolean } = {}): void {
     if (this.s.k === 'p2' && !this.coined) { this.coined = this.cont = true; this.hp = 1; this.break(); this.g.pulseOff(this); this.g.hud.say('FINISH IT'); return; }
     if (this.lives > 0) { this.life++; this.hp = this.maxHp; this.phaseTwo(); return; }
     this.hp = 0; this.move = null; this.g.killed(this);
     if (this.s.k === 'first' && !this.g.trial) { this.set2('finish'); this.fig!.h.play(this.set.kneel, 0.3); return; }
-    if (this.state !== 'impaled') this.fig?.h.play(this.set.dead, 0.05); this.set2('dead'); if (this.d.boss) for (const o of this.g.enemies) if (o.temp && o.alive) { o.hp = 0; o.set2('dead'); } this.g.audio.play('enemyDie', 0.5, 0.7); this.g.audio.play('bodyFall', 0.5);
+    this.wasDown = this.state === 'impaled'; if (!this.wasDown) this.fig?.h.play(this.set.dead, 0.05); this.leave(from, o); this.set2('dead'); if (this.d.boss) for (const o of this.g.enemies) if (o.temp && o.alive) { o.hp = 0; o.leave(this.b, {}); o.set2('dead'); } this.g.audio.play('enemyDie', 0.5, 0.7); if (!this.leaving) this.g.audio.play('bodyFall', 0.5);
     if (this.fig?.second) this.fig.second.group.visible = false; if (this.blot) { this.g.fx.splat(this.b.x, this.b.y, this.b.z, 1.2); this.g.audio.play('splash', 0.6, 0.8); }
   }
 
@@ -202,7 +211,7 @@ export class Enemy {
       case 'broken': if (this.cont) { if (g.coin.counting(this, this.t - dt)) { this.cont = false; this.hp = Math.round(this.maxHp * CONTINUE.back); this.set2('roar'); this.fig?.h.play(ROAR[this.fig.side], 0.2); g.hud.say('PLAYER TWO HAS CONTINUED'); g.audio.play('powerUp', 0.9, 0.7); } break; } if (this.t > (this.blot && !this.d.boss ? 2.2 : 4)) { this.fig?.h.stop(0.2); this.set2('chase'); this.cd = 0.5; } break;
       case 'impaled': if (this.t > this.downT + 1.04) { this.fig?.h.play(this.set.getup, 0.1); if (this.t > this.downT + 1.94) { this.fig?.h.stop(0.2); this.set2('chase'); this.cd = 0.6; } } break;
       case 'finish': g.finishing(this, this.t); break;
-      case 'dead': if (this.d.giant) break; if (this.t > 1.6) { this.gone += dt * 0.55; if (Math.random() < dt * 40) g.fx.mote(V.set(b.x + (Math.random() - 0.5) * 1.4, b.y + 0.2, b.z + (Math.random() - 0.5) * 1.4).clone(), INK.ink, 0.6, 0.06, 1.6); } this.root.visible = this.gone < 1; this.smoothY = b.y - this.gone * 0.6; break;
+      case 'dead': if (this.d.giant) break; if (this.leaving) { g.world.fall(b, dt); this.smoothY += (b.y - this.smoothY) * Math.min(1, dt * 30); this.leaving.update(dt); if (this.leaving.done) this.gone = 1; this.root.visible = this.gone < 1; break; } if (this.t > 1.6) { this.gone += dt * 0.55; if (Math.random() < dt * 40) g.fx.mote(V.set(b.x + (Math.random() - 0.5) * 1.4, b.y + 0.2, b.z + (Math.random() - 0.5) * 1.4).clone(), INK.ink, 0.6, 0.06, 1.6); } this.root.visible = this.gone < 1; this.smoothY = b.y - this.gone * 0.6; break;
     }
     if (this.state !== 'dead' && !this.d.giant && !(this.state === 'attack' && (this.move?.special === 'leap' || this.move?.special === 'hop' || this.move?.special === 'vault') && this.t < this.move.hit)) g.world.fall(b, dt);
     if (this.state !== 'dead') this.smoothY += (b.y - this.smoothY) * Math.min(1, dt * (b.grounded ? 14 : 40));

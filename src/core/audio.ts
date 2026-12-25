@@ -102,6 +102,17 @@ export class Audio {
     const n = Math.floor(c.sampleRate * 2.4), ir = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { const k = i / n; lp += (Math.random() * 2 - 1 - lp) * (0.5 - 0.42 * k); d[i] = i < c.sampleRate * 0.022 ? 0 : lp * (1 - k) ** 2.6; } }
     const h = c.createConvolver(), hp = c.createBiquadFilter(); h.buffer = ir; /* no mud */ hp.type = 'highpass'; hp.frequency.value = 130; this.hall = hp; hp.connect(h); const g = c.createGain(); g.gain.value = 0.42; h.connect(g).connect(this.sfx); const s = new Float32Array(513); for (let i = 0; i < 513; i++) s[i] = Math.tanh((i / 256 - 1) * 3.2) * 0.8; this.crush = c.createWaveShaper(); this.crush.curve = s; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; this.crush.connect(lp); lp.connect(this.sfx); lp.connect(this.hall);
   }
+  /** Somebody going, one way or another. */
+  leave(k: 'rub' | 'run' | 'ball' | 'burn' | 'thin' | 'stroke' | 'bounce' | 'soak', v = 1): void {
+    const r = Math.random; switch (k) {
+      case 'rub': break; case 'stroke': { const p = 0.9 + r() * 0.2; for (let i = 0; i < 3; i++) this.hiss((i % 2 ? 1000 : 720) * p, (i % 2 ? 700 : 1080) * p, 0.1, 0.34 * v, 1.3, i * 0.065); this.tone(330 * p, 410 * p, 0.09, 0.03, 'triangle', 0.05); break; }
+      case 'run': this.hiss(1100, 180, 1.1, 0.34 * v, 0.9); for (let i = 0; i < 7; i++) { const f = 240 + r() * 420; this.tone(f, f * 1.8, 0.07, 0.09 * v, 'sine', 0.2 + i * 0.13 + r() * 0.08); } break;
+      case 'ball': for (let i = 0; i < 9; i++) this.hiss(2200 + r() * 2600, 1300 + r() * 1500, 0.03 + r() * 0.05, (0.3 + r() * 0.3) * v, 1.1, i * 0.045 + r() * 0.03); break;
+      case 'bounce': this.hiss(1500 + r() * 500, 700, 0.05, 0.35 * v, 0.9); this.tone(210, 120, 0.06, 0.12 * v); break; case 'soak': this.hiss(700, 200, 0.7, 0.2 * v, 0.8); break;
+      case 'burn': this.hiss(500, 1700, 1, 0.22 * v, 0.7); for (let i = 0; i < 9; i++) this.hiss(4200, 2400, 0.018, 0.3 * v, 1, 0.08 + i * 0.1 + r() * 0.08); break;
+      case 'thin': for (let i = 0; i < 6; i++) this.hiss((i % 2 ? 3300 : 2300), (i % 2 ? 2300 : 3400), 0.12, (0.26 - i * 0.035) * v, 3.4, i * 0.15); this.tone(880, 1320, 0.9, 0.025 * v, 'sine', 0.1); break;
+    }
+  }
   /** Everything else drops to this, for so long, and then comes back up. */
   hush(to: number, hold: number, back = 0.8): void { const c = this.ctx; if (!c) return; const g = this.under.gain, t = c.currentTime; const now = g.value; g.cancelScheduledValues(t); g.setValueAtTime(now, t); g.setTargetAtTime(to, t, 0.03); g.setTargetAtTime(1, t + hold, back / 3); }
   private low(f0: number, f1: number, drop: number, dur: number, v: number, at = 0): void { const c = this.ctx!, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + drop); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(this.crush); o.start(t); o.stop(t + dur + 0.02); }
