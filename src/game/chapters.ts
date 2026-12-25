@@ -1,7 +1,7 @@
 // Who's down here, what they're shut behind, and how you get there. What's shut comes from the doors themselves, so this
 // can't say one thing while they do another.
 import { type Body, World } from '../world/collide';
-import { areas, fogs, gates, type Kind, lamps, leaves, pictures, ports, solids, spawns, TILE, TURN, type Zone, zones } from '../world/level';
+import { areas, fogs, gates, type Kind, lamps, leaves, pictures, ports, scenery, solids, spawns, TILE, TURN, type Zone, zones } from '../world/level';
 
 export interface Chapter { k: Kind; name: string; /** Not needed to finish. */ side?: boolean; /** The gate, or the picture, it's on the other side of. */ gate?: string; picture?: string; /** How you'd tell somebody. */ where: string; /** How Scratch would. */ say?: string }
 export const CHAPTERS: Chapter[] = [
@@ -59,7 +59,7 @@ export function goalOf(c: Chapter): [number, number, number] { if (c.k === 'doub
 /** The level with nobody in it, to work out ways through. Gates that'd open if you asked count as open. */
 export function plan(open: readonly string[], downed: readonly string[]): World {
   const w = new World(); for (const s of solids) w.add({ ...s }); w.add({ x0: TILE.x0, x1: TILE.x0 + TILE.n * TILE.size, z0: TILE.z0, z1: TILE.z0 + TILE.n * TILE.size, y0: 14, y1: TILE.y }); for (const l of leaves) w.add({ x0: l.x0, x1: l.x1, y0: l.y - 0.4, y1: l.y, z0: l.z0, z1: l.z1, hop: true });
-  for (const g of gates) w.add({ ...g.box, off: open.includes(g.id) || (!!g.after && g.after.every((k) => downed.includes(k))) }); for (const f of fogs) w.add({ ...f.box, off: downed.includes(f.k) }); return w;
+  for (const p of scenery) if (!p.din) w.add({ x0: p.x0, x1: p.x1, y0: p.y0, y1: p.y1, z0: p.z0, z1: p.z1 }); for (const g of gates) w.add({ ...g.box, off: open.includes(g.id) || (!!g.after && g.after.every((k) => downed.includes(k))) }); for (const f of fogs) w.add({ ...f.box, off: downed.includes(f.k) }); return w;
 }
 export type P3 = [number, number, number];
 const G = 0.5, key = (b: Body): number => ((Math.round(b.x / G) + 1000) * 32768 + Math.round(b.z / G) + 2000) * 64 + Math.round(b.y) + 16;

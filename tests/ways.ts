@@ -1,7 +1,7 @@
 // Getting about, for the tests: walking in straight lines, and everywhere he could possibly get to.
 import { type Body, CLIMB, World } from '../src/world/collide';
-import { curls, fogs, gates, lamps, leaves, pictures, ports, rooms, solids, START, through, TILE } from '../src/world/level';
-export const build = (...open: string[]): World => { const w = new World(); for (const s of solids) w.add({ ...s }); w.add({ x0: TILE.x0, x1: TILE.x0 + TILE.n * TILE.size, z0: TILE.z0, z1: TILE.z0 + TILE.n * TILE.size, y0: 14, y1: TILE.y }); for (const l of leaves) w.add({ x0: l.x0, x1: l.x1, y0: l.y - 0.4, y1: l.y, z0: l.z0, z1: l.z1, hop: true }); for (const b of [...gates.map((g) => g.box), ...fogs.map((f) => f.box)]) w.add({ ...b, off: open.includes(b.id!) }); return w; };
+import { curls, fogs, gates, lamps, leaves, pictures, ports, rooms, scenery, solids, START, through, TILE } from '../src/world/level';
+export const build = (...open: string[]): World => { const w = new World(); for (const s of solids) w.add({ ...s }); w.add({ x0: TILE.x0, x1: TILE.x0 + TILE.n * TILE.size, z0: TILE.z0, z1: TILE.z0 + TILE.n * TILE.size, y0: 14, y1: TILE.y }); for (const l of leaves) w.add({ x0: l.x0, x1: l.x1, y0: l.y - 0.4, y1: l.y, z0: l.z0, z1: l.z1, hop: true }); for (const p of scenery) if (!p.din) w.add({ x0: p.x0, x1: p.x1, y0: p.y0, y1: p.y1, z0: p.z0, z1: p.z1 }); for (const b of [...gates.map((g) => g.box), ...fogs.map((f) => f.box)]) w.add({ ...b, off: open.includes(b.id!) }); return w; };
 export type P = [number, number] | [number, number, number];
 /** A straight line through one of the extra rooms isn't one: this is the way that goes round what's in it. */
 const round = (from: { x: number; z: number }, path: P[]): P[] => path.flatMap((p, i) => { const a = i ? path[i - 1][1] : from.z, q = rooms.find((r) => a < r.z + 1 && p[1] > r.z + 47); return q ? [[0, q.z + 0.6], ...(through[q.zone] as P[]), [0, q.z + 47.4], p] : [p]; });

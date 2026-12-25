@@ -3,14 +3,16 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { INK, inkMat } from '../render/ink';
 import { box, type K, MATS, ni } from '../world/brush';
-import { CHEST, chests, junk, type Junk } from '../world/level';
+import { CHEST, chests, type Din, junk, type Junk, type Prop, scenery } from '../world/level';
 import type { Box } from '../world/collide';
+import type { Scoop } from '../world/cover';
 import type { Game } from './game';
 
 type Part = [K, THREE.BufferGeometry[]];
 const cyl = (a: number, b: number, h: number, y: number, n = 12, x = 0, z = 0) => ni(new THREE.CylinderGeometry(a, b, h, n).translate(x, y + h / 2, z)), tor = (r: number, t: number, y: number) => ni(new THREE.TorusGeometry(r, t, 5, 16).rotateX(Math.PI / 2).translate(0, y, 0)), ball = (rx: number, ry: number, rz: number, x: number, y: number, z: number) => ni(new THREE.SphereGeometry(1, 11, 8).scale(rx, ry, rz).translate(x, y, z));
 /** How big round, how tall; what it's made of (for the bits); and how it sounds going. */
-const LOOK: Record<Junk, { r: number; h: number; bits: K[]; din: 'wood' | 'card' | 'china' | 'tin'; make: () => Part[] }> = {
+interface Look { r: number; h: number; bits: K[]; din: Din }
+const LOOK: Record<Junk, Look & { make: () => Part[] }> = {
   crate: { r: 0.42, h: 0.82, bits: ['wood', 'bench', 'wood'], din: 'wood', make: () => { const f: THREE.BufferGeometry[] = [], e = 0.42, t = 0.055; for (const x of [-1, 1]) for (const z of [-1, 1]) f.push(box(x * e - t, x * e + t, 0, 0.84, z * e - t, z * e + t)); for (const y of [0.05, 0.78]) for (const k of [-1, 1]) f.push(box(-e, e, y - t, y + t, k * e - t, k * e + t), box(k * e - t, k * e + t, y - t, y + t, -e, e)); for (const k of [-1, 1]) f.push(ni(new THREE.BoxGeometry(0.98, 0.09, 0.05).rotateZ(0.74 * k).translate(0, 0.42, k * 0.42)), ni(new THREE.BoxGeometry(0.05, 0.09, 0.98).rotateX(0.74 * k).translate(k * 0.42, 0.42, 0))); return [['wood', [box(-0.4, 0.4, 0.02, 0.8, -0.4, 0.4)]], ['bench', f], ['dark', [box(-0.41, 0.41, 0.27, 0.285, -0.41, 0.41), box(-0.41, 0.41, 0.53, 0.545, -0.41, 0.41)]]]; } },
   barrel: { r: 0.38, h: 0.98, bits: ['bench', 'iron', 'bench'], din: 'wood', make: () => [['bench', [ni(new THREE.LatheGeometry([[0, 0], [0.31, 0], [0.38, 0.28], [0.4, 0.5], [0.38, 0.72], [0.31, 0.98], [0.28, 0.98], [0.28, 0.93], [0, 0.93]].map(([x, y]) => new THREE.Vector2(x, y)), 14))]], ['iron', [tor(0.335, 0.026, 0.1), tor(0.39, 0.026, 0.33), tor(0.39, 0.026, 0.67), tor(0.335, 0.026, 0.89)]], ['redmark', [cyl(0.05, 0.05, 0.03, 0.93, 8, 0.12, 0.05)]]] },
   carton: { r: 0.4, h: 0.66, bits: ['card', 'card', 'page'], din: 'card', make: () => [['card', [box(-0.42, 0.42, 0, 0.62, -0.36, 0.36), ni(new THREE.BoxGeometry(0.84, 0.02, 0.34).rotateX(-0.5).translate(0, 0.7, -0.5)), ni(new THREE.BoxGeometry(0.84, 0.02, 0.34).rotateX(0.75).translate(0, 0.73, 0.47))]], ['page', [box(-0.07, 0.07, 0.1, 0.625, -0.365, 0.365), box(0.16, 0.36, 0.14, 0.3, 0.355, 0.366)]], ['dark', [box(-0.38, 0.38, 0.6, 0.625, -0.32, 0.32)]]] },
@@ -28,7 +30,7 @@ const makeChest = (): { root: THREE.Group; lid: THREE.Group; glow: THREE.MeshSta
   const arch = (r: number, l: number) => ni(new THREE.CylinderGeometry(r, r, l, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI).scale(1, 0.92, 1)), up = (g: THREE.BufferGeometry, x = 0) => { g.computeBoundingBox(); if (g.boundingBox!.max.y < 0.05) g.rotateX(Math.PI); return g.translate(x, 0, D); }; const lid = build([['walnut', [up(arch(D, w))]], ['damask', [box(-W + 0.05, W - 0.05, -0.012, 0.004, 0.05, d - 0.05)]], ['bench', [box(-W, W, -0.008, 0, 0, d)]], ['brass', [up(arch(D + 0.016, 0.08), -W * 0.62), up(arch(D + 0.016, 0.08), W * 0.62), box(-0.09, 0.09, -0.1, 0.07, d - 0.005, d + 0.03)]]]); lid.position.set(0, 0.468, -D); const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), glow); eye.position.set(0, -0.02, d + 0.03); lid.add(eye); root.add(lid); return { root, lid, glow };
 };
 
-interface Thing { k: Junk; x: number; y: number; z: number; yaw: number; item?: string; there: boolean; box: Box; m: THREE.Group | null }
+interface Thing { L: Look; /** One of these, or else part of the scenery. */ k: Junk | null; p?: Prop; gone?: Scoop | null; x: number; y: number; z: number; yaw: number; item?: string; there: boolean; box: Box; m: THREE.Group | null }
 interface Bit { m: THREE.Mesh; vx: number; vy: number; vz: number; sx: number; sz: number; t: number; life: number; floor: number; s: number }
 /** How far off they're worth drawing, and how near before anything could hit one. */
 const FAR = 40, NEAR = 17;
@@ -36,22 +38,24 @@ export class Smash {
   private readonly all: Thing[] = []; private readonly holding = new Map<string, Thing>(); private readonly shape = new Map<Junk, THREE.Group>(); private readonly boxes = new Map<string, { root: THREE.Group; lid: THREE.Group; glow: THREE.MeshStandardMaterial; open: number; x: number; y: number; z: number }>();
   private close: Thing[] = []; private lookT = 0; private readonly bits: Bit[] = []; private readonly chip = new THREE.BoxGeometry(1, 1, 1); /** How many he's done, since he last sat down. */ n = 0;
   constructor(private readonly g: Game) {
-    for (const j of junk) { const L = LOOK[j.k], r = L.r * 0.96, t: Thing = { ...j, there: true, m: null, box: { x0: j.x - r, x1: j.x + r, z0: j.z - r, z1: j.z + r, y0: j.y, y1: j.y + L.h, cam: false } }; g.world.add(t.box, true); this.all.push(t); if (j.item) this.holding.set(j.item, t); }
+    for (const j of junk) { const L = LOOK[j.k], r = L.r * 0.96, t: Thing = { ...j, L, there: true, m: null, box: { x0: j.x - r, x1: j.x + r, z0: j.z - r, z1: j.z + r, y0: j.y, y1: j.y + L.h, cam: false } }; g.world.add(t.box, true); this.all.push(t); if (j.item) this.holding.set(j.item, t); }
+    // and what was drawn there in the first place. If it won't break, it's in the way
+    for (const p of scenery) { const at: Box = { x0: p.x0, x1: p.x1, z0: p.z0, z1: p.z1, y0: p.y0, y1: p.y1, cam: false }; g.world.add(at, true); if (p.din) this.all.push({ L: { r: Math.max(p.x1 - p.x0, p.z1 - p.z0) / 2, h: Math.min(2.4, p.y1 - p.y0), bits: p.mats, din: p.din }, k: null, p, x: (p.x0 + p.x1) / 2, y: p.y0, z: (p.z0 + p.z1) / 2, yaw: 0, there: true, m: null, box: at }); }
     for (const c of chests) { const q = makeChest(); q.root.position.set(c.x, c.y, c.z); q.root.rotation.y = (c.yaw * Math.PI) / 180; g.scene.add(q.root); this.boxes.set(c.id, { ...q, open: 0, x: c.x, y: c.y, z: c.z }); }
   }
   /** Somebody's been round and put it all back. What he's had, he's had. */
-  again(): void { this.n = 0; this.lookT = 0; for (const t of this.all) { t.there = true; t.box.off = false; if (t.m) t.m.visible = true; } for (const [id, b] of this.boxes) b.open = this.g.save.items.includes(id) ? 1 : 0; for (const b of this.bits) this.g.scene.remove(b.m); this.bits.length = 0; }
+  again(): void { this.n = 0; this.lookT = 0; for (const t of this.all) { t.there = true; t.box.off = false; if (t.m) t.m.visible = true; if (t.gone) { this.g.cover.mend(t.gone); t.gone = null; } } for (const [id, b] of this.boxes) b.open = this.g.save.items.includes(id) ? 1 : 0; for (const b of this.bits) this.g.scene.remove(b.m); this.bits.length = 0; }
   /** Still in there, whatever it is. */
   hides(id: string): boolean { return this.boxes.has(id) || !!this.holding.get(id)?.there; }
   chest(id: string): boolean { return this.boxes.has(id); }
   /** Up it goes. */
   lift(id: string): void { const b = this.boxes.get(id); if (!b) return; b.open = Math.max(b.open, 0.001); this.g.audio.play('door', 0.45, 1.5); this.g.fx.burst(new THREE.Vector3(b.x, b.y + 0.6, b.z), INK.mint, 26, { speed: 1.6, up: 2.2, size: 0.04, grav: 1.5, life: 1 }); }
   /** Anything in front of him, as far as that goes and as wide. */
-  arc(x: number, y: number, z: number, yaw: number, reach: number, deg: number, his = true): void { for (const t of this.close) { if (!t.there || Math.abs(t.y - y) > 1.5) continue; const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz), r = LOOK[t.k].r; if (d - r > reach) continue; const a = Math.atan2(dx, dz) - yaw; if (d > r + 0.4 && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > (deg * Math.PI) / 180 + r / Math.max(0.6, d)) continue; this.burst(t, yaw, his); } }
+  arc(x: number, y: number, z: number, yaw: number, reach: number, deg: number, his = true): void { for (const t of this.close) { if (!t.there || Math.abs(t.y - y) > 1.5) continue; const dx = t.x - x, dz = t.z - z, d = Math.hypot(dx, dz), r = t.L.r; if (d - r > reach) continue; const a = Math.atan2(dx, dz) - yaw; if (d > r + 0.4 && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > (deg * Math.PI) / 180 + r / Math.max(0.6, d)) continue; this.burst(t, yaw, his); } }
   /** Anything that close to there. Says whether there was. */
-  ball(x: number, y: number, z: number, r: number, his = true, yaw?: number): boolean { let hit = false; for (const t of this.close) { if (!t.there || y > t.box.y1 + r || y < t.y - 0.6 - r) continue; const d = Math.hypot(t.x - x, t.z - z); if (d > r + LOOK[t.k].r) continue; hit = true; this.burst(t, yaw ?? Math.atan2(t.x - x, t.z - z), his); } return hit; }
+  ball(x: number, y: number, z: number, r: number, his = true, yaw?: number): boolean { let hit = false; for (const t of this.close) { if (!t.there || y > t.box.y1 + r || y < t.y - 0.6 - r) continue; const d = Math.hypot(t.x - x, t.z - z); if (d > r + t.L.r) continue; hit = true; this.burst(t, yaw ?? Math.atan2(t.x - x, t.z - z), his); } return hit; }
   private burst(t: Thing, yaw: number, his: boolean): void {
-    const g = this.g, L = LOOK[t.k], at = new THREE.Vector3(t.x, t.y + L.h * 0.5, t.z); t.there = false; t.box.off = true; if (t.m) t.m.visible = false; const loud = his ? 1 : 0.6;
+    const g = this.g, L = t.L, at = new THREE.Vector3(t.x, t.y + L.h * 0.5, t.z); t.there = false; t.box.off = true; if (t.m) t.m.visible = false; if (t.p) t.gone = g.cover.scoop(t.p); const loud = his ? 1 : 0.6;
     if (L.din === 'wood') { g.audio.play('crush', 0.4 * loud, 1.5); g.audio.play('crumble', 0.4 * loud, 1.4); } else if (L.din === 'china') { g.audio.play('crumble', 0.4 * loud, 2); g.audio.clang(0.3 * loud, 2.3); } else if (L.din === 'tin') { g.audio.clang(0.4 * loud, 1.1); g.audio.play('crumble', 0.3 * loud, 1.2); } else { g.audio.play('crumble', 0.35 * loud, 1.9); g.audio.swish(0.6); }
     for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(this.chip, MATS[L.bits[i % L.bits.length]]), long = L.din === 'wood' ? 0.42 : 0.24, a = yaw + (Math.random() - 0.5) * 2.4, v = 1.6 + Math.random() * 3.4; m.scale.set(long * (0.5 + Math.random() * 0.6), L.din === 'china' ? 0.12 : 0.045, 0.1 + Math.random() * 0.1); m.position.set(t.x + (Math.random() - 0.5) * L.r, t.y + Math.random() * L.h, t.z + (Math.random() - 0.5) * L.r); m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); g.scene.add(m); this.bits.push({ m, vx: Math.sin(a) * v, vy: 1.6 + Math.random() * 3, vz: Math.cos(a) * v, sx: (Math.random() - 0.5) * 16, sz: (Math.random() - 0.5) * 16, t: 0, life: 1.1 + Math.random() * 0.9, floor: t.y + 0.04, s: 1 }); }
     g.fx.burst(at, INK.paper, 14, { speed: 3, size: 0.04, floor: t.y, life: 0.6 }); if (t.k === 'barrel') { g.fx.splat(t.x, t.y, t.z, 0.9); g.fx.burst(at, INK.ink, 16, { speed: 3.4, size: 0.07, floor: t.y }); } if (t.k === 'tin') g.fx.splat(t.x, t.y, t.z, 0.6, new THREE.Color('#3f7fd0'));
@@ -62,7 +66,7 @@ export class Smash {
   }
   update(dt: number): void {
     const g = this.g, p = g.player, b = p.b;
-    if ((this.lookT -= dt) <= 0) { this.lookT = 0.25; this.close = []; for (const t of this.all) { const d = Math.abs(t.x - b.x) > FAR || Math.abs(t.z - b.z) > FAR ? 1e9 : Math.hypot(t.x - b.x, t.z - b.z), on = t.there && d < FAR; if (on && !t.m) { let q = this.shape.get(t.k); if (!q) this.shape.set(t.k, (q = build(LOOK[t.k].make()))); t.m = q.clone(); t.m.position.set(t.x, t.y, t.z); t.m.rotation.y = (t.yaw * Math.PI) / 180; g.scene.add(t.m); } if (t.m) t.m.visible = on; if (d < NEAR && t.there) this.close.push(t); } for (const q of this.boxes.values()) q.root.visible = Math.hypot(q.x - b.x, q.z - b.z) < FAR + 6; }
+    if ((this.lookT -= dt) <= 0) { this.lookT = 0.25; this.close = []; for (const t of this.all) { const d = Math.abs(t.x - b.x) > FAR || Math.abs(t.z - b.z) > FAR ? 1e9 : Math.hypot(t.x - b.x, t.z - b.z), on = t.there && d < FAR; if (on && !t.m && t.k) { let q = this.shape.get(t.k); if (!q) this.shape.set(t.k, (q = build(LOOK[t.k].make()))); t.m = q.clone(); t.m.position.set(t.x, t.y, t.z); t.m.rotation.y = (t.yaw * Math.PI) / 180; g.scene.add(t.m); } if (t.m) t.m.visible = on; if (d < NEAR && t.there) this.close.push(t); } for (const q of this.boxes.values()) q.root.visible = Math.hypot(q.x - b.x, q.z - b.z) < FAR + 6; }
     if (this.close.length) {
       if (p.state === 'roll') this.ball(b.x, b.y + 0.3, b.z, b.r + 0.2, true, p.yaw);
       // the others don't go round
