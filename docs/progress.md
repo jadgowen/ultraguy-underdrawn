@@ -199,3 +199,5 @@ Cannon heads for the Ultra Gun. A fourth colour. More for Scratch to do. Touch c
 ## How to test
 Dev server `underdrawn` (port 5176). In the console: `__hold = true`, then `__ug.agg(kind, mode, runs, level)` for bot fights,
 `__ug.sheet(kind, move)` for a swing frame by frame. The browser pane is usually in the background, so step frames by hand with `__ug.tick(1/60)`.
+
+**Version 25.** The dragon stopped fighting for good after his long tail sweep: the sweep's patch of danger put its own clock back every frame, so it was never cleared, and he will not start anything while one of his own is still going. It is cleared when he has finished with it now, no patch can outlive its time by more than a second, and any boss who can see you and has done nothing for 9 seconds forgets whatever he was waiting for. `tests/stuck.test.ts` checks every lingering boss hazard lets go.
