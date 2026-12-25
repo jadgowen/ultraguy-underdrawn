@@ -1,4 +1,5 @@
 // What's written over the picture while you play.
+import { told } from '../world/lost';
 import * as THREE from 'three';
 import type { Enemy } from '../game/enemy';
 import type { Game } from '../game/game';
@@ -31,7 +32,7 @@ export class Hud {
   /** Custard, mostly. */
   pie(): void { const e = (this.custard ??= el('pie', '<i></i><i></i><i></i><i></i><i></i>', this.root)); e.classList.remove('go'); void e.offsetWidth; [...e.children].forEach((q, i) => { const s = (q as HTMLElement).style; s.left = `${12 + i * 16 + Math.random() * 12}%`; s.top = `${8 + Math.random() * 46}%`; s.setProperty('--s', `${(0.7 + Math.random() * 0.8).toFixed(2)}`); s.setProperty('--r', `${Math.floor(Math.random() * 360)}deg`); }); e.classList.add('go'); }
   private lungs: HTMLElement | null = null; private lungN = -2; private custard: HTMLElement | null = null;
-  quip(t: string): void { const e = (this.burst ??= el('quip', '', this.root)); e.innerHTML = `<b>${t}</b>`; e.classList.remove('go'); void e.offsetWidth; e.style.setProperty('--a', `${(Math.random() * 6 - 3).toFixed(1)}deg`); e.classList.add('go'); clearTimeout(this.burstT); this.burstT = window.setTimeout(() => e.classList.remove('go'), 1700); }
+  quip(t: string): void { const e = (this.burst ??= el('quip', '', this.root)); e.innerHTML = `<b>${told(t)}</b>`; e.classList.remove('go'); void e.offsetWidth; e.style.setProperty('--a', `${(Math.random() * 6 - 3).toFixed(1)}deg`); e.classList.add('go'); clearTimeout(this.burstT); this.burstT = window.setTimeout(() => e.classList.remove('go'), 1700); }
   /** Four pips, and which of them it is. */ private pips: HTMLElement | null = null; private pip = 0; private pipT = 0;
   beat(one: boolean): void { const e = (this.pips ??= el('beat', '<i></i><i></i><i></i><i></i>', this.root)); this.pip = one ? 0 : (this.pip + 1) % 4; [...e.children].forEach((c, i) => (c.className = i === this.pip ? 'on' : '')); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); clearTimeout(this.pipT); this.pipT = window.setTimeout(() => e.classList.remove('go'), 1500); }
   say(t: string): void { this.once('.say', t); }

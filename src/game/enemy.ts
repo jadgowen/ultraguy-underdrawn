@@ -1,4 +1,5 @@
 // The rubbed-out: how they notice you, close in, pick a swing, and come apart.
+import { LOST } from '../world/lost';
 import * as THREE from 'three';
 import { edgeAt, sway, type Body as Figure, type Look, makeBloom, makeBlot, makeBody, makeCrumb, makeDart, makeFolio, makeMoth, makeRinger } from '../rig/bodies';
 import { type Beast, makeDragon, makeRose, makeSerpent } from '../rig/beast';
@@ -208,7 +209,7 @@ export class Enemy {
       case 'attack': {
         const m = this.move!; if (this.fig) this.fig.h.rate = fast; { const h = HABITS[this.s.k]?.late, at = m.wind * 0.7; if (h && !m.special && m.dmg && this.t >= at && this.t - dt < at && this.late <= 0 && Math.random() < h[0]) this.late = h[1]; } if (this.late > 0) { this.late -= dt; if (this.late > 0) { this.t -= dt; if (this.fig) this.fig.h.rate = 0.12; this.turn(to, 3, dt); break; } } this.t += dt * (fast - 1); const t = this.t; g.quirks.during(this, m, t, dt);
         if (m.reach > 0 && m.step && t < m.wind * 0.62 && d > m.reach * 0.8 && !m.special) { this.walk(to, this.d.speed * 0.5 * (1 - t / m.wind), dt); this.legs = 0.75 * (1 - t / (m.wind * 0.62)); }
-        if (m.special === 'turn' && t >= BACK.until && t - dt < BACK.until) { g.audio.toll(1.6); g.hud.say('HOLD STILL'); g.hud.quip('COLIN'); } if (t < m.hit - (m.track ?? 0.18)) this.turn(m.special === 'turn' && t < BACK.until ? to + Math.PI : to, t < m.wind * 0.7 ? 5.5 : 2.6, dt);
+        if (m.special === 'turn' && t >= BACK.until && t - dt < BACK.until) { g.audio.toll(1.6); g.hud.say('HOLD STILL'); g.hud.quip(LOST); } if (t < m.hit - (m.track ?? 0.18)) this.turn(m.special === 'turn' && t < BACK.until ? to + Math.PI : to, t < m.wind * 0.7 ? 5.5 : 2.6, dt);
         if (!this.glinted && !m.feint && t > m.hit - RULES.glintLead) { this.glinted = true; const at = this.tip(); g.fx.glint(at, m.red ? '#ff3020' : '#ffffff', (m.red ? 2.2 : 1) * Math.sqrt(this.d.scale)); if (m.red) g.audio.play('zap', 0.3); }
         if (m.special === 'gulp' && t > 0.45 && t < m.hit) g.tank.suck(this, dt); if (m.special === 'leap' || m.special === 'hop' || m.special === 'vault') this.leap(m, t, dt); else if (m.special === 'skip') this.skip(m, t, dt); else if (m.special === 'slip') { if (t < 0.34) this.walk(to + (Math.PI * 0.62) * this.side, 10.5 * (1 - t), dt); } else if (m.special === 'sink') this.sink(m, t, dt); else if (m.special === 'fold') this.fold(m, t, dt); else if (m.step && t > m.hit - 0.26 && t < m.hit + 0.04) this.lunge(m.step, dt, 0.3);
         if (!this.landed && t >= m.hit) { this.landed = true; this.strike(m); }

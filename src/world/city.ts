@@ -21,7 +21,7 @@ import { type GlobeParts, globeParts } from './globe';
 import { type TankParts, tankParts } from './aquarium';
 import { type StripParts, stripParts } from './strips';
 import { type CrayonParts, crayonParts, theDad } from './crayon';
-import { type BoardParts, boardParts, firstOne, grain, linesOn } from './board';
+import { type BoardParts, boardParts, theHorse, grain, linesOn } from './board';
 import { type ChannelParts, channelParts, TUBE } from './channels';
 import { puppets, type ShadeParts, shadeParts, SHEET } from './shade';
 import { COMIC, dots, letter, oval, print, scrub, tex, wax, WAX } from './paint';
@@ -193,7 +193,7 @@ function fridgeFace(): THREE.Texture { return tex(512, 872, (c, w, h) => { c.fil
 const LEFTON = TUBE.replace('uniform float t,ch,k,wide;', 'uniform float t; float ch=0.,k=0.,wide=1.35;').replace('void main(){', 'void main(){ float w9=mod(t,20.); ch=floor(w9/5.); w9=mod(w9,5.); k=max(1.-w9/.6,0.);');
 /** A sheet, with somebody behind it, going through the ones they know. */
 const PEGGED = SHEET.replace('uniform float t,what,was,mixk,px,pk,asp;', 'uniform float t; float what=0.,was=0.,mixk=1.,px=0.,pk=.9,asp=.92;').replace('void main(){', 'void main(){ float w4=t/4.; what=mod(floor(w4),4.); was=mod(what+3.,4.); mixk=clamp(fract(w4)*8.,0.,1.);');
-function boardFace(): THREE.Texture { return tex(1024, 658, (c, w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; const q = o.getContext('2d')!; linesOn(q, w, h); firstOne(q, 800, 390, 0.95, 0.34); grain(q, w, h); c.fillStyle = '#24392f'; c.fillRect(0, 0, w, h); c.drawImage(o, 0, 0); }); }
+function boardFace(): THREE.Texture { return tex(1024, 658, (c, w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; const q = o.getContext('2d')!; linesOn(q, w, h); theHorse(q, 740, 400, 0.95, 0.4); grain(q, w, h); c.fillStyle = '#24392f'; c.fillRect(0, 0, w, h); c.drawImage(o, 0, 0); }); }
 /** The end of a box, and what's sticking out of the side of it. */
 function boxed(q: (typeof pictures)[number]): THREE.Mesh[] { const mk = stuck(q), w = q.w / 2, h = q.h / 2; return [mk(MATS.boxlid, box(-w - 0.3, w + 0.3, h, h + 0.3, -0.1, 0.5), box(-w - 0.3, w + 0.3, -h - 0.3, -h, -0.1, 0.5), box(-w - 0.3, -w, -h, h, -0.1, 0.5), box(w, w + 0.3, -h, h, -0.1, 0.5)), mk(MATS.boardc, box(-w - 0.1, w + 0.1, -h - 0.42, -h - 0.3, -0.1, 0.9)), mk(MATS.blank, ni(new THREE.BoxGeometry(0.6, 0.6, 0.6).rotateY(0.5).translate(w * 0.7, -h - 0.0, 0.8))), mk(MATS.press, ...[[-0.14, -0.14], [0, 0], [0.14, 0.14]].map(([a, b]) => ni(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10).translate(a, 0.31, b).rotateY(0.5).translate(w * 0.7, -h, 0.8)))), mk(MATS.sqb, ni(new THREE.CylinderGeometry(0.08, 0.24, 0.5, 14).translate(-w * 0.6, -h - 0.04, 0.75)), ni(new THREE.SphereGeometry(0.17, 12, 9).translate(-w * 0.6, -h + 0.32, 0.75)))]; }
 /** It was a piece of furniture, once. You polished it. */

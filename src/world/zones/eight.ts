@@ -21,7 +21,7 @@ spawns.push(
   { k: 'eight', x: 0, y: 3, z: 1225, yaw: 180, id: 'eight' });
 items.push({ id: 't25', kind: 'trinket', tr: 'eighth', x: 7, y: 3, z: 1194.4 }, { id: 'ej6', kind: 'bag', b: 'coffee', n: 3, x: -5.8, y: 0, z: 1175.6 }, { id: 'ej7', kind: 'ink', x: 5.6, y: 0, z: 1176, n: 900 }, { id: 'ej8', kind: 'bag', b: 'filing', n: 3, x: -7.4, y: 3, z: 1202 });
 notes.push(
-  { x: 2.6, y: 0, z: 1152.6, text: 'One could not stand up. Two could not look at you. Three was a horse, somehow. Four, Five and Six we do not talk about. Seven was all right.' },
+  { x: 2.6, y: 0, z: 1152.6, text: 'One could not stand up. Two could not look at you. Three was a dog, somehow. Four, Five and Six we do not talk about. Seven was all right.' },
   { x: 4.4, y: 0, z: 1170.6, text: 'EIGHT. That is nearly him. That is so nearly him. What is it? It is something in the way he stands. He looks like he is waiting to be told.' },
   { x: 3.6, y: 3, z: 1198.4, text: 'He drinks when he is frightened. Everybody does. It is the one moment you can be sure of him.' });
 areas.push({ name: 'The Eighth Sheet', x0: -9, x1: 9, z0: 1146, z1: 1203 }, { name: 'The Crossing-Out', x0: -18, x1: 18, z0: 1206, z1: 1242 });

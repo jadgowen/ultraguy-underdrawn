@@ -1,5 +1,6 @@
 // The Blackboard. Where he was told off. Class Four -> the Long Division, which gets wiped every so often whether you're on it
 // or not -> up to the front -> and somebody who's only in for the day.
+import { lost } from '../lost';
 import { areas, DEEP, fogs, inZone, items, lamps, notes, pictures, s, shut, spawns, stairsZ } from '../kit';
 inZone({ id: 'chalk', x0: -60, x1: 60, z0: 4076, z1: 4280 });
 export const inChalk = (b: { z: number }): boolean => b.z > 4070 && b.z < 4286;
@@ -37,10 +38,10 @@ items.push(
   { id: 't37', kind: 'trinket', tr: 'chalk', x: 9.6, y: 3, z: 4148.8 }, { id: 'ch_1', kind: 'shard', x: -9.6, y: 3, z: 4157.8 }, { id: 'ch_2', kind: 'ink', x: -11.6, y: 3, z: 4126, n: 4300 }, { id: 'ch_3', kind: 'bag', b: 'coffee', n: 3, x: 11.4, y: 3, z: 4121 }, { id: 'ch_4', kind: 'bag', b: 'blue', n: 3, x: -9.6, y: 3, z: 4131.4 }, { id: 'ch_5', kind: 'cells', x: 6.4, y: 3, z: 4212.6 }, { id: 'ch_6', kind: 'ink', x: 6.4, y: 6, z: 4227, n: 4000 }, { id: 'ch_7', kind: 'bag', b: 'filing', n: 4, x: -11.4, y: 3, z: 4084 });
 notes.push(
   { x: -2.8, y: 3, z: 4087.4, text: 'I must not draw in my sums book. I must not draw in my sums book. I must not draw in my sums book. It is all right to stop reading. I was not allowed to stop writing.' },
-  { x: 1.6, y: 3, z: 4120.4, text: 'Mr Pell had us for a term. He was filling in. He called everybody Colin, so that he should not have to learn it twice. There was a real Colin. He never knew when it was him.' },
+  { x: 1.6, y: 3, z: 4120.4, text: `There was a man who had us for a term. He was filling in. He called everybody ${lost}, so that he should not have to learn it twice. There was a real ${lost}. He never knew when it was him.` },
   { x: -2.6, y: 3, z: 4131.2, text: 'When the duster comes along the line, do not stand there thinking about it. It has no idea that you are not a mistake.' },
-  { x: 2.6, y: 3, z: 4148.8, text: 'I was seven. I had finished my sums, so I drew a man on the board at playtime, with a hat like a pan, and a line for a mouth. I had not thought about what he was for. It was the best thing that I had ever done.' },
-  { x: -3.4, y: 3, z: 4212.8, text: 'He did not shout. I would like you to know that. He looked at it for quite a long time. Then he picked up the duster, and he said, Colin, nobody is ever going to pay you to do that.' },
-  { x: 2.8, y: 6, z: 4223.6, text: 'You can still see him, if the light is right. They never do come off altogether. I went back when I was forty to look. I said to the caretaker, that is him; and he said, that is a stain.' },
+  { x: 2.6, y: 3, z: 4148.8, text: 'I was seven. I had finished my sums, so I drew a horse on the board at playtime. It was running, and it had all of its legs, and they were all doing something different. It was the best thing that I had ever done.' },
+  { x: -3.4, y: 3, z: 4212.8, text: `He did not shout. I would like you to know that. He looked at it for quite a long time. Then he picked up the duster, and he said, ${lost}, nobody is ever going to pay you to do that.` },
+  { x: 2.8, y: 6, z: 4223.6, text: 'You can still see it, if the light is right. They never do come off altogether. I went back when I was forty to look. I said to the caretaker, that is a horse; and he said, that is a stain. I have not been able to do one since.' },
   { x: 4.6, y: 6, z: 4227.4, text: 'He will turn his back on you. Everybody runs at him then. Listen for the chalk. When the chalk stops, so do you.' });
 areas.push({ name: 'Class Four', x0: -13, x1: 13, z0: 4082, z1: 4128 }, { name: 'The Long Division', x0: -11, x1: 11, z0: 4129.4, z1: 4162 }, { name: 'Outside The Door', x0: -8, x1: 8, z0: 4211.4, z1: 4229 }, { name: 'The Front Of The Class', x0: -19, x1: 19, z0: 4230.4, z1: 4266.4 });
