@@ -1,0 +1,44 @@
+// What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
+export interface Change { v: string; date: string; name: string; did: string[] }
+export const CHANGES: Change[] = [
+  { v: '33', date: '25 December 2026', name: 'Places, not rooms', did: [
+    'The middle of 21 levels has been torn out and drawn again, each in a shape of its own: a telephone dial, a helter-skelter, girders to climb, a maze of post, a hill with a church on it, a stairwell in the dark, and fifteen more.',
+    'Walls have been knocked through in 20 levels. There are 27 new places off to the side, with towers, cellars, back alleys and islands, and something to find in each.',
+    'Curves, slopes, spirals and hills. Until now, everything in the game was made out of straight-edged boxes.',
+    'More ways up, down and round: balconies to drop from, short cuts, and fights on more than one floor.',
+    'It no longer slows down the more places you have been to.',
+    'This change log.'] },
+  { v: '32', date: '25 December 2026', name: 'Footsteps', did: ['You can hear UltraGuy walk and run, and it sounds different on stone, wood, paper, carpet, gravel, snow, wet floors and ice.', 'The dog no longer follows you. That boss now gives you No You Did Not: every so often, a hit on you does not count. If you had the dog, you have this instead.'] },
+  { v: '31', date: '25 December 2026', name: 'Who drew him', did: ['The story now agrees with itself about who first drew UltraGuy.', 'Real people’s names have been smudged out.'] },
+  { v: '30', date: '25 December 2026', name: 'The cat', did: ['The cat on the mantelpiece has been rebuilt, hits harder, and pulls the cloth much more strongly.', 'Nobody else wanders into her fight.', 'The claw weapons point the right way.'] },
+  { v: '29', date: '25 December 2026', name: 'Long weapons', did: ['Long weapons rest on his shoulder, and nothing he carries goes through the floor.'] },
+  { v: '28', date: '25 December 2026', name: 'Solid furniture', did: ['Over 500 pieces of scenery are now solid, and about 200 of them break.', 'The last lamp in the Snow Globe no longer whites out the screen.'] },
+  { v: '27', date: '25 December 2026', name: 'Stairs', did: ['You can jump up on to stairs without being stopped in mid-air.'] },
+  { v: '26', date: '25 December 2026', name: 'What they throw', did: ['Nothing thrown goes through walls or scenery any more.', 'Enemies each throw something of their own.', 'The boss door in the Funnies is where it should be.'] },
+  { v: '25', date: '25 December 2026', name: 'The dragon', did: ['The dragon no longer stops fighting after his tail sweep.'] },
+  { v: '24', date: '25 December 2026', name: 'Finding you', did: ['Enemies find their way round walls and stairs.', 'Every boss has an entrance of its own.', 'The Receiver swings on a real cord, and reaches further.'] },
+  { v: '23', date: '24 December 2026', name: 'Doors and pick-ups', did: ['UltraGuy walks through the boss doors.', 'What you pick up is shown to you.'] },
+  { v: '22', date: '24 December 2026', name: 'Endings', did: ['Every boss goes in a way of its own.'] },
+  { v: '21', date: '24 December 2026', name: 'Off the page', did: ['Ordinary enemies are rubbed out, melted, screwed up, burned or faded away.'] },
+  { v: '20', date: '24 December 2026', name: 'Finishers you can feel', did: ['Finishers have a sound of their own, and the controller shakes.', 'Button prompts match your controller: PlayStation, Xbox, Switch or keyboard.'] },
+  { v: '19', date: '24 December 2026', name: 'Finishers', did: ['Every weapon has its own finisher against a stunned enemy.', 'Tapping light attack always gives you the light attack.'] },
+  { v: '18', date: '24 December 2026', name: 'Three sketchbooks', did: ['Three save slots.', 'Boss health bars run all the way out.', 'Enemies leave you alone at a lamp.', 'The way back out shows as soon as a boss is down.'] },
+  { v: '17', date: '24 December 2026', name: 'Stamina', did: ['Stamina takes longer to start coming back.', 'Enemies stay after you for longer once they have seen you.', 'Things to break, and chests to open.'] },
+  { v: '16', date: '24 December 2026', name: 'Grips', did: ['Weapons are held in both hands, in one with the blaster, or one in each.'] },
+  { v: '15', date: '23 December 2026', name: 'Ways of walking', did: ['Everybody moves like themselves.'] },
+  { v: '14', date: '23 December 2026', name: 'Room to breathe', did: ['Longer levels, with space and a lamp where you arrive.', 'You can choose to go straight back after a boss.'] },
+  { v: '13', date: '23 December 2026', name: 'Three more places', did: ['The Compendium, the Wireless and the Parade.'] },
+  { v: '12', date: '23 December 2026', name: 'Harder, on purpose', did: ['Stats have limits, enemies are tougher and cleverer, and there are rooms to clear.', 'Bosses with second phases, and one with a third.'] },
+  { v: '11', date: '23 December 2026', name: 'Three more places', did: ['The Paste-Up, the Mantelpiece and Head Office.'] },
+  { v: '10', date: '23 December 2026', name: 'Three more places', did: ['The Blackboard, the Television and After Lights Out.'] },
+  { v: '6 to 9', date: '23 December 2026', name: 'The map', did: ['A map that is drawn as you go, and a compass.', 'Ten new places, from the Score to the Fridge Door, and who is at the end of each.'] },
+  { v: '5', date: '23 December 2026', name: 'The Pop-Up', did: ['The Pop-Up, and the War Fan.'] },
+  { v: '4', date: '23 December 2026', name: 'Jumping', did: ['Jumping, three new places, rematches, and new menus.'] },
+  { v: '3', date: '22 December 2026', name: 'The bag', did: ['The Long Gallery and the Small Hours, eight stats, and a bag to keep things in.'] },
+  { v: '2', date: '22 December 2026', name: 'Three colours', did: ['Six bosses, three colours to find, and two endings.'] },
+  { v: '1', date: '22 December 2026', name: 'Underdrawn', did: ['UltraGuy falls through the page.'] }];
+const SEEN = 'ultraguy-underdrawn.log';
+/** Whether there's anything in it that he hasn't been shown. */
+export const fresh = (): boolean => { try { return localStorage.getItem(SEEN) !== CHANGES[0].v; } catch { return false; } };
+export const seen = (): void => { try { localStorage.setItem(SEEN, CHANGES[0].v); } catch { /* it'll say so again next time */ } };
+export const page = (): string => `<h2>What’s new</h2><div class="notes" tabindex="-1">${CHANGES.map((c) => `<section><h3><b>${c.v.includes('to') ? 'Versions' : 'Version'} ${c.v}</b> ${c.name}<time>${c.date}</time></h3><ul>${c.did.map((d) => `<li>${d}</li>`).join('')}</ul></section>`).join('')}</div>`;

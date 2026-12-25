@@ -1,5 +1,7 @@
 // What's been left lying about: boxes to break, and boxes to open. Worked out once, from where there's a wall to stand them against, and written down.
 import { items, s } from './kit';
+import { got, redrawn, strewn } from './zones/more';
+import { knocked } from './zones/nooks';
 export type Junk = 'crate' | 'barrel' | 'carton' | 'jar' | 'books' | 'tin' | 'parcel' | 'bin' | 'sack';
 /** What's in a chest, and which way it faces: treasure, wherever there's room to walk round one. */
 export const CHESTS: [string, number][] = [
@@ -161,8 +163,10 @@ const JUNK: [Junk, number, number, number, number][] = [
   ['crate', -12.4, 3, 5952.02, -7], ['crate', -6.4, 3, 5918.94, -11], ['crate', 7.04, 3, 5907.44, 15], ['crate', 8.02, 3, 5907.44, 13], ['carton', 6.06, 3, 5907.44, 11], ['crate', 4.54, 3, 5952.76, -9], ['crate', 5.52, 3, 5952.76, 13],
   ['barrel', -6.8, 3, 6193.26, -8], ['crate', -4.66, 3, 6203.56, 0], ['crate', -4.66, 3, 6204.54, 9], ['barrel', -4.52, 3, 6202.58, -6], ['crate', -14.6, 3, 6217.06, 5], ['barrel', -14.4, 3, 6188.42, 2], ['crate', 4.04, 3, 6195.96, 6],
 ];
+/** What it is that's left about, in the middle of each. */
+const LEFT: Partial<Record<string, Junk>> = { popup: 'parcel', toys: 'parcel', cuts: 'tin', arcade: 'carton', post: 'parcel', edge: 'barrel', tank: 'jar', funnies: 'barrel', fridge: 'jar', chalk: 'books', telly: 'carton', lights: 'sack', paste: 'tin', mantel: 'sack', office: 'bin', games: 'parcel', parade: 'barrel' };
 /** Everything there is to break: the last thing is what falls out. */
-export const junk: { k: Junk; x: number; y: number; z: number; yaw: number; item?: string }[] = [...HIDDEN.map(([item, k, x, y, z], i) => ({ k, x, y, z, yaw: (i * 53) % 40, item })), ...JUNK.map(([k, x, y, z, yaw]) => ({ k, x, y, z, yaw }))];
+export const junk: { k: Junk; x: number; y: number; z: number; yaw: number; item?: string }[] = [...HIDDEN.map(([item, k, x0, y0, z0], i) => { const [x, y, z] = got[item] ?? [x0, y0, z0]; return { k, x, y, z, yaw: (i * 53) % 40, item }; }), ...JUNK.filter((q) => !redrawn(q[3]) && !knocked(q[1], q[3])).map(([k, x, y, z, yaw]) => ({ k, x, y, z, yaw })), ...strewn.map(({ zone, x, y, z }, i) => ({ k: LEFT[zone] ?? 'crate', x, y, z, yaw: (i * 37) % 30 }))];
 export const CHEST = { w: 1.04, d: 0.64, h: 0.8 };
 export const chests = CHESTS.map(([id, yaw]) => { const i = items.find((q) => q.id === id)!; return { id, x: i.x, y: i.y, z: i.z, yaw }; });
 for (const c of chests) { const e = c.yaw % 180 !== 0, a = (e ? CHEST.d : CHEST.w) / 2, b = (e ? CHEST.w : CHEST.d) / 2; s('none', c.x - a, c.x + a, c.y, c.y + CHEST.h, c.z - b, c.z + b, { cam: false, id: `chest:${c.id}` }); }

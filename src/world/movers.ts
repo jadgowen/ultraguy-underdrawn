@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { box, flush, type G, type K, litter, MATS, ni, put, rnd } from './brush';
-import { CROSS, crossAt, DROP, dropAt, JET, jetAt, LONG, lumps, type Mover, movers, rooms } from './level';
+import { CROSS, crossAt, DROP, dropAt, JET, jetAt, LONG, lumps, type Mover, movers, rooms, stood } from './level';
+import { drawShapes, frames } from './formed';
 
 const cyl = (a: number, b: number, h: number, x: number, y: number, z: number, n = 14): G => ni(new THREE.CylinderGeometry(a, b, h, n).translate(x, y + h / 2, z)), ell = (x: number, y: number, z: number, a: number, b = a, c = a): G => ni(new THREE.SphereGeometry(1, 14, 10).scale(a, b, c).translate(x, y, z)), tor = (r: number, w: number, x: number, y: number, z: number): G => ni(new THREE.TorusGeometry(r, w, 7, 26).translate(x, y, z)), blk = (w: number, h: number, d: number, x: number, y: number, z: number): G => ni(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z)), roll = (g: G, a: number): G => g.rotateZ(a), lie = (g: G): G => g.rotateX(Math.PI / 2);
 type Bits = [K, G[]][];
@@ -62,13 +63,15 @@ const PROPS: Record<string, (x: number, y: number, z: number, s: number, i: numb
   parade: (x, y, z, s, i) => { if (i % 2) { put('iron', cyl(0.08, 0.14, 4, x, y, z, 8)); put('lamplit', ell(x, y + 4.2, z, 0.3, 0.4)); } else { put('bench', ...[0, 1, 2].map((a) => box(x - 0.5, x + 0.5, y + 0.1 + a * 0.5, y + 0.5 + a * 0.5, z - 0.8, z + 0.8))); put((['sqr', 'sqb', 'sqy'] as K[])[i % 3], ell(x, y + 2, z, 0.4, 0.3, 0.6)); } void s; },
 };
 const TRIM: Partial<Record<string, K>> = { wires: 'iron', popup: 'gilt', score: 'dark', edge: 'pale', toys: 'waxy', cuts: 'pale', arcade: 'cyan', post: 'gilt', globe: 'icing', tank: 'peb2', funnies: 'waxr', fridge: 'waxy', chalk: 'wood', telly: 'iron', lights: 'shadow2', paste: 'galley', mantel: 'brass', office: 'iron', games: 'sqy', radio: 'brass', parade: 'lamplit' };
+/** No walls to speak of, so nothing to frame. */
+const OPEN = ['popup', 'score', 'edge', 'toys', 'cuts', 'globe', 'tank'];
 /** Called with each zone's own group, along with whatever else is in it. */
 export function dressRoom(zone: string): void {
-  const q = rooms.find((r) => r.zone === zone); if (!q) return; const t = TRIM[zone]!, z0 = q.z + 1.4, X = q.x; let i = 0;
-  for (let z = z0 + 6; z < q.z + LONG - 4; z += 6.2) for (const s of [-1, 1]) { const x = s * (X - 0.7); if (lumps.some((b) => b.zone === zone && x > b.x0 - 0.8 && x < b.x1 + 0.8 && z > b.z0 - 1.6 && z < b.z1 + 1.6)) continue; PROPS[zone](x, q.plan === 'bridge' && z > q.z + 11 && z < q.z + 35 ? 0 : 3, z, s, i++); }
-  for (const b of lumps) if (b.zone === zone) { const h = b.y1 - b.y0; put(t, box(b.x0 - 0.08, b.x1 + 0.08, b.y1 - 0.02, b.y1 + 0.1, b.z0 - 0.08, b.z1 + 0.08)); if (h > 3) put(t, box(b.x0 - 0.05, b.x1 + 0.05, b.y0, b.y0 + 0.3, b.z0 - 0.05, b.z1 + 0.05)); if (q.plan === 'ring' || q.plan === 'terrace') put(q.floor as K, box(b.x0 + 0.3, b.x1 - 0.3, b.y1 + 0.02, b.y1 + 0.11, b.z0 + 0.3, b.z1 - 0.3)); }
+  const q = rooms.find((r) => r.zone === zone); if (!q) return; const t = TRIM[zone]!; drawShapes(zone, t); if (!OPEN.includes(zone)) frames(zone, t);
+  stood.filter((p) => p.zone === zone).forEach((p, i) => PROPS[zone](p.x, p.y, p.z, p.x < 0 ? -1 : 1, i));
+  for (const b of lumps) if (b.zone === zone) { const h = b.y1 - b.y0; put(t, box(b.x0 - 0.08, b.x1 + 0.08, b.y1 - 0.02, b.y1 + 0.1, b.z0 - 0.08, b.z1 + 0.08)); if (h > 3) put(t, box(b.x0 - 0.05, b.x1 + 0.05, b.y0, b.y0 + 0.3, b.z0 - 0.05, b.z1 + 0.05)); }
   for (const z of [q.z - 0.02, q.z + LONG + 0.02, q.z + LONG - 1.42]) { const w = q.w ?? 2.4; put(t, box(-w - 0.2, -w, 3, 7.6, z - 0.08, z + 0.08), box(w, w + 0.2, 3, 7.6, z - 0.08, z + 0.08), box(-w, w, 7.4, 7.6, z - 0.08, z + 0.08)); }
   for (const m of movers) if (m.zone === zone) { if (m.act === 'drop') put('redmark', ni(new THREE.RingGeometry(m.r - 0.1, m.r, 28).rotateX(-Math.PI / 2).translate(m.x, m.y + 0.14, m.z)).translate(0, -0.12, 0)); else if (m.act === 'jet') { put('iron', box(m.x - m.r, m.x + m.r, m.y, m.y + 0.02, m.z - 0.14, m.z + 0.14)); for (let x = m.x - m.r + 0.2; x < m.x + m.r; x += 0.5) put('hole', box(x, x + 0.3, m.y + 0.01, m.y + 0.03, m.z - 0.08, m.z + 0.08)); } else for (const s of [-1, 1]) put('iron', box(m.x - m.r - CROSS.w, m.x + m.r + CROSS.w, m.y, m.y + 0.03, m.z + s * 0.6 - 0.04, m.z + s * 0.6 + 0.04)); }
-  litter(q.open ? 6 : 14, -X + 2, X - 2, 3, z0 + 1, z0 + 9); void flush; void DROP;
+  litter(5, -2.4, 2.4, 3, q.z + 1.6, q.z + 4); void flush; void DROP;
 }
 export type { Mover };

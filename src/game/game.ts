@@ -399,7 +399,7 @@ export class Game {
     
   }
   /** What he's standing on. */
-  floor(b: { x: number; y: number; z: number }): Floor { if (this.wet(b) > 0.05) return 'wet'; let m = 'flag', y = -99; for (const q of solids) if (q.m !== 'none' && q.y1 <= b.y + 0.15 && q.y1 > y && b.x > q.x0 && b.x < q.x1 && b.z > q.z0 && b.z < q.z1) { y = q.y1; m = q.m; } return FLOORS[m] ?? 'stone'; }
+  floor(b: { x: number; y: number; z: number }): Floor { if (this.wet(b) > 0.05) return 'wet'; let m = 'flag', y = -99; for (const q of solids) if ((q.as || (q.m !== 'none' && q.y1 <= b.y + 0.15)) && b.x > q.x0 && b.x < q.x1 && b.z > q.z0 && b.z < q.z1) { const t = q.top ? q.top(b.x, b.z) ?? -99 : q.y1; if (t <= b.y + 0.15 && t > y) { y = t; m = q.as ?? q.m; } } return FLOORS[m] ?? 'stone'; }
   private readonly lampBox: Box[] = [];
   private lampOn(id: string): boolean { const a = lamps.find((l) => l.id === id)!.after; return !a || (this.down(a) && !this.enemies.some((e) => e.s.k === a)); }
   private dress(dt: number): void {

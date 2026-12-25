@@ -33,6 +33,7 @@ export * from './zones/games';
 export * from './zones/radio';
 export * from './zones/parade';
 export * from './zones/more';
+export * from './zones/nooks';
 import './crowds';
 export * from './clutter';
 export * from './props';

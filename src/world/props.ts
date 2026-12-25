@@ -1,6 +1,8 @@
 // What's been drawn that he'd otherwise walk through the middle of. Worked out from the drawings by scripts/props.js (it says how, at the top): if the
 // scenery changes, it wants doing again. Where your feet stop, and then the whole of it.
 import type { K } from './brush';
+import { redrawn } from './zones/more';
+import { knocked } from './zones/nooks';
 
 /** How it sounds going, if it goes. */
 export type Din = 'wood' | 'card' | 'china' | 'tin';
@@ -108,4 +110,4 @@ const T: [Din | '', string, Row[]][] = [
   ['card', 'waxg waxr waxy', [[6.25, 7.35, 3882.85, 3883.15, 3, 5.15, 6.14, 7.46, 3882.79, 3883.21], [9.85, 10.95, 3877.85, 3878.15, 3, 5.15, 9.74, 11.06, 3877.79, 3878.21], [12.45, 13.55, 3886.85, 3887.15, 3, 5.15, 12.34, 13.66, 3886.79, 3887.21], [-6.15, -5.05, 3852.25, 3852.55, 3, 5.15, -6.26, -4.94, 3852.19, 3852.61], [-13.15, -12.05, 3851.85, 3852.15, 3, 5.15, -13.26, -11.94, 3851.79, 3852.21]]],
   ['card', 'waxg waxp waxy', [[11.45, 12.55, 3865.85, 3866.15, 3, 5.15, 11.34, 12.66, 3865.79, 3866.21], [-12.55, -11.45, 3885.85, 3886.15, 3, 5.15, -12.66, -11.34, 3885.79, 3886.21]]],
 ];
-export const scenery: Prop[] = T.flatMap(([din, ms, l]) => l.map(([x0, x1, z0, z1, y0, y1, ...all]): Prop => ({ din: din || null, mats: ms.split(' ') as K[], x0, x1, z0, z1, y0, y1, all: all as Prop['all'] })));
+export const scenery: Prop[] = T.flatMap(([din, ms, l]) => l.map(([x0, x1, z0, z1, y0, y1, ...all]): Prop => ({ din: din || null, mats: ms.split(' ') as K[], x0, x1, z0, z1, y0, y1, all: all as Prop['all'] }))).filter((p) => !redrawn((p.z0 + p.z1) / 2) && !knocked((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2));

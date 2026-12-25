@@ -40,6 +40,6 @@ export class Menu {
   update(i: Input, dt: number): void {
     if (!this.open) return; const c = this.crawl; if (c) { const ps = this.root.querySelectorAll('p'); if (i.pressed('ok') || i.pressed('dodge') || i.pressed('back')) c.t = 99; c.t += dt; if (c.t > (c.n === 0 ? 0.5 : 3.4)) { c.t = 0; if (c.n >= ps.length) { this.crawl = null; this.root.onclick = null; c.done(); return; } ps[c.n++].classList.add('on'); } return; }
     if (this.g) { this.gridKeys(i); return; }
-    if (i.pressed('up')) this.step(-1); if (i.pressed('down')) this.step(1); const r = this.rows[this.sel]; if (r?.adj) { if (i.pressed('left')) r.adj(-1); if (i.pressed('right')) r.adj(1); } if (i.pressed('ok') && i.pad) this.btns[this.sel]?.click(); else if (i.pressed('use') && !i.pad) this.btns[this.sel]?.click(); if (i.pressed('back') && this.back) this.back();
+    const long = this.root.querySelector('.notes'); if (long && this.rows.length === 1) { for (const [k, d] of [['up', -1], ['down', 1]] as const) if (i.pressed(k)) long.scrollBy({ top: d * long.clientHeight * 0.45, behavior: 'smooth' }); } else { if (i.pressed('up')) this.step(-1); if (i.pressed('down')) this.step(1); } const r = this.rows[this.sel]; if (r?.adj) { if (i.pressed('left')) r.adj(-1); if (i.pressed('right')) r.adj(1); } if (i.pressed('ok') && i.pad) this.btns[this.sel]?.click(); else if (i.pressed('use') && !i.pad) this.btns[this.sel]?.click(); if (i.pressed('back') && this.back) this.back();
   }
 }
