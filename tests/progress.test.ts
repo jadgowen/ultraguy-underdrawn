@@ -3,6 +3,7 @@ import { hasIcon } from '../src/ui/icons';
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS, chapterOf, goalOf, needs, nextUp, opens, plan, stateOf, Way, wayIn, wayUp } from '../src/game/chapters';
 import { roam } from './onward';
+import { freshSave, mend } from '../src/game/save';
 import { nineAt } from '../src/game/words';
 import { PRIZES } from '../src/game/prizes';
 import { type Kind, fogs, gates, inFlip, items, lamps, spawns } from '../src/world/level';
@@ -33,3 +34,4 @@ describe('getting on', () => {
   }, 240000);
 });
 describe('what they leave you with', () => { it('says what it does, and has a picture', () => { for (const p of Object.values(PRIZES)) if (p.gives && p.gives !== 'hook') { expect(POWERS[p.gives], p.gives).toBeTruthy(); expect(hasIcon(p.gives), p.gives).toBe(true); } }); });
+describe('the one who used to come with you', () => { it('has been found something else, in a book from before', () => { const s = mend({ ...freshSave(), items: ['frame', 'pup'], downed: ['dad'] }); expect(s.items).toEqual(['frame', 'didnot']); expect(mend(s).items).toEqual(['frame', 'didnot']); expect(PRIZES.dad!.gives).toBe('didnot'); }); });

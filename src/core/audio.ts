@@ -17,7 +17,9 @@ export const BEDS: Record<string, { len: number; wet: number; wind: number; low:
   margin: { len: 0.9, wet: 0.12, wind: 0.1, low: 0.4, bits: [['pencil', 3.5, 0.13], ['tick', 1, 0.04], ['page', 11, 0.09]] }, verso: { len: 4.2, wet: 0.45, wind: 0.11, low: 0.5, bits: [['pencil', 17, 0.09], ['sigh', 11, 0.09]] },
 };
 /** What's underfoot. */
-export type Floor = 'stone' | 'wood' | 'paper' | 'soft' | 'wet' | 'grit';
+export type Floor = 'stone' | 'wood' | 'paper' | 'soft' | 'wet' | 'grit' | 'snow' | 'hard';
+/** So that each of them's about as loud as the next: over the wind, and under everything else. */
+const LOUD: Record<Floor, number> = { stone: 1.12, wood: 0.66, paper: 1.6, soft: 1.35, wet: 1.75, grit: 1.7, snow: 2.3, hard: 1.1 };
 /** What he finished them with, as far as an ear's concerned. */
 export type Make = 'blade' | 'blunt' | 'wet';
 export class Audio {
@@ -90,6 +92,20 @@ export class Audio {
       case 'wood': this.tone(190 * p, 92, 0.09, 0.2 * v); this.hiss(520 * p, 210, 0.06, 0.12 * v, 1); break; case 'paper': this.hiss(1900 * p, 3300, 0.06, 0.09 * v, 0.7); this.hiss(600, 240, 0.06, 0.1 * v, 0.8, 0.02); break;
       case 'soft': this.hiss(330 * p, 150, 0.09, 0.15 * v, 0.7); break; case 'wet': this.hiss(1500 * p, 420, 0.15, 0.17 * v, 0.8); this.tone(420 * p, 900, 0.06, 0.05 * v, 'sine', 0.04); break;
       case 'grit': this.hiss(3000 * p, 1100, 0.05, 0.1 * v, 0.7); this.hiss(2300 * p, 800, 0.07, 0.1 * v, 0.7, 0.05); break; default: this.hiss(700 * p, 240, 0.07, 0.15 * v, 0.8); this.tone(120 * p, 60, 0.05, 0.13 * v); }
+  }
+  /** His own, going along: the heel, and then the rest of it. Never quite the same twice, and one foot's a bit lower than the other. */
+  tread(v: number, on: Floor, left: boolean): void {
+    if (!this.ctx) return; const r = Math.random, p = (left ? 0.95 : 1.04) * (0.94 + r() * 0.12), k = v * LOUD[on] * (0.85 + r() * 0.3), at = 0.045 + r() * 0.015, low = (f: number, d: number, g: number, w = 0) => this.tone(f * p, f * 0.55 * p, d, g * k, 'sine', w), sc = (f0: number, f1: number, d: number, g: number, q: number, w = 0) => this.hiss(f0 * p, f1 * p, d, g * k, q, w); this.side = left ? -0.09 : 0.09;
+    switch (on) {
+      case 'wood': low(165, 0.1, 0.34); low(310, 0.05, 0.1); sc(900, 380, 0.045, 0.3, 1.1); low(210, 0.06, 0.1, at); break;
+      case 'paper': low(105, 0.07, 0.2); sc(1700, 2900, 0.07, 0.24, 0.7); sc(2600, 1500, 0.06, 0.13, 0.8, at); break;
+      case 'soft': low(88, 0.1, 0.32); sc(420, 190, 0.1, 0.42, 0.7); break;
+      case 'wet': low(110, 0.08, 0.2); sc(1300, 480, 0.13, 0.34, 0.8); this.tone(430 * p, 880 * p, 0.06, 0.07 * k, 'sine', at); sc(2600, 1400, 0.08, 0.1, 0.8, at); break;
+      case 'grit': low(100, 0.07, 0.2); for (let i = 0; i < 4; i++) sc(2700 - i * 260, 1200, 0.03 + r() * 0.02, 0.2 - i * 0.03, 0.9, i * 0.022 + r() * 0.01); break;
+      case 'snow': low(92, 0.09, 0.2); for (let i = 0; i < 5; i++) sc(1150 + r() * 500, 700, 0.04, 0.22 - i * 0.025, 1.8, i * 0.024); break;
+      case 'hard': low(150, 0.06, 0.24); sc(2100, 1300, 0.03, 0.24, 1.6); this.tone(1240 * p, 1100 * p, 0.05, 0.025 * k, 'triangle'); sc(1700, 1000, 0.025, 0.1, 1.6, at); break;
+      default: low(118, 0.085, 0.34); sc(760, 280, 0.06, 0.36, 0.8); sc(1500, 800, 0.035, 0.12, 0.9, at);
+    } this.side = 0;
   }
   scratch(): void { for (let i = 0; i < 3; i++) setTimeout(() => this.hiss(3200, 2300, 0.09, 0.3, 3), i * 85); }
   /** Steel on steel: a handful of partials that don't agree. */

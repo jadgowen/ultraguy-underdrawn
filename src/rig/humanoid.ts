@@ -130,6 +130,8 @@ export class Humanoid {
     return acc + w;
   }
   private baseY = HIP_Y;
+  /** How many times he's put a foot down. The left's the even ones. */
+  get trod(): number { return Math.floor((this.phase - 0.45) * 2); }
 
   update(dt: number, m: Motion): void {
     this.weigh(dt); { const g = this.gz, t = this.gt, k = Math.min(1, dt * 6.5); g.w += (t.w - g.w) * k; g.y += (t.y * t.w - g.y) * k; g.p += (t.p * t.w - g.p) * k; }
