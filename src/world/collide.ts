@@ -21,6 +21,8 @@ export class World {
     for (const [ox, oz] of r ? [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] : [[0, 0]]) for (const b of this.near(x + ox, z + oz)) if (!b.off && x + ox >= b.x0 && x + ox <= b.x1 && z + oz >= b.z0 && z + oz <= b.z1 && b.y1 <= y + STEP && b.y1 > best) best = b.y1;
     return best;
   }
+  /** Is there room to stand there, that wide? */
+  room(x: number, z: number, y: number, r: number, h = 1.6): boolean { const c = World.C, i0 = Math.floor((x - r) / c), i1 = Math.floor((x + r) / c), j0 = Math.floor((z - r) / c), j1 = Math.floor((z + r) / c); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const b of this.grid.get(i * 4096 + j) ?? []) { if (b.off || b.y1 <= y + STEP || b.y0 >= y + h) continue; const dx = x - Math.max(b.x0, Math.min(x, b.x1)), dz = z - Math.max(b.z0, Math.min(z, b.z1)); if (dx * dx + dz * dz < r * r) return false; } return true; }
   /** The first thing over your head, from `y` up. */
   ceil(x: number, z: number, y: number, r = 0): number { let best = Infinity; for (const [ox, oz] of r ? [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] : [[0, 0]]) for (const b of this.near(x + ox, z + oz)) if (!b.off && x + ox >= b.x0 && x + ox <= b.x1 && z + oz >= b.z0 && z + oz <= b.z1 && b.y0 >= y - 0.05 && b.y0 < best) best = b.y0; return best; }
   /** Moves a body sideways, sliding along what it meets. */

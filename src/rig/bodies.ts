@@ -1,4 +1,5 @@
 // Who's down here. The drafts are an artist's wooden mannequins, never given faces; the rest are what was used on them.
+import { Cord } from './cord';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { INK, type InkMat, inkMat } from '../render/ink';
@@ -33,7 +34,7 @@ const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0): G => ni(new 
 const cone = (r: number, h: number, n: number, x = 0, y = 0, z = 0): G => ni(new THREE.ConeGeometry(r, h, n).translate(x, y, z));
 
 /** A weapon in a hand: it points down its own -Y, on from the arm. `base`..`tip` is the part that cuts. */
-export interface Weapon { /** The part that swings after the rest of it. */ sway?: { g: THREE.Group; q: THREE.Quaternion; len: number }; /** The other one, in the other hand. */ twin?: { group: THREE.Group; base: THREE.Vector3; tip: THREE.Vector3 }; group: THREE.Group; base: THREE.Vector3; tip: THREE.Vector3; edge: InkMat }
+export interface Weapon { /** It's on a lead. */ cord?: Cord; /** The part that swings after the rest of it. */ sway?: { g: THREE.Group; q: THREE.Quaternion; len: number }; /** The other one, in the other hand. */ twin?: { group: THREE.Group; base: THREE.Vector3; tip: THREE.Vector3 }; group: THREE.Group; base: THREE.Vector3; tip: THREE.Vector3; edge: InkMat }
 
 function put(h: Humanoid, b: Bone, mat: InkMat, ...gs: G[]): void {
   const loose = gs.some((g) => g.attributes.cloth); if (loose) { for (const g of gs) if (!g.attributes.cloth) g.setAttribute('cloth', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); if (!h.cloths.some((c) => c.mat === mat)) h.cloths.push({ mat, bone: b, p: new THREE.Vector4(), v: new THREE.Vector4() }); }
@@ -46,15 +47,15 @@ function weapon(h: Humanoid, side: 'L' | 'R', parts: [InkMat, G[]][], base: numb
 
 const SQ = new THREE.Quaternion(), SQ2 = new THREE.Quaternion();
 /** What's on the end of a cord gets there after the hand does, and goes on past it. */
-export function sway(w: Weapon, dt: number): void { const s = w.sway; if (!s) return; w.group.getWorldQuaternion(SQ); if (dt > 0.5) s.q.copy(SQ); const lag = s.q.angleTo(SQ); s.q.slerp(SQ, Math.min(1, dt * 15)); if (lag > 1.5) s.q.slerp(SQ, 1 - 1.5 / lag); s.g.quaternion.copy(SQ2.copy(SQ).invert().multiply(s.q)); s.len += (1 + Math.min(0.32, lag * 0.35) - s.len) * Math.min(1, dt * 12); s.g.scale.set(1, s.len, 1); }
+export function sway(w: Weapon, dt: number, on: { pull: number; ground: number; who: { x: number; y: number; z: number; r: number; h: number } | null; aim?: THREE.Vector3; lag?: number } = { pull: 0, ground: -1e4, who: null }): void { w.cord?.update(dt, on.pull, on.ground, on.who, on.aim, on.lag); const s = w.sway; if (!s) return; w.group.getWorldQuaternion(SQ); if (dt > 0.5) s.q.copy(SQ); const lag = s.q.angleTo(SQ); s.q.slerp(SQ, Math.min(1, dt * 15)); if (lag > 1.5) s.q.slerp(SQ, 1 - 1.5 / lag); s.g.quaternion.copy(SQ2.copy(SQ).invert().multiply(s.q)); s.len += (1 + Math.min(0.32, lag * 0.35) - s.len) * Math.min(1, dt * 12); s.g.scale.set(1, s.len, 1); }
 /** Where the cutting part of it is now. */
-export const edgeAt = (w: Weapon, v: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 => (w.sway?.g ?? w.group).localToWorld(out.copy(v));
+export const edgeAt = (w: Weapon, v: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 => w.cord ? w.cord.at(v === w.tip ? 1 : 0.62, out) : (w.sway?.g ?? w.group).localToWorld(out.copy(v));
 /** A telephone's handset, on its cord. */
-function handset(h: Humanoid, side: 'L' | 'R', len: number, k: number, blk: InkMat, brass: InkMat, e: InkMat): Weapon {
-  const w = weapon(h, side, [[brass, [cyl(0.03, 0.036, 0.26, 0, 0, 0)]]], len * 0.6, len + 0.3 * k, e), g = new THREE.Group(); w.group.add(g); const pts: THREE.Vector3[] = []; const n = Math.round(len * 46); for (let i = 0; i <= n; i++) { const a = i * 0.95, r = 0.045 * k * Math.min(1, i / 8, (n - i) / 5 + 0.3); pts.push(new THREE.Vector3(Math.cos(a) * r, -0.12 - (i / n) * (len - 0.18), Math.sin(a) * r)); }
-  const add = (m: InkMat, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.castShadow = true; g.add(x); if (!h.mats.includes(m)) h.mats.push(m); }; add(blk, ni(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, 0.013 * k, 4)));
+function handset(h: Humanoid, side: 'L' | 'R', len: number, full: number, k: number, blk: InkMat, brass: InkMat, e: InkMat): Weapon {
+  const w = weapon(h, side, [[brass, [cyl(0.03, 0.036, 0.26, 0, 0, 0)]]], len * 0.6, len + 0.3 * k, e), g = new THREE.Group(); w.group.add(g); w.cord = new Cord(w.group, g, len * 0.86, len * full, 0.013 * k, 0.2 * k); const lead = new THREE.Mesh(w.cord.geo, blk); lead.frustumCulled = false; lead.castShadow = true; w.group.add(lead);
+  const add = (m: InkMat, ...gs: G[]) => { const x = new THREE.Mesh(mergeGeometries(gs), m); x.castShadow = true; x.position.y = len; g.add(x); if (!h.mats.includes(m)) h.mats.push(m); };
   const bow = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.27 * k, -len + 0.03, 0), new THREE.Vector3(0, -len - 0.02 + 0.2 * k, 0), new THREE.Vector3(0.27 * k, -len + 0.03, 0)); add(blk, ni(new THREE.TubeGeometry(bow, 12, 0.048 * k, 8)), ...[-1, 1].map((s) => ni(new THREE.CylinderGeometry(0.085 * k, 0.12 * k, 0.12 * k, 14).rotateZ(s * 0.22).translate(s * 0.29 * k, -len - 0.04 * k, 0)))); add(brass, ...[-1, 1].map((s) => ni(new THREE.TorusGeometry(0.1 * k, 0.014 * k, 5, 16).rotateX(Math.PI / 2).rotateZ(s * 0.22).translate(s * 0.3 * k, -len - 0.09 * k, 0)))); add(e, ...[-1, 1].map((s) => ni(new THREE.CylinderGeometry(0.075 * k, 0.075 * k, 0.02, 12).rotateZ(s * 0.22).translate(s * 0.305 * k, -len - 0.105 * k, 0))));
-  w.sway = { g, q: new THREE.Quaternion(), len: 1 }; return w;
+  return w;
 }
 
 /** A pencil: six sides, sharpened. Pointing down. */
@@ -108,7 +109,7 @@ export function makeHero(): { h: Humanoid; w: Weapon; arms: Record<WeaponId, Wea
   const e6 = mint(), lp = pencil(0.045, 1.75, -0.45), long = weapon(h, 'L', [[inkMat({ color: '#b98a2c' }), [lp.body]], [inkMat({ color: '#d2b98a' }), [lp.wood]], [grip, [lp.lead, cyl(0.05, 0.05, 0.14, 0, 0.42, 0, 6)]], [e6, [cyl(0.048, 0.048, 0.05, 0, -1.24, 0, 6), cyl(0.05, 0.05, 0.03, 0, 0.33, 0, 6)]]], 1.1, 1.5, e6);
   // a pair of scissors, come apart at the rivet
   const e7 = mint(), half = (sd: 'L' | 'R', k: number): Weapon => { const q = new THREE.Shape(); q.moveTo(-0.05 * k, 0); q.lineTo(0.035 * k, 0); q.quadraticCurveTo(0.06 * k, -0.45, 0.012 * k, -0.86); q.lineTo(-0.02 * k, -0.84); q.closePath(); return weapon(h, sd, [[steel, [ni(new THREE.ExtrudeGeometry(q, { depth: 0.02, bevelEnabled: false }).translate(0, -0.16, -0.01)), ni(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 12).rotateX(Math.PI / 2).translate(0, -0.2, 0))]], [inkMat({ color: '#a83a2c' }), [ni(new THREE.TorusGeometry(0.075, 0.022, 7, 18).scale(0.8, 1.3, 1).translate(k * 0.03, 0.02, 0))]], [e7, [box(0.012, 0.74, 0.03, -0.028 * k, -0.6, 0), ni(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 10).rotateX(Math.PI / 2).translate(0, -0.2, 0))]]], 0.25, 1, e7); }; const shears = half('L', 1), sh2 = half('R', -1); shears.twin = sh2;
-  const e8 = mint(), phone = handset(h, 'L', 1.35, 1, inkMat({ color: '#1f1b28' }), inkMat({ color: '#b08d3c' }), e8);
+  const e8 = mint(), phone = handset(h, 'L', 1.35, 2.15, 1, inkMat({ color: '#1f1b28' }), inkMat({ color: '#b08d3c' }), e8);
   const e9 = mint(), leaf = [inkMat({ color: '#e9dfc4', pattern: 'page', side: THREE.DoubleSide }), inkMat({ color: '#6a3560' }), e9, inkMat({ color: '#c4604e', side: THREE.DoubleSide })] as const, folded = fan(h, 'L', weapon, 0.98, 1.75, ...leaf); e9.side = THREE.DoubleSide; folded.twin = fan(h, 'R', weapon, 0.9, 1.75, ...leaf);
   const eb = mint(), stick = baton(h, 'L', weapon, 1.2, inkMat({ color: '#efe8d4' }), inkMat({ color: '#a8743c' }), eb);
   const ec = mint(), punch = fist(h, 'L', weapon, 1.15, inkMat({ color: '#b5302a' }), inkMat({ color: '#e0b030' }), ec);
@@ -199,7 +200,7 @@ export function makeBody(look: Look): Body {
     // the head: base, dial, cradle; and two bells for ears
     const S = new THREE.Shape(); S.moveTo(-0.25, 0); S.lineTo(0.25, 0); S.quadraticCurveTo(0.2, 0.16, 0.13, 0.27); S.lineTo(-0.13, 0.27); S.quadraticCurveTo(-0.2, 0.16, -0.25, 0); put(h, 'head', blk, ni(new THREE.ExtrudeGeometry(S, { depth: 0.3, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }).translate(0, 0.02, -0.17)), box(0.3, 0.045, 0.12, 0, 0.31, -0.02), ...[-1, 1].flatMap((s) => [box(0.035, 0.11, 0.05, s * 0.14, 0.36, 0.03), box(0.035, 0.11, 0.05, s * 0.14, 0.36, -0.07)]));
     const DZ = 0.165; put(h, 'head', ivory, ni(new THREE.CylinderGeometry(0.115, 0.115, 0.02, 26).rotateX(Math.PI / 2).translate(0, 0.145, DZ))); put(h, 'head', brass, ni(new THREE.TorusGeometry(0.12, 0.013, 6, 28).translate(0, 0.145, DZ + 0.012)), ni(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 16).rotateX(Math.PI / 2).translate(0, 0.145, DZ + 0.02)), ...[-1, 1].map((s) => ni(new THREE.SphereGeometry(0.085, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-s * Math.PI / 2).translate(s * 0.25, 0.14, -0.02)))); put(h, 'head', num, ...Array.from({ length: 10 }, (_, i) => { const a = 0.6 + i * 0.53; return ni(new THREE.CylinderGeometry(0.0155, 0.0155, 0.016, 9).rotateX(Math.PI / 2).translate(Math.sin(a) * 0.079, 0.145 + Math.cos(a) * 0.079, DZ + 0.018)); }));
-    const e = inkMat({ color: '#ffd890', emissive: '#ffb14a', glow: 0.9 }); return { h, side: 'R', weapon: handset(h, 'R', 1.75, 1.35, blk, brass, e) };
+    const e = inkMat({ color: '#ffd890', emissive: '#ffb14a', glow: 0.9 }); return { h, side: 'R', weapon: handset(h, 'R', 1.75, 1.5, 1.35, blk, brass, e) };
   }
   if (look === 'oper') { // an operator: a headset, a cardigan, and a plug on a long cord
     const w = wood('#b39a86'), dk = wood(DARK), wool = inkMat({ color: '#4d6b6a', side: THREE.DoubleSide }), br = inkMat({ color: '#b08d3c' }); mannequin(h, w, dk, 0.9); crossed(h, 0.8); put(h, 'hips', wool, skirt(0.15, 0.27, 0.62, 0.08, 2.4, 0.3)); put(h, 'spine', wool, ni(new THREE.CylinderGeometry(0.23, 0.15, 0.44, 14, 1, true, 0.4, Math.PI * 2 - 0.8).translate(0, 0.22, 0))); for (const s of ['L', 'R'] as const) put(h, `upperArm${s}`, wool, ni(new THREE.CylinderGeometry(0.066, 0.072, 0.26, 10, 1, true).translate(0, -0.15, 0)));

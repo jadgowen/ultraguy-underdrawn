@@ -20,7 +20,7 @@ export class Hud {
   private once(sel: string, html: string, cls = ''): void { const e = this.q(sel); e.className = sel.slice(1) + ' ' + cls; e.innerHTML = html; void e.offsetWidth; e.classList.add('go'); }
   pale(on: boolean): void { this.isPale = on; this.root.classList.toggle('pale', on); }
   /** Black at the top, black at the bottom, and who it is. */
-  meet(n: string, t: string): void { this.root.classList.toggle('cine', !!n); if (n) this.q('.meet').innerHTML = `<i></i><i></i><div><b>${n}</b><u></u><span>${t}</span></div>`; }
+  /** The bars; and whoever it is, once you're to know. */ meet(n: string, t: string, on = !!n): void { const was = this.root.classList.contains('cine'); this.root.classList.toggle('cine', on); if (on && !was) this.q('.meet').innerHTML = '<i></i><i></i>'; if (n) this.q('.meet').insertAdjacentHTML('beforeend', `<div><b>${n}</b><u></u><span>${t}</span></div>`); }
   banner(t: string, cls: string): void { this.once('.banner', t, cls); }
   area(t: string, fresh = false): void { this.once('.area', `${t}${fresh ? `<small>${key('map')}drawn on the map</small>` : ''}`); }
   /** What a toy says, in what it says it in. */ private burst: HTMLElement | null = null; private burstT = 0;
