@@ -5,7 +5,9 @@ import { inkMat } from '../render/ink';
 import type { Solid } from './kit';
 
 export type G = THREE.BufferGeometry;
-export const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); return x; };
+export const ni = (g: G): G => { const x = g.index ? g.toNonIndexed() : g; x.deleteAttribute('uv'); faced(x); return x; };
+/** Something with no size to it doesn't face any way, and the light can't be worked out for it: and one dot of that, once it's been bloomed, is the whole screen gone black. So it faces up. */
+export function faced(g: G): void { const n = g.attributes.normal; if (n) for (let i = 0; i < n.count; i++) if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 0.01)) n.setXYZ(i, 0, 1, 0); }
 export const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): G => ni(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
 let seed = 7; export const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 

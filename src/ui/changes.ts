@@ -1,6 +1,9 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '38', date: '25 December 2026', name: 'Lights back on', did: [
+    'Fixed the screen flickering black all through the fight with the Sitter. Three of the other new arenas could have done the same, and they are fixed too.',
+    'Nothing else in the game can black out the screen in that way any more.'] },
   { v: '37', date: '25 December 2026', name: 'Not another square room', did: [
     'Twenty-four boss arenas have been rebuilt, each around whoever is waiting in it. No two are the same shape.',
     'Some are not flat any more: there is a hill to fight over, a bowl everything runs down into, a stack of pages, a table to climb on, and a bed nobody has made.',

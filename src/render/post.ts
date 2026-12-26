@@ -15,6 +15,8 @@ export class Post {
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.FloatType);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.55, 0.5, 0.95);
+    { // one dot that isn't a number, spread about, is a black screen. It doesn't get as far as being spread about
+      const m = this.bloom.materialHighPassFilter, a = 'vec4 texel = texture2D( tDiffuse, vUv );'; if (!m.fragmentShader.includes(a)) throw new Error('the bloom has changed'); m.fragmentShader = m.fragmentShader.replace(a, a + ' if ( any( isnan( texel ) ) || any( isinf( texel ) ) ) texel = vec4( 0., 0., 0., 1. );'); m.needsUpdate = true; }
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: this.u, depthTest: false, depthWrite: false,
       vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
