@@ -1,6 +1,12 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '39', date: '25 December 2026', name: 'Further down the Margin', did: [
+    'The Margin comes in chapters now: four pages of whoever turns up, then somebody you have beaten before, in their own arena. Almost every boss in the game can be waiting, not just four of them.',
+    'After each chapter there are two ways on. Each shows you who is at the end of it, what is going to be harder, and what you get for that.',
+    'The page is drawn differently for every chapter, with things to get behind and up on, in the light of wherever you are heading.',
+    'Leave whenever you like: it keeps your place, and you can go on from the start of the page you were on with everything you had.',
+    'Once you have finished a chapter, you can start a new run from any you have got to. You pick up a few things first, but not as many as you would have had coming the long way.'] },
   { v: '38', date: '25 December 2026', name: 'Lights back on', did: [
     'Fixed the screen flickering black all through the fight with the Sitter. Three of the other new arenas could have done the same, and they are fixed too.',
     'Nothing else in the game can black out the screen in that way any more.'] },

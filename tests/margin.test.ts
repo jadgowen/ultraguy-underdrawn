@@ -1,14 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { BOONS, budget, crowd, CROWD, GUESTS } from '../src/game/margin';
+import { BOONS, budget, crowd, CROWD, host, hosts, lastOf, LAYOUTS, owed, starts, WAYS } from '../src/game/margin';
+import { Field } from '../src/game/paths';
+import { freshSave, mend } from '../src/game/save';
 import { hasIcon } from '../src/ui/icons';
 import { DEFS } from '../src/game/moves';
 import { PRIZES } from '../src/game/prizes';
-import { MARGIN, solids, spawns } from '../src/world/level';
+import { fogs, MARGIN, solids, spawns } from '../src/world/level';
 import { World } from '../src/world/collide';
 describe('the Margin', () => {
   it('spends what it has, on people it is allowed', () => { let q = 1; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let w = 1; w < 40; w++) for (let i = 0; i < 20; i++) { const c = crowd(w, rnd); expect(c.length).toBeGreaterThan(0); expect(c.length).toBeLessThanOrEqual(14); let n = 0; for (const k of c) { const d = CROWD.find((z) => z[0] === k)!; expect(d[2]).toBeLessThanOrEqual(w); n += d[1]; } expect(n).toBeLessThanOrEqual(budget(w)); } });
   it('has a picture for everything you can pick up', () => { for (const b of Object.values(BOONS)) expect(hasIcon(b.icon), b.icon).toBe(true); });
-  it('only asks people who can come', () => { for (const k of GUESTS) { expect(DEFS[k].boss).toBe(true); expect(PRIZES[k]).toBeTruthy(); } });
+  it('only calls on people who are in, and not the same ones over and over', () => {
+    const all = Object.keys(PRIZES); for (const k of hosts(all)) { expect(DEFS[k].boss, k).toBe(true); expect(spawns.some((s) => s.k === k), k).toBe(true); expect(k === 'proof' || fogs.some((f) => f.k === k), k).toBe(true); } expect(hosts(all)).not.toContain('doubt'); expect(hosts(all).length).toBeGreaterThan(20); expect(hosts(['proof'])).toEqual(['proof']);
+    const seen: string[] = []; for (let i = 0; i < 200; i++) { const k = host(all, seen); expect(seen.slice(-8)).not.toContain(k); seen.push(k); } expect(host(['proof'], ['proof'], 'proof')).toBe('proof'); expect(host(['proof', 'rule'], ['proof', 'rule'], 'rule')).toBe('proof');
+  });
+  it('knows where the chapters are', () => { expect([4, 5, 6, 10].map(lastOf)).toEqual([false, true, false, true]); expect(lastOf(0)).toBe(false); expect(starts(0)).toEqual([1]); expect(starts(4)).toEqual([1]); expect(starts(12)).toEqual([1, 6, 11]); expect(owed(1)).toBe(0); for (const n of starts(60).slice(1)) expect(owed(n)).toBeLessThan(n - 1); });
+  it('brings more when more is asked for', () => { for (let i = 0; i < 40; i++) expect(crowd(40, Math.random, 1.35).length).toBeLessThanOrEqual(19); for (const [k, w] of Object.entries(WAYS)) if (k !== 'plain') expect(w.good, k).toBeTruthy(); });
+  it('gives old books somewhere to keep a run', () => { const { run: _, ...old } = freshSave(); expect(mend(old).run).toBeNull(); });
+  it('leaves room to get round whatever is drawn on it', () => {
+    for (const [n, l] of LAYOUTS.entries()) { const w = new World(); for (const s of solids) if (Math.abs(s.z0 - MARGIN.z) < 60 || Math.abs(s.z1 - MARGIN.z) < 60) w.add({ ...s }); for (const [x, z, wd, d, h] of l) w.add({ x0: x - wd / 2, x1: x + wd / 2, z0: MARGIN.z + z - d / 2, z1: MARGIN.z + z + d / 2, y0: MARGIN.y, y1: MARGIN.y + h, hop: h < 1.5 });
+      expect(w.room(0, MARGIN.z - 6, MARGIN.y, 0.5), `${n} start`).toBe(true); const f = new Field(w, { x: 0, y: MARGIN.y, z: MARGIN.z - 6 }, 0.6); while (!f.work(50, [])); let tried = 0;
+      for (let i = 0; i < 24; i++) for (const r of [5, 9, 12.5]) { const a = (i / 24) * 6.283, x = Math.sin(a) * r, z = MARGIN.z + Math.cos(a) * r, y = w.floor(x, z, MARGIN.y + 0.6); if (!w.room(x, z, y, 1)) continue; tried++; expect(f.far({ x, y, z }), `${n}: ${x.toFixed(1)}, ${(z - MARGIN.z).toFixed(1)}`).toBeLessThan(60); } expect(tried, `${n}`).toBeGreaterThan(36);
+      for (const x of [-5.2, -3.4, -3, -2.6, 0, 2.6, 3, 3.4, 5.2]) { const z = MARGIN.z + 2 - Math.abs(x) * 0.25, y = w.floor(x, z, MARGIN.y + 1); expect(f.far({ x, y, z }), `${n} pick ${x}`).toBeLessThan(60); }
+    }
+  });
   it('keeps you in', () => { const w = new World(); for (const s of solids) w.add({ ...s }); for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283, b = { x: MARGIN.x, y: MARGIN.y, z: MARGIN.z, vy: 0, r: 0.36, h: 1.7, grounded: true }; for (let j = 0; j < 400; j++) { w.slide(b, Math.sin(a) * 0.1, Math.cos(a) * 0.1); w.fall(b, 1 / 60); } expect(Math.hypot(b.x - MARGIN.x, b.z - MARGIN.z)).toBeLessThan(MARGIN.r + 2); expect(b.y).toBeCloseTo(MARGIN.y, 1); } });
   it('can bring back everybody it says it can', () => { for (const k of Object.keys(PRIZES)) { expect(spawns.some((s) => s.k === k), k).toBe(true); expect(DEFS[k as keyof typeof DEFS].title, k).toBeTruthy(); } });
 });
