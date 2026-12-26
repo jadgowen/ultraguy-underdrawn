@@ -1,6 +1,11 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '35', date: '25 December 2026', name: 'Four corners', did: [
+    'Number Nine now tells you where the torn corners are. Once you have all three colours, talk to them, and they will say where each one you are missing went.',
+    'After that, the missing corners are marked on your map and your compass. If the one you are missing is Number Nine\'s own, Number Nine is marked instead.',
+    'The corners look like corners: a scrap of paper in a shaft of red light that you can see from across the level.',
+    'The page in the Cathedral tells you who to ask, if you have not got all four.'] },
   { v: '34', date: '25 December 2026', name: 'Claws out', did: [
     'The cat on the mantelpiece is a good deal harder. Her paws are stuck for not much more than half as long, everything she does is quicker, she rests less, and she strings her swipes together. Pulling one paw free can mean that the other is already coming.',
     'She no longer coughs anything up at you. In return, she has a little less health.',
