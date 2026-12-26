@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { BOONS, budget, crowd, CROWD, choices, host, hosts, lastOf, LAYOUTS, owed, starts, WAYS } from '../src/game/margin';
 import { PAIRS, pairOf, TRICKS, twist, TWISTS } from '../src/game/tricks';
 import { Field } from '../src/game/paths';
-import { freshSave, mend } from '../src/game/save';
+import { due, FAR, reward } from '../src/game/far';
+import { COATS } from '../src/game/items';
+import { freshSave, mend, nextCycle } from '../src/game/save';
 import { hasIcon } from '../src/ui/icons';
 import { DEFS } from '../src/game/moves';
 import { PRIZES } from '../src/game/prizes';
@@ -30,6 +32,11 @@ describe('the Margin', () => {
       for (let i = 0; i < 24; i++) for (const r of [5, 9, 12.5]) { const a = (i / 24) * 6.283, x = Math.sin(a) * r, z = MARGIN.z + Math.cos(a) * r, y = w.floor(x, z, MARGIN.y + 0.6); if (!w.room(x, z, y, 1)) continue; tried++; expect(f.far({ x, y, z }), `${n}: ${x.toFixed(1)}, ${(z - MARGIN.z).toFixed(1)}`).toBeLessThan(60); } expect(tried, `${n}`).toBeGreaterThan(36);
       for (const x of [-5.2, -3.4, -3, -2.6, 0, 2.6, 3, 3.4, 5.2]) { const z = MARGIN.z + 2 - Math.abs(x) * 0.25, y = w.floor(x, z, MARGIN.y + 1); expect(f.far({ x, y, z }), `${n} pick ${x}`).toBeLessThan(60); }
     }
+  });
+  it('has something waiting further down, once each, for whoever has been that far', () => {
+    const s = freshSave(); expect(due(s)).toEqual([]); s.margin = 34; expect(due(s).map((f) => f.page)).toEqual([10, 20, 30]); for (const f of FAR) { expect(lastOf(f.page), f.id).toBe(true); expect(hasIcon(f.icon) || f.icon.startsWith('coat:'), f.icon).toBe(true); if (f.icon.startsWith('coat:')) expect(COATS[f.icon.slice(5)]?.far, f.icon).toBe(true); }
+    const said: string[] = [], g = { save: s, get slots() { return 2; }, audio: { play() {}, toll() {}, scratch() {} }, hud: { item: (t: string) => said.push(t), banner: (t: string) => said.push(t) } }; for (const b of reward(g as never)) b.go(); expect(said.length).toBe(3); expect(s.coats).toContain('margin'); expect(s.trinkets).toEqual(['ditto']); expect(s.worn).toEqual(['ditto']); expect(s.weapons).toContain('obelus'); expect(s.weapon).toBe('edge'); for (const b of reward(g as never)) b.go(); expect(said.length).toBe(3);
+    s.margin = 50; for (const b of reward(g as never)) b.go(); expect(said).toContain('P.T.O.'); expect(s.coats).toContain('high'); const n = nextCycle({ ...s, items: ['hook', 'tag', 'i2'] }); expect(n.items).toEqual(['tag']); n.margin = s.margin; expect(due(n)).toEqual([]);
   });
   it('keeps you in', () => { const w = new World(); for (const s of solids) w.add({ ...s }); for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283, b = { x: MARGIN.x, y: MARGIN.y, z: MARGIN.z, vy: 0, r: 0.36, h: 1.7, grounded: true }; for (let j = 0; j < 400; j++) { w.slide(b, Math.sin(a) * 0.1, Math.cos(a) * 0.1); w.fall(b, 1 / 60); } expect(Math.hypot(b.x - MARGIN.x, b.z - MARGIN.z)).toBeLessThan(MARGIN.r + 2); expect(b.y).toBeCloseTo(MARGIN.y, 1); } });
   it('can bring back everybody it says it can', () => { for (const k of Object.keys(PRIZES)) { expect(spawns.some((s) => s.k === k), k).toBe(true); expect(DEFS[k as keyof typeof DEFS].title, k).toBeTruthy(); } });

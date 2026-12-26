@@ -3,6 +3,7 @@ import { type Body } from '../src/world/collide';
 import { PHONES, FLICK, leafAt, belts, DRUM, drumAt, drums, gates, ISLE, items, lamps, notes, pressAt, presses, PRESS, pictures, wicks, spawns, START, TIDE, tideAt, TURN, VERSO } from '../src/world/level';
 import { CORNERS, TRINKETS } from '../src/game/trinkets';
 import { ITEMS } from '../src/game/items';
+import { FAR } from '../src/game/far';
 import { WEAPON_ORDER } from '../src/game/moves';
 import { PRIZES } from '../src/game/prizes';
 import { at, build, lamp, LOOP, near, type P, walk } from './ways';
@@ -56,7 +57,7 @@ describe('everything', () => {
 });
 describe('what there is to find', () => {
   it('has time to get from page to page', () => { for (let t = 0; t < FLICK.period; t += 0.01) expect(leafAt(0, t).on || leafAt(1, t).on).toBe(true); let both = 0; for (let t = 0; t < FLICK.period; t += 0.01) if (leafAt(0, t).on && leafAt(1, t).on) both += 0.01; expect(both).toBeGreaterThan(0.7); });
-  it('is all there: every trinket is somewhere, and there are enough corners', () => { const found = items.filter((i) => i.kind === 'trinket').map((i) => i.tr!); expect(new Set(found).size).toBe(found.length); for (const [id, t] of Object.entries(TRINKETS)) expect(found.includes(id) !== !!t.price, id).toBe(true); expect(items.filter((i) => i.kind === 'corner').length + 1).toBe(CORNERS); });
-  it('has every weapon somewhere, and nothing in the bag that is not a thing', () => { for (const w of WEAPON_ORDER) expect(w === 'edge' || items.some((i) => i.w === w) || Object.values(PRIZES).some((p) => p.weapon === w), w).toBe(true); for (const i of items) if (i.kind === 'bag') expect(ITEMS[i.b!], i.id).toBeTruthy(); });
+  it('is all there: every trinket is somewhere, and there are enough corners', () => { const found = items.filter((i) => i.kind === 'trinket').map((i) => i.tr!); expect(new Set(found).size).toBe(found.length); for (const [id, t] of Object.entries(TRINKETS)) expect([found.includes(id), !!t.price, FAR.some((f) => f.id === id && f.page === t.far)].filter(Boolean).length, id).toBe(1); expect(items.filter((i) => i.kind === 'corner').length + 1).toBe(CORNERS); });
+  it('has every weapon somewhere, and nothing in the bag that is not a thing', () => { for (const w of WEAPON_ORDER) expect(w === 'edge' || items.some((i) => i.w === w) || Object.values(PRIZES).some((p) => p.weapon === w) || FAR.some((f) => f.id === w), w).toBe(true); for (const i of items) if (i.kind === 'bag') expect(ITEMS[i.b!], i.id).toBeTruthy(); });
   it('has edges, on the other side', () => { const w = build(); for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283; const b: Body = { x: TURN.to[0], y: 9, z: TURN.to[2], vy: 0, r: 0.36, h: 1.7, grounded: true }; for (let t = 0; t < 900; t++) { w.slide(b, Math.cos(a) * 0.08, Math.sin(a) * 0.08); w.fall(b, 1 / 60); } expect(Math.hypot(b.x - VERSO.x, b.z - VERSO.z)).toBeLessThan(VERSO.r + 4); expect(b.y).toBeCloseTo(9, 1); } });
 });

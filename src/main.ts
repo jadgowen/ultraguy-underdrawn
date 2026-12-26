@@ -7,13 +7,14 @@ import { Audio } from './core/audio';
 import { Input } from './core/input';
 import { held, key, type PadBtn, PAD_KINDS, PAD_NAMES, padKey } from './core/pads';
 import { Game } from './game/game';
+import { due, FAR, got } from './game/far';
 import { DEFS, levelCost, WEAPON_ORDER, WEAPONS } from './game/moves';
 import { PRIZES } from './game/prizes';
 import { type Chapter, CHAPTERS, chapterOf, needs, stateOf } from './game/chapters';
 import type { Stats } from './game/player';
 import { ITEMS, STATS, TEMPER_MAX, temperCost } from './game/items';
 import { openBag, statKeys, statNow } from './ui/bag';
-import { useStudio } from './ui/icons';
+import { icon, useStudio } from './ui/icons';
 import { Studio } from './ui/studio';
 import { type Save, freshSave, lastSlot, nextCycle, openSlot, readSave, rubOut, SLOTS, writeSave } from './game/save';
 import { Post } from './render/post';
@@ -79,7 +80,7 @@ const away = (f: () => void): void => { menu.black(true); menu.hide(); setTimeou
 const clock = (t: number): string => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 /** Somebody already finished with, thought about hard enough. */
 /** Down the side of the page: on with the last one, or from any chapter he's got as far as. */
-const pagesDown = (): void => { const s = g.save, r = s.run, from = starts(s.margin).reverse(); if (!r && from.length < 2) { away(() => g.wander()); return; } menu.show('side', `<h2>The Margin</h2><p>Furthest: ${s.margin} ${s.margin === 1 ? 'page' : 'pages'}.${r ? ' Starting another run rubs out the one you left.' : ''}</p>`, [...(r ? [{ t: 'Go on from where you left it', d: 'With everything you had.', r: `page ${r.phase === 'wait' ? r.wave + 1 : r.wave}`, go: () => away(() => g.wander(r)) }] : []), ...from.map((n) => ({ t: n === 1 ? 'From the top' : `From page ${n}`, d: n === 1 ? 'Nothing in your hands, and all of it to come.' : `Pick up ${owed(n)} things first. You would have had ${n - 1}, coming the long way.`, go: () => away(() => g.wander(n)) })), { t: 'Not now', go: () => lamp() }], () => lamp()); };
+const pagesDown = (): void => { const s = g.save, r = s.run, from = starts(s.margin).reverse(); menu.show('side', `<h2>The Margin</h2><p>Furthest: ${s.margin} ${s.margin === 1 ? 'page' : 'pages'}.${r ? ' Starting another run rubs out the one you left.' : ''}</p><div class="far">${FAR.map((f) => { const own = got(s, f); return `<span class="${own ? 'own' : ''}">${icon(own ? f.icon : 'mystery')}<b>${own ? f.name : `Page ${f.page}`}</b></span>`; }).join('')}</div>${due(s).length ? '<p>You have been further than you have been paid for. Finish a page, any page, and it is yours.</p>' : ''}`, [...(r ? [{ t: 'Go on from where you left it', d: 'With everything you had.', r: `page ${r.phase === 'wait' ? r.wave + 1 : r.wave}`, go: () => away(() => g.wander(r)) }] : []), ...from.map((n) => ({ t: n === 1 ? 'From the top' : `From page ${n}`, d: n === 1 ? 'Nothing in your hands, and all of it to come.' : `Pick up ${owed(n)} things first. You would have had ${n - 1}, coming the long way.`, go: () => away(() => g.wander(n)) })), { t: 'Not now', go: () => lamp() }], () => lamp()); };
 const recall = (): void => { const s = g.save, who = (Object.keys(PRIZES) as Kind[]).filter((k) => s.downed.includes(k)); menu.show('side', '<h2>Think of somebody</h2><p>They will be how you remember them, and a little worse each time. Losing costs nothing.</p>', [...who.map((k) => { const a = s.again[k]; return { ic: `who:${k}`, t: DEFS[k].name, d: DEFS[k].title, r: a ? `${a.n}×, best ${clock(a.t)}` : '', go: () => away(() => g.recall(k)) }; }), { t: 'Think of something else', go: () => lamp() }], () => lamp()); };
 /** Everybody there is, and how you'd get to them. Picking one puts the footprints on to them. */
 const where = (back: () => void): void => {
@@ -106,7 +107,7 @@ function tick(dt: number): void {
 }
 async function boot(): Promise<void> {
   size(); bakeHero(await new GLTFLoader().loadAsync('./models/hero.glb')); g = new Game(scene, cam, input, audio, hud, post, readSave(lastSlot() ?? 0) ?? freshSave()); g.onRest = () => lamp(); g.onEnding = ending; g.onTrueEnding = trueEnding; g.onShop = () => shop(); apply(); await document.fonts.ready; r.compile(scene, cam);
-  if (import.meta.env.DEV) Object.assign(window, { __ug: { ...(await import('./debug')).sheets(() => g, cam, post, canvas), ...(await import('./dev-bot')).bot(() => g, input), g, input, menu, map, chart, hud, studio, tick, audio, THREE, r, begin, cam, post, play, bag, lamp, shop, sharpen, run: (s: number) => { for (let t = 0; t < s; t += 1 / 60) { input.poll(1 / 60); g.frame(1 / 60); input.flush(); } post.render(0); } } });
+  if (import.meta.env.DEV) Object.assign(window, { __ug: { ...(await import('./debug')).sheets(() => g, cam, post, canvas), ...(await import('./dev-bot')).bot(() => g, input), g, input, menu, map, chart, pagesDown, hud, studio, tick, audio, THREE, r, begin, cam, post, play, bag, lamp, shop, sharpen, run: (s: number) => { for (let t = 0; t < s; t += 1 / 60) { input.poll(1 / 60); g.frame(1 / 60); input.flush(); } post.render(0); } } });
   titleScreen(); requestAnimationFrame(loop);
 }
 function loop(now: number): void {

@@ -28,7 +28,7 @@ export const DROPS: Partial<Record<Kind, [number, string[]]>> = {
 export const TEMPER_MAX = 6;
 export const temperCost = (n: number): { filing: number; ink: number } => ({ filing: n + 1, ink: Math.round(220 * (n + 1) ** 1.7) });
 /** How he's painted. Each boss leaves a colour behind; none of them makes any difference, except to how he feels. */
-export interface Coat { /** Only from the Margin. */ far?: boolean; name: string; text: string; after?: Kind; main: string; dark?: string }
+export interface Coat { /** Only from the Margin. */ far?: boolean; name: string; text: string; after?: Kind; main: string; dark?: string; /** It shines, this much; and it comes off on the floor. */ glow?: number }
 export const COATS: Record<string, Coat> = {
   own: { name: 'His Own', text: 'Orange. Always was.', main: '' },
   primer: { name: 'Primer', text: 'What goes on before anything else does.', after: 'proof', main: '#b9b4ac' },
@@ -40,6 +40,7 @@ export const COATS: Record<string, Coat> = {
   black: { name: 'Bakelite', text: 'You can see yourself in it. You look engaged.', after: 'phone', main: '#2b2835' },
   blue2: { name: 'Blue Pencil', text: 'The camera cannot see it. You could be anywhere.', after: 'tween', main: '#7fa8ea' },
   margin: { name: 'Biro', text: 'Whatever was nearest. Ten pages down the side, and still going.', main: '#3a3f8f', far: true },
+  high: { name: 'Highlighter', text: 'It glows, a bit, and it comes off on the floor. Everywhere that you have been turns out to have been important.', main: '#e6f03a', glow: 0.34, far: true },
   sugar: { name: 'Sugar Paper', text: 'What they gave you to draw on when you were small. It fades if you leave it by the window.', after: 'king', main: '#4c8f94' },
   ivory: { name: 'Ivory Key', text: 'For the evening. Try not to sit down on anything that plays.', after: 'maestro', main: '#e6dcc2' },
   factory: { name: 'Factory Colours', text: 'Not quite the right orange. They said that nobody would notice, and he never said anything else about it.', after: 'poser', main: '#ff6a2a' },

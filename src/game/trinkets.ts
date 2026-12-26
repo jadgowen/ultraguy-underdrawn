@@ -1,5 +1,5 @@
 // Small things to wear, two at a time. What each does is where it's used: search for wears('...').
-export interface Trinket { name: string; text: string; /** What the dog wants for it, if he's the one who has it. */ price?: number }
+export interface Trinket { name: string; text: string; /** What the dog wants for it, if he's the one who has it. */ price?: number; /** How many pages down the Margin it is, if it's there. */ far?: number }
 export const TRINKETS: Record<string, Trinket> = {
   pin: { name: 'Drawing Pin', text: 'Heavy blows push you back, but do not put you on the floor.' },
   blotter: { name: 'Blotting Paper', text: 'Hitting back wins you much more of what you just lost.' },
@@ -45,6 +45,7 @@ export const TRINKETS: Record<string, Trinket> = {
   die: { name: 'The Lost Die', text: 'It was down the back of the settee. One cut in six goes in twice as hard.' },
   crystal: { name: 'Crystal Set', text: 'It does not need a battery. When there is somebody in charge, the Ultra meter fills a third faster.' },
   rosette: { name: 'First Prize', text: 'As long as there is nothing wrong with you at all, you cut a fifth harder.' },
+  ditto: { name: 'Ditto Marks', text: 'As above. Every heavy blow that lands, lands again a moment later, half as hard.', far: 20 },
   bell: { name: 'Little Bell', text: 'They turn out to have been carrying things twice as often.', price: 1000 },
 };
 export const CORNERS = 4;

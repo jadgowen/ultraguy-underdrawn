@@ -6,7 +6,7 @@ import { CARRY, HERO } from '../src/rig/anims';
 import { HIP_Y, N, BONES, quats, sampleAnim } from '../src/rig/pose';
 
 /** How far it is from his palm to the end of it. */
-const LONG = { edge: 1.4, scalpel: 0.86, compass: 1.95, rule: 1.75, brush: 1.95, pencil: 1.5, brolly: 1.6, mallet: 1.5, baton: 1.3, mace: 1.6, bang: 1.4 } as const;
+const LONG = { edge: 1.4, scalpel: 0.86, compass: 1.95, rule: 1.75, brush: 1.95, pencil: 1.5, brolly: 1.6, mallet: 1.5, baton: 1.3, mace: 1.6, bang: 1.4, obelus: 1.5 } as const;
 describe('how he carries them', () => {
   it('keeps the ends of them off the floor', () => {
     const f = new Float32Array(N), q = BONES.map(() => new Quaternion());

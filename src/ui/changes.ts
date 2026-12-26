@@ -1,6 +1,13 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '41', date: '25 December 2026', name: 'P.T.O.', did: [
+    'There are four new things to earn a long way down the Margin, and nowhere else to get them. They are yours to keep and use everywhere.',
+    'Page 20: Ditto Marks, to wear. Every heavy blow that lands, lands again a moment later.',
+    'Page 30: the Dagger, a weapon. Every cut leaves a footnote hanging on them, and the heavy one looks them all up at once.',
+    'Page 40: a Treasury Tag, which is room to wear one more thing.',
+    'Page 50: a coat that glows and leaves its mark wherever you walk, and something written at the very bottom of the page.',
+    'The Margin menu shows what you have earned and which page the rest are on. If you have already been that far, finish any page and they are yours.'] },
   { v: '40', date: '25 December 2026', name: 'Pages with rules', did: [
     'Ten new things to pick up in the Margin, and these ones do something: a guard that shoots back, a dodge that leaves the floor burning, nibs that go round you, and more. There is always at least one on offer until you have had them all.',
     'Seven pairs of pickups do something extra together. When you have one half and the other turns up, it says so.',
