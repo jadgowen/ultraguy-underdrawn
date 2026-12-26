@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOONS, budget, crowd, CROWD, host, hosts, lastOf, LAYOUTS, owed, starts, WAYS } from '../src/game/margin';
+import { BOONS, budget, crowd, CROWD, choices, host, hosts, lastOf, LAYOUTS, owed, starts, WAYS } from '../src/game/margin';
+import { PAIRS, pairOf, TRICKS, twist, TWISTS } from '../src/game/tricks';
 import { Field } from '../src/game/paths';
 import { freshSave, mend } from '../src/game/save';
 import { hasIcon } from '../src/ui/icons';
@@ -14,6 +15,12 @@ describe('the Margin', () => {
     const all = Object.keys(PRIZES); for (const k of hosts(all)) { expect(DEFS[k].boss, k).toBe(true); expect(spawns.some((s) => s.k === k), k).toBe(true); expect(k === 'proof' || fogs.some((f) => f.k === k), k).toBe(true); } expect(hosts(all)).not.toContain('doubt'); expect(hosts(all).length).toBeGreaterThan(20); expect(hosts(['proof'])).toEqual(['proof']);
     const seen: string[] = []; for (let i = 0; i < 200; i++) { const k = host(all, seen); expect(seen.slice(-8)).not.toContain(k); seen.push(k); } expect(host(['proof'], ['proof'], 'proof')).toBe('proof'); expect(host(['proof', 'rule'], ['proof', 'rule'], 'rule')).toBe('proof');
   });
+  it('always has something to choose that does something', () => {
+    for (let i = 0; i < 300; i++) { const c = choices({}, i % 2 ? 3 : 5, false); expect(new Set(c).size).toBe(i % 2 ? 3 : 5); expect(c.some((id) => id in TRICKS)).toBe(true); expect(choices({}, 3, true).every((id) => id in TRICKS)).toBe(true); }
+    const full = Object.fromEntries(Object.entries(TRICKS).map(([k, t]) => [k, t.most!])); for (let i = 0; i < 100; i++) { const c = choices(full, 5, true); expect(c.length).toBe(5); expect(c.some((id) => id in TRICKS)).toBe(false); }
+  });
+  it('pairs things there really are, and only says so once', () => { for (const p of PAIRS) { expect(BOONS[p.a], p.name).toBeTruthy(); expect(BOONS[p.b], p.name).toBeTruthy(); expect(pairOf({ [p.a]: 1 }, p.b)).toBe(p); expect(pairOf({ [p.b]: 2 }, p.a)).toBe(p); expect(pairOf({ [p.a]: 1, [p.b]: 1 }, p.b)).toBeNull(); expect(pairOf({}, p.a)).toBeNull(); } for (const id of Object.keys(BOONS)) expect(PAIRS.filter((p) => p.a === id || p.b === id).length, id).toBeLessThan(2); });
+  it('leaves the first pages alone, and the ones that are somebody’s', () => { const seen = new Set<string>(); let n = 0; for (let i = 0; i < 4000; i++) { for (const w of [1, 2, 5, 40]) expect(twist(w, '')).toBe(''); const t = twist(8, 'rain'); expect(t).not.toBe('rain'); if (t) { n++; seen.add(t); } } expect(seen.size).toBe(Object.keys(TWISTS).length - 1); expect(n / 4000).toBeGreaterThan(0.3); expect(n / 4000).toBeLessThan(0.46); });
   it('knows where the chapters are', () => { expect([4, 5, 6, 10].map(lastOf)).toEqual([false, true, false, true]); expect(lastOf(0)).toBe(false); expect(starts(0)).toEqual([1]); expect(starts(4)).toEqual([1]); expect(starts(12)).toEqual([1, 6, 11]); expect(owed(1)).toBe(0); for (const n of starts(60).slice(1)) expect(owed(n)).toBeLessThan(n - 1); });
   it('brings more when more is asked for', () => { for (let i = 0; i < 40; i++) expect(crowd(40, Math.random, 1.35).length).toBeLessThanOrEqual(19); for (const [k, w] of Object.entries(WAYS)) if (k !== 'plain') expect(w.good, k).toBeTruthy(); });
   it('gives old books somewhere to keep a run', () => { const { run: _, ...old } = freshSave(); expect(mend(old).run).toBeNull(); });

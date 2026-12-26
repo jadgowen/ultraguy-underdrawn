@@ -1,6 +1,11 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '40', date: '25 December 2026', name: 'Pages with rules', did: [
+    'Ten new things to pick up in the Margin, and these ones do something: a guard that shoots back, a dodge that leaves the floor burning, nibs that go round you, and more. There is always at least one on offer until you have had them all.',
+    'Seven pairs of pickups do something extra together. When you have one half and the other turns up, it says so.',
+    'From page 3, some pages have a rule of their own: the lights go off, it rains ink, there is just one of them and it is enormous, and three others.',
+    'Get through a page with a rule and everything on offer afterwards is one of the good ones.'] },
   { v: '39', date: '25 December 2026', name: 'Further down the Margin', did: [
     'The Margin comes in chapters now: four pages of whoever turns up, then somebody you have beaten before, in their own arena. Almost every boss in the game can be waiting, not just four of them.',
     'After each chapter there are two ways on. Each shows you who is at the end of it, what is going to be harder, and what you get for that.',
