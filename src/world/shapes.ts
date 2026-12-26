@@ -9,11 +9,18 @@ export type Drawn = { zone: string; m: Mat; /** Edged, and with what stands on i
   | { k: 'hill'; x0: number; x1: number; z0: number; z1: number; h: (x: number, z: number) => number });
 export const drawn: Drawn[] = [];
 export const inside = (p: readonly P2[], x: number, z: number): boolean => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+/** The same answer as `inside`, and a great deal sooner: it's in squares, and only the ones that the edge goes through have to be worked out every time. */
+export function within(p: readonly P2[], C = 0.5): (x: number, z: number) => boolean {
+  const { x0, x1, z0, z1 } = span(p), w = Math.floor((x1 - x0) / C) + 1, h = Math.floor((z1 - z0) / C) + 1; if (p.length < 5 || w * h > 60000) return (x, z) => inside(p, x, z);
+  let q: Uint8Array | null = null; const E = 1e-6, col = (v: number): number => Math.max(0, Math.min(w - 1, Math.floor((v - x0) / C))), row = (v: number): number => Math.max(0, Math.min(h - 1, Math.floor((v - z0) / C)));
+  const rule = (): Uint8Array => { const g = new Uint8Array(w * h); for (let i = 0; i < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[(i + 1) % p.length], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / C)); for (let k = 0; k < n; k++) { const ux = ax + ((bx - ax) * k) / n, uz = az + ((bz - az) * k) / n, vx = ax + ((bx - ax) * (k + 1)) / n, vz = az + ((bz - az) * (k + 1)) / n; for (let c = col(Math.min(ux, vx) - E); c <= col(Math.max(ux, vx) + E); c++) for (let r = row(Math.min(uz, vz) - E); r <= row(Math.max(uz, vz) + E); r++) g[r * w + c] = 3; } } return g; };
+  return (x, z) => { if (x < x0 || x > x1 || z < z0 || z > z1) return false; q ??= rule(); const i = row(z) * w + col(x), k = q[i]; if (k === 3) return inside(p, x, z); if (k) return k === 1; const r = inside(p, x, z); q[i] = r ? 1 : 2; return r; };
+}
 const span = (p: readonly P2[]): { x0: number; x1: number; z0: number; z1: number } => ({ x0: Math.min(...p.map((q) => q[0])), x1: Math.max(...p.map((q) => q[0])), z0: Math.min(...p.map((q) => q[1])), z1: Math.max(...p.map((q) => q[1])) });
 type O = Partial<Solid> & { plain?: boolean };
 /** Level on top, and whatever shape you like round the outside. Down to the bottom of everything, unless it's told how thick. */
 export function flat(zone: string, m: Mat, pts: P2[], y1: number, th = y1 - DEEP, holes: P2[][] = [], o: O = {}): Solid {
-  const { plain, ...e } = o, b: Solid = { m: 'none', as: m, zone, ...span(pts), y0: y1 - th, y1, top: (x, z) => (inside(pts, x, z) && !holes.some((h) => inside(h, x, z)) ? y1 : null), ...e }; solids.push(b); drawn.push({ zone, m, k: 'flat', pts, holes, y0: y1 - th, y1, plain }); return b;
+  const { plain, ...e } = o, on = within(pts), out = holes.map((h) => within(h)), b: Solid = { m: 'none', as: m, zone, ...span(pts), y0: y1 - th, y1, top: (x, z) => (on(x, z) && !out.some((h) => h(x, z)) ? y1 : null), ...e }; solids.push(b); drawn.push({ zone, m, k: 'flat', pts, holes, y0: y1 - th, y1, plain }); return b;
 }
 /** Along a line, so wide, going up or down as it goes. Bends are cut across the corner. */
 export function sweep(zone: string, m: Mat, line: P3[], w: number, th = 0.5, o: O = {}): void {

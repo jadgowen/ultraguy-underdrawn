@@ -1,13 +1,14 @@
 // Where they're all waiting: that no two are alike, that he can get to all of it, and that whoever it is can get to him.
 import { describe, expect, it } from 'vitest';
 import { arenas, fogs, gates, solids, spawns } from '../src/world/level';
-import { drawn } from '../src/world/shapes';
+import { drawn, inside, within } from '../src/world/shapes';
 import { DEFS } from '../src/game/moves';
 import { Field } from '../src/game/paths';
 import { build } from './ways';
 
 const w = build(...gates.map((g) => g.box.id!), ...fogs.map((f) => f.box.id!));
 describe('where each of them is waiting', () => {
+  it('says the same thing quickly as it does slowly', () => { let s = 11, n = 0; const rnd = (): number => (s = (s * 16807) % 2147483647) / 2147483647; for (const d of drawn) if (d.k === 'flat') { const f = within(d.pts), X = d.pts.map((p) => p[0]), Z = d.pts.map((p) => p[1]), x0 = Math.min(...X), z0 = Math.min(...Z), w = Math.max(...X) - x0, h = Math.max(...Z) - z0; for (let i = 0; i < 1500; i++) { const x = x0 - 0.2 + rnd() * (w + 0.4), z = z0 - 0.2 + rnd() * (h + 0.4); if (f(x, z) !== inside(d.pts, x, z)) n++; } } expect(n).toBe(0); });
   it('has a shape of its own for nearly all of them, and a name', () => { expect(arenas.length).toBeGreaterThan(22); expect(new Set(arenas.map((a) => a.name)).size).toBe(arenas.length); const sig = arenas.map((a) => JSON.stringify(drawn.filter((d) => d.k === 'flat' && d.zone === a.zone && d.pts.every(([x, z]) => x >= a.x0 - 0.01 && x <= a.x1 + 0.01 && z >= a.z0 - 0.01 && z <= a.z1 + 0.01)).map((d) => d.k === 'flat' && d.pts.map(([x, z]) => [Math.round(x - a.x), Math.round(z - a.z)])))); expect(new Set(sig.filter((s) => s !== '[]')).size).toBe(sig.filter((s) => s !== '[]').length); });
   for (const a of arenas) it(`${a.k}: ${a.name}`, () => {
     const f = fogs.find((q) => q.k === a.k)!, [x, y, z] = f.to; expect(w.floor(x, z, y), 'the way in').toBeCloseTo(y, 1); expect(w.room(x, z, y, 0.6), 'nothing in the way of the door').toBe(true);
