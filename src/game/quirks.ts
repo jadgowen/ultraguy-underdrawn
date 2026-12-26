@@ -12,7 +12,7 @@ const V = new THREE.Vector3(), wrap = (a: number): number => Math.atan2(Math.sin
 export interface Habit { /** Holds it, this often, for this much longer. You have to watch the glint. */ late?: [number, number]; /** In, hits you, and off again. */ run?: boolean; /** Won't go first, for as long as he can stand it. */ wait?: number; /** Does more of whatever's been working. */ learn?: boolean; /** Everything in order, and then again from the top. */ order?: string[]; /** Can't help himself, if he's caught you. */ show?: string; /** Hardly stops. */ press?: number }
 export const HABITS: Partial<Record<Kind, Habit>> = {
   rule: { late: [0.35, 0.34], wait: 2.2 }, slate: { press: 0.55, late: [0.2, 0.3] }, sitter: { late: [0.4, 0.3], wait: 1.6 }, eight: { run: true }, phone: { press: 0.6 }, king: { show: 'KNEEL' }, poser: { show: 'AND THAT IS HOW IT IS DONE' }, p2: { learn: true }, thaw: { press: 0.6 }, punch: { run: true }, dad: { show: 'GOT YOU' },
-  teacher: { order: ['tap', 'duster', 'point', 'turn', 'lines', 'sums', 'dunces'] }, hands: { learn: true }, chair: { wait: 2 }, voice: { late: [0.35, 0.36] }, doubt: { learn: true, late: [0.25, 0.3] }, first: { learn: true }, lamp: { late: [0.25, 0.25] }, postmaster: { press: 0.85 } };
+  teacher: { order: ['tap', 'duster', 'point', 'turn', 'lines', 'sums', 'dunces'] }, hands: { learn: true }, chair: { wait: 2 }, voice: { late: [0.35, 0.36] }, doubt: { learn: true, late: [0.36, 0.34] }, first: { learn: true }, lamp: { late: [0.25, 0.25] }, postmaster: { press: 0.85 } };
 
 // --- the floor
 /** 0: a ring you want to be in. 1: stripes. 2: a slice. 3: lies. 4: spokes, that many. 5: a box you want to be in. 6: rings inside rings. */

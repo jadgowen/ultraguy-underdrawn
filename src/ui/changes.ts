@@ -1,6 +1,11 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '36', date: '25 December 2026', name: 'The last word', did: [
+    'The Doubt was far too easy for the end of a game this long. It has much more health, hits a good deal harder, waits less, and strings more of its cuts together.',
+    'It has new moves in both of its halves, and it no longer puts up with somebody standing next to it and swinging.',
+    'And when you put it down, that is no longer the end of it. We will not say any more than that, except that you should bring all of your flasks.',
+    'If you lose, you start again from the beginning of the fight. What happens in between is shorter the second time, and you can skip it.'] },
   { v: '35', date: '25 December 2026', name: 'Four corners', did: [
     'Number Nine now tells you where the torn corners are. Once you have all three colours, talk to them, and they will say where each one you are missing went.',
     'After that, the missing corners are marked on your map and your compass. If the one you are missing is Number Nine\'s own, Number Nine is marked instead.',

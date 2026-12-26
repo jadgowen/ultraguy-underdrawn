@@ -6,7 +6,7 @@ import { DEFS } from '../src/game/moves';
 import type { Kind } from '../src/world/kit';
 
 // the cat and the balloon do it in their own files, and the First Draft isn't beaten so much as finished
-const own: Kind[] = ['monday', 'blimp', 'first'], big = (Object.keys(DEFS) as Kind[]).filter((k) => DEFS[k].boss && !own.includes(k));
+const own: Kind[] = ['monday', 'blimp', 'word', 'first'], big = (Object.keys(DEFS) as Kind[]).filter((k) => DEFS[k].boss && !own.includes(k));
 describe('how the big ones go', () => {
   it('has one for each of them, and only them', () => { expect(Object.keys(ENDINGS).sort()).toEqual([...big].sort()); });
   it('gives nobody anybody else\'s', () => { const s = Object.values(ENDINGS).map((e) => e!.run.toString()); expect(new Set(s).size).toBe(s.length); });
