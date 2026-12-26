@@ -8,7 +8,7 @@ export const PHONES: [number, number][] = [[-14.6, 1066], [14.6, 1066], [-14.6, 
 export const EXCHANGE = { x: 0, y: 3, z: 1079, r: 17 };
 /** Telegraph poles: x, z, and how high the top of one stands over the wire. */
 export const poles: [number, number][] = [[0, 943], [-15, 943], [15, 950], [0, 957], [-15, 960]];
-const wire = (x0: number, x1: number, z0: number, z1: number) => s('dark', x0, x1, 2.72, 3, z0, z1);
+const wire = (x0: number, x1: number, z0: number, z1: number) => s('dark', x0, x1, 2.72, 3.01, z0, z1);
 
 ground(-7, 7, 3, 902, 930); s('stone', -8, 8, DEEP, 12, 900.6, 902); s('stone', -8, -7, DEEP, 4.1, 902, 930); s('stone', 7, 8, DEEP, 4.1, 902, 930);
 for (const [x, z] of poles) s('wood', x - 1.5, x + 1.5, 2.6, 3, z - 1.5, z + 1.5);

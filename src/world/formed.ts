@@ -10,8 +10,8 @@ function edge(t: K, p: readonly P2[], y: (i: number) => number, shut = true): vo
   for (let i = 0; i < p.length - (shut ? 0 : 1); i++) { const j = (i + 1) % p.length, [ax, az] = p[i], [bx, bz] = p[j], l = Math.hypot(bx - ax, bz - az); if (l < 0.02) continue; const a = y(i), b = y(j), g = new THREE.BoxGeometry(0.16, 0.14, l + 0.06); g.rotateX(-Math.atan2(b - a, l)).rotateY(Math.atan2(bx - ax, bz - az)).translate((ax + bx) / 2, (a + b) / 2 - 0.02, (az + bz) / 2); put(t, ni(g)); }
 }
 function quads(l: [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3][]): G { const p: number[] = []; for (const [a, b, c, d] of l) for (const v of [a, b, c, a, c, d]) p.push(v.x, v.y, v.z); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
-/** Two different things laid at exactly the same height fight over which of them you can see. So every sort of thing's a hair higher than the last, and all of them than a plain box. */
-export const lift = (zone: string, m: string): number => 0.01 * (1 + [...new Set(drawn.filter((d) => d.zone === zone).map((d) => d.m as string))].indexOf(m));
+/** Two different things laid at exactly the same height fight over which of them you can see. So every sort of thing's a hair higher than the last, and all of them than a plain box: but not by as much as a mark that's painted on the floor. */
+export const lift = (zone: string, m: string): number => 0.005 + 0.0025 * [...new Set(drawn.filter((d) => d.zone === zone).map((d) => d.m as string))].indexOf(m);
 export function drawShapes(zone: string, trim: K): void {
   for (const d of drawn) if (d.zone === zone) {
     const m = d.m as K, up = lift(zone, m);
@@ -46,4 +46,4 @@ export function knock(zone: string, group: THREE.Group): void {
     group.updateMatrixWorld(true); group.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh || !m.geometry.attributes.position || /* been done already, before it was all one thing */ m.geometry.attributes.position.count > 3000) return; const g = m.geometry.clone().applyMatrix4(m.matrixWorld), r = bitten(g, b); if (r?.attributes.position.count) { m.geometry = r.applyMatrix4(m.matrixWorld.clone().invert()); } else if (r) m.visible = false; }); }
 }
 /** And a frame round each, so that you can tell somebody meant it. */
-export function frames(zone: string, t: K): void { for (const h of holes) if (h.zone === zone) for (const x of [h.x - 0.06, h.w + 0.02]) { const a = Math.min(h.k * x, h.k * (x + 0.12)), b = a + 0.12, y = h.y1; put(t, box(a, b, h.y0, y, h.z0 - 0.24, h.z0), box(a, b, h.y0, y, h.z1, h.z1 + 0.24), box(a, b, y, y + 0.24, h.z0 - 0.24, h.z1 + 0.24)); } }
+export function frames(zone: string, t: K): void { for (const h of holes) if (h.zone === zone) for (const x of [h.x - 0.09, h.w + 0.02]) { const a = Math.min(h.k * x, h.k * (x + 0.12)), b = a + 0.12, y = h.y1; put(t, box(a, b, h.y0, y, h.z0 - 0.24, h.z0), box(a, b, h.y0, y, h.z1, h.z1 + 0.24), box(a, b, y, y + 0.24, h.z0 - 0.24, h.z1 + 0.24)); } }

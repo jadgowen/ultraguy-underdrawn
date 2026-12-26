@@ -5,7 +5,7 @@ export const CHANGES: Change[] = [
     'The cat on the mantelpiece is a good deal harder. Her paws are stuck for not much more than half as long, everything she does is quicker, she rests less, and she strings her swipes together. Pulling one paw free can mean that the other is already coming.',
     'She no longer coughs anything up at you. In return, she has a little less health.',
     'The Paste-Up is no longer washed out: the lights are down, and you can see what is on the page.',
-    'The flickering at the foot of the ramps in The Cuttings has gone, and the same thing in several other levels.'] },
+    'No more flickering floors and ramps: Reception, The Cuttings, You Are Here, and everywhere else that was redrawn last time. Some door frames and shop windows did it as well.'] },
   { v: '33', date: '25 December 2026', name: 'Places, not rooms', did: [
     'The middle of 21 levels has been torn out and drawn again, each in a shape of its own: a telephone dial, a helter-skelter, girders to climb, a maze of post, a hill with a church on it, a stairwell in the dark, and fifteen more.',
     'Walls have been knocked through in 20 levels. There are 27 new places off to the side, with towers, cellars, back alleys and islands, and something to find in each.',

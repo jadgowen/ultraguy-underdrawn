@@ -28,7 +28,7 @@ export const keyAt = (i: number, beat: number): { warn: number; down: boolean } 
 
 s('page', -12, 12, 2.2, 3, 1718, 1750); s('page', -9, 9, 1, 12, 1717, 1718);
 for (const x of STAVE.xs) s('pale', x - STAVE.w, x + STAVE.w, 2.6, 3, STAVE.z0, STAVE.z1);
-for (const z of STAVE.bars) s('page', -5.35, 5.35, 2.6, 3, z - 0.6, z + 0.6);
+for (const z of STAVE.bars) s('page', -5.36, 5.36, 2.59, 3.01, z - 0.6, z + 0.6);
 s('page', -8, 8, 2.2, 3, 1832, 1844); for (const k of [-1, 1]) { s('dark', Math.min(k * 8, k * 11), Math.max(k * 8, k * 11), 2.6, 3, 1837.4, 1838.6); s('page', Math.min(k * 11, k * 17), Math.max(k * 11, k * 17), 2.2, 3, 1833, 1843); }
 { const K = KEYS, d = (K.z1 - K.z0) / K.n, h = (K.y1 - K.y0) / K.n; for (let i = 0; i < K.n; i++) s(i % 3 === 1 ? 'dark' : 'pale', -K.w, K.w, K.y0 + h * i - 1.4, K.y0 + h * (i + 1), K.z0 + d * i, K.z0 + d * (i + 1)); }
 s('page', -11, 11, 5.2, 6, 1860, 1874);

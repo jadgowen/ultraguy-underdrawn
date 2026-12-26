@@ -70,7 +70,7 @@ export function dressRoom(zone: string): void {
   const q = rooms.find((r) => r.zone === zone); if (!q) return; const t = TRIM[zone]!; drawShapes(zone, t); if (!OPEN.includes(zone)) frames(zone, t);
   stood.filter((p) => p.zone === zone).forEach((p, i) => PROPS[zone](p.x, p.y, p.z, p.x < 0 ? -1 : 1, i));
   for (const b of lumps) if (b.zone === zone) { const h = b.y1 - b.y0; put(t, box(b.x0 - 0.08, b.x1 + 0.08, b.y1 - 0.02, b.y1 + 0.1, b.z0 - 0.08, b.z1 + 0.08)); if (h > 3) put(t, box(b.x0 - 0.05, b.x1 + 0.05, b.y0, b.y0 + 0.3, b.z0 - 0.05, b.z1 + 0.05)); }
-  for (const z of [q.z - 0.02, q.z + LONG + 0.02, q.z + LONG - 1.42]) { const w = q.w ?? 2.4; put(t, box(-w - 0.2, -w, 3, 7.6, z - 0.08, z + 0.08), box(w, w + 0.2, 3, 7.6, z - 0.08, z + 0.08), box(-w, w, 7.4, 7.6, z - 0.08, z + 0.08)); }
+  for (const z of [q.z - 0.02, q.z + LONG + 0.02, q.z + LONG - 1.42]) { const w = q.w ?? 2.4; put(t, box(-w - 0.2, -w + 0.02, 3, 7.6, z - 0.08, z + 0.08), box(w - 0.02, w + 0.2, 3, 7.6, z - 0.08, z + 0.08), box(-w, w, 7.4, 7.6, z - 0.08, z + 0.08)); }
   for (const m of movers) if (m.zone === zone) { if (m.act === 'drop') put('redmark', ni(new THREE.RingGeometry(m.r - 0.1, m.r, 28).rotateX(-Math.PI / 2).translate(m.x, m.y + 0.14, m.z)).translate(0, -0.12, 0)); else if (m.act === 'jet') { put('iron', box(m.x - m.r, m.x + m.r, m.y, m.y + 0.02, m.z - 0.14, m.z + 0.14)); for (let x = m.x - m.r + 0.2; x < m.x + m.r; x += 0.5) put('hole', box(x, x + 0.3, m.y + 0.01, m.y + 0.03, m.z - 0.08, m.z + 0.08)); } else for (const s of [-1, 1]) put('iron', box(m.x - m.r - CROSS.w, m.x + m.r + CROSS.w, m.y, m.y + 0.03, m.z + s * 0.6 - 0.04, m.z + s * 0.6 + 0.04)); }
   litter(5, -2.4, 2.4, 3, q.z + 1.6, q.z + 4); void flush; void DROP;
 }
