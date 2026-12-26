@@ -62,12 +62,12 @@ const PROPS: Record<string, (x: number, y: number, z: number, s: number, i: numb
   radio: (x, y, z, s, i) => { put('copper', cyl(0.5, 0.5, 1.4, x, y, z, 16)); for (let a = 0; a < 6; a++) put('brass', lie(ni(new THREE.TorusGeometry(0.52, 0.04, 5, 18))).translate(x, y + 0.2 + a * 0.2, z)); if (i % 2) { put('glassv', ell(x, y + 0.9, z + 1.4, 0.4, 0.8, 0.4)); put('bakel', cyl(0.4, 0.45, 0.3, x, y, z + 1.4, 12)); } void s; },
   parade: (x, y, z, s, i) => { if (i % 2) { put('iron', cyl(0.08, 0.14, 4, x, y, z, 8)); put('lamplit', ell(x, y + 4.2, z, 0.3, 0.4)); } else { put('bench', ...[0, 1, 2].map((a) => box(x - 0.5, x + 0.5, y + 0.1 + a * 0.5, y + 0.5 + a * 0.5, z - 0.8, z + 0.8))); put((['sqr', 'sqb', 'sqy'] as K[])[i % 3], ell(x, y + 2, z, 0.4, 0.3, 0.6)); } void s; },
 };
-const TRIM: Partial<Record<string, K>> = { wires: 'iron', popup: 'gilt', score: 'dark', edge: 'pale', toys: 'waxy', cuts: 'pale', arcade: 'cyan', post: 'gilt', globe: 'icing', tank: 'peb2', funnies: 'waxr', fridge: 'waxy', chalk: 'wood', telly: 'iron', lights: 'shadow2', paste: 'galley', mantel: 'brass', office: 'iron', games: 'sqy', radio: 'brass', parade: 'lamplit' };
+const TRIM: Partial<Record<string, K>> = { bindery: 'iron', wash: 'shadow2', hours: 'dark', gallery: 'gilt', flip: 'dark', wires: 'iron', popup: 'gilt', score: 'dark', edge: 'pale', toys: 'waxy', cuts: 'pale', arcade: 'cyan', post: 'gilt', globe: 'icing', tank: 'peb2', funnies: 'waxr', fridge: 'waxy', chalk: 'wood', telly: 'iron', lights: 'shadow2', paste: 'galley', mantel: 'brass', office: 'iron', games: 'sqy', radio: 'brass', parade: 'lamplit' };
 /** No walls to speak of, so nothing to frame. */
 const OPEN = ['popup', 'score', 'edge', 'toys', 'cuts', 'globe', 'tank'];
 /** Called with each zone's own group, along with whatever else is in it. */
 export function dressRoom(zone: string): void {
-  const q = rooms.find((r) => r.zone === zone); if (!q) return; const t = TRIM[zone]!; drawShapes(zone, t); if (!OPEN.includes(zone)) frames(zone, t);
+  const q = rooms.find((r) => r.zone === zone); if (!q) { drawShapes(zone, TRIM[zone] ?? 'dark'); return; } const t = TRIM[zone]!; drawShapes(zone, t); if (!OPEN.includes(zone)) frames(zone, t);
   stood.filter((p) => p.zone === zone).forEach((p, i) => PROPS[zone](p.x, p.y, p.z, p.x < 0 ? -1 : 1, i));
   for (const b of lumps) if (b.zone === zone) { const h = b.y1 - b.y0; put(t, box(b.x0 - 0.08, b.x1 + 0.08, b.y1 - 0.02, b.y1 + 0.1, b.z0 - 0.08, b.z1 + 0.08)); if (h > 3) put(t, box(b.x0 - 0.05, b.x1 + 0.05, b.y0, b.y0 + 0.3, b.z0 - 0.05, b.z1 + 0.05)); }
   for (const z of [q.z - 0.02, q.z + LONG + 0.02, q.z + LONG - 1.42]) { const w = q.w ?? 2.4; put(t, box(-w - 0.2, -w + 0.02, 3, 7.6, z - 0.08, z + 0.08), box(w - 0.02, w + 0.2, 3, 7.6, z - 0.08, z + 0.08), box(-w, w, 7.4, 7.6, z - 0.08, z + 0.08)); }

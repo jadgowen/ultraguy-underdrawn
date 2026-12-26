@@ -63,12 +63,19 @@ export class Fx {
   mote(at: THREE.Vector3, color: THREE.Color, vy = 0.5, size = 0.03, life = 2.5): void {
     if (this.ps.length < MAX - 200) this.ps.push({ x: at.x, y: at.y, z: at.z, vx: Math.random() - 0.5, vy, vz: Math.random() - 0.5, life, max: life, size, r: color.r, g: color.g, b: color.b, grav: -0.2, drag: 0.6, floor: -99 });
   }
+  /** How high the floor is just there, if it isn't the same all over; and nothing, if it is. */
+  relief: ((x: number, z: number, y: number) => number) | null = null;
+  /** Lays something flat over whatever's under it: up the steps, and over the hill. */
+  private drape(m: THREE.Mesh, cut: number): void {
+    const f = this.relief; if (!f) return; const y0 = m.position.y; m.updateMatrix(); const src = cut > 1 ? new THREE.PlaneGeometry(1, 1, 1, cut).rotateX(-Math.PI / 2) : m.geometry, p = src.attributes.position, v = new THREE.Vector3(); let up = false; const h: number[] = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); const q = f(v.x, v.z, y0) - y0; h.push(q > -2 && q < 2.4 ? q : 0); if (Math.abs(h[i]) > 0.05) up = true; }
+    if (!up) { if (src !== m.geometry) src.dispose(); return; } const g = src === m.geometry ? src.clone() : src; for (let i = 0; i < p.count; i++) g.attributes.position.setY(i, h[i] + 0.04); g.computeBoundingSphere(); m.geometry = g; m.userData.own = true;
+  }
   private mark(g: THREE.BufferGeometry, x: number, y: number, z: number, color: THREE.Color, a: number, life: number, grow: number): THREE.Mesh {
     const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: a, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     const m = new THREE.Mesh(g, mat); m.position.set(x, y + 0.03 + Math.random() * 0.01, z); this.scene.add(m);
     this.marks.push({ m, t: 0, life, grow, mat, a }); if (this.marks.length > 90) this.drop(0); return m;
   }
-  private drop(i: number): void { const k = this.marks[i]; this.scene.remove(k.m); k.mat.dispose(); this.marks.splice(i, 1); }
+  private drop(i: number): void { const k = this.marks[i]; this.scene.remove(k.m); if (k.m.userData.own) k.m.geometry.dispose(); k.mat.dispose(); this.marks.splice(i, 1); }
   splat(x: number, y: number, z: number, size: number, color = INK.ink): void { const m = this.mark(this.blot, x, y, z, color, 0.85, 14, 0); m.scale.setScalar(size); m.rotation.y = Math.random() * 6; }
   /** Coming out from under somebody. */
   pool(x: number, y: number, z: number, size: number, color: THREE.Color, over: number, wait = 0): void { const m = this.mark(this.blot, x, y, z, color, 0.9, 14 + over, 0); m.scale.setScalar(0.001); m.rotation.y = Math.random() * 6; Object.assign(this.marks[this.marks.length - 1], { to: size, over, wait }); }
@@ -77,10 +84,10 @@ export class Fx {
   shock(x: number, y: number, z: number, r: number, color: THREE.Color, life = 0.45): void { this.mark(this.ring, x, y, z, color, 0.9, life, r).scale.setScalar(0.3); }
   /** A line across the floor from a to b. */
   line(ax: number, az: number, bx: number, bz: number, y: number, w: number, color: THREE.Color, life: number): THREE.Mesh {
-    const m = this.mark(this.strip, (ax + bx) / 2, y, (az + bz) / 2, color, 0.85, life, 0); m.scale.set(w, 1, Math.hypot(bx - ax, bz - az)); m.rotation.y = Math.atan2(bx - ax, bz - az); return m;
+    const m = this.mark(this.strip, (ax + bx) / 2, y, (az + bz) / 2, color, 0.85, life, 0); m.scale.set(w, 1, Math.hypot(bx - ax, bz - az)); m.rotation.y = Math.atan2(bx - ax, bz - az); this.drape(m, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.4)); return m;
   }
   /** A disc that fills in as it's about to go off. */
-  disc(x: number, y: number, z: number, r: number, color: THREE.Color, life: number): void { this.mark(this.ring, x, y, z, color, 0.9, life, 0).scale.setScalar(r); }
+  disc(x: number, y: number, z: number, r: number, color: THREE.Color, life: number): void { const m = this.mark(this.ring, x, y, z, color, 0.9, life, 0); m.scale.set(r, 1, r); this.drape(m, 1); }
   glint(at: THREE.Vector3, color: THREE.ColorRepresentation = 0xffffff, size = 1.1): void {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.star, color, transparent: true, depthTest: false, blending: THREE.AdditiveBlending })); this.scene.add(s); s.position.copy(at); this.glints.push({ s, t: 0, at, size });
   }

@@ -2,6 +2,7 @@
 import { items, s } from './kit';
 import { got, redrawn, strewn } from './zones/more';
 import { knocked } from './zones/nooks';
+import { built } from './zones/arenas';
 export type Junk = 'crate' | 'barrel' | 'carton' | 'jar' | 'books' | 'tin' | 'parcel' | 'bin' | 'sack';
 /** What's in a chest, and which way it faces: treasure, wherever there's room to walk round one. */
 export const CHESTS: [string, number][] = [
@@ -166,7 +167,7 @@ const JUNK: [Junk, number, number, number, number][] = [
 /** What it is that's left about, in the middle of each. */
 const LEFT: Partial<Record<string, Junk>> = { popup: 'parcel', toys: 'parcel', cuts: 'tin', arcade: 'carton', post: 'parcel', edge: 'barrel', tank: 'jar', funnies: 'barrel', fridge: 'jar', chalk: 'books', telly: 'carton', lights: 'sack', paste: 'tin', mantel: 'sack', office: 'bin', games: 'parcel', parade: 'barrel' };
 /** Everything there is to break: the last thing is what falls out. */
-export const junk: { k: Junk; x: number; y: number; z: number; yaw: number; item?: string }[] = [...HIDDEN.map(([item, k, x0, y0, z0], i) => { const [x, y, z] = got[item] ?? [x0, y0, z0]; return { k, x, y, z, yaw: (i * 53) % 40, item }; }), ...JUNK.filter((q) => !redrawn(q[3]) && !knocked(q[1], q[3])).map(([k, x, y, z, yaw]) => ({ k, x, y, z, yaw })), ...strewn.map(({ zone, x, y, z }, i) => ({ k: LEFT[zone] ?? 'crate', x, y, z, yaw: (i * 37) % 30 }))];
+export const junk: { k: Junk; x: number; y: number; z: number; yaw: number; item?: string }[] = [...HIDDEN.map(([item, k, x0, y0, z0], i) => { const [x, y, z] = got[item] ?? [x0, y0, z0]; return { k, x, y, z, yaw: (i * 53) % 40, item }; }), ...JUNK.filter((q) => !redrawn(q[3]) && !knocked(q[1], q[3]) && !built(q[1], q[3])).map(([k, x, y, z, yaw]) => ({ k, x, y, z, yaw })), ...strewn.map(({ zone, x, y, z }, i) => ({ k: LEFT[zone] ?? 'crate', x, y, z, yaw: (i * 37) % 30 }))];
 export const CHEST = { w: 1.04, d: 0.64, h: 0.8 };
 export const chests = CHESTS.map(([id, yaw]) => { const i = items.find((q) => q.id === id)!; return { id, x: i.x, y: i.y, z: i.z, yaw }; });
 for (const c of chests) { const e = c.yaw % 180 !== 0, a = (e ? CHEST.d : CHEST.w) / 2, b = (e ? CHEST.w : CHEST.d) / 2; s('none', c.x - a, c.x + a, c.y, c.y + CHEST.h, c.z - b, c.z + b, { cam: false, id: `chest:${c.id}` }); }

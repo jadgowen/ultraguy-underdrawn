@@ -1,6 +1,12 @@
 // What's new, for whoever's playing: the newest at the top. Every version goes in here (tests/changes.test.ts says so), in plain words, and without saying who dies.
 export interface Change { v: string; date: string; name: string; did: string[] }
 export const CHANGES: Change[] = [
+  { v: '37', date: '25 December 2026', name: 'Not another square room', did: [
+    'Twenty-four boss arenas have been rebuilt, each around whoever is waiting in it. No two are the same shape.',
+    'Some are not flat any more: there is a hill to fight over, a bowl everything runs down into, a stack of pages, a table to climb on, and a bed nobody has made.',
+    'Some have things to get behind: piles of books, building blocks, sorting counters, desks, baffles, and a film reel as big as a room.',
+    'Some are not square: an island with a coast, a ring to go round, a crossroads, and two halves that only just meet in the middle.',
+    'The red marks that tell you where not to stand now follow the ground, up steps and over hills.'] },
   { v: '36', date: '25 December 2026', name: 'The last word', did: [
     'The Doubt was far too easy for the end of a game this long. It has much more health, hits a good deal harder, waits less, and strings more of its cuts together.',
     'It has new moves in both of its halves, and it no longer puts up with somebody standing next to it and swinging.',

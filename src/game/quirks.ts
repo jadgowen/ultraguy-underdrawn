@@ -53,7 +53,7 @@ export class Quirks {
   private off(o: Patch): void { this.g.scene.remove(o.m); (o.m.material as THREE.Material).dispose(); }
   /** The floor of wherever they are, and none of the walls. */
   private ground(by: Enemy): THREE.BufferGeometry {
-    const { x, y, z } = by.s, key = `${by.s.k},${x},${z}`; if (this.mask?.key === key) return this.mask.g; this.mask?.g.dispose(); const S = 0.75, N = 28, pos: number[] = [], w = this.g.world; for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) { const x0 = x + i * S, z0 = z + j * S, f = w.floor(x0 + S / 2, z0 + S / 2, y + 0.4); if (Math.abs(f - y) > 0.3) continue; pos.push(x0, 0, z0, x0, 0, z0 + S, x0 + S, 0, z0, x0 + S, 0, z0, x0, 0, z0 + S, x0 + S, 0, z0 + S); }
+    const { x, y, z } = by.s, key = `${by.s.k},${x},${z}`; if (this.mask?.key === key) return this.mask.g; this.mask?.g.dispose(); const S = 0.75, N = 28, pos: number[] = [], w = this.g.world; for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) { const x0 = x + i * S, z0 = z + j * S, f = w.floor(x0 + S / 2, z0 + S / 2, y + 1.6); if (f - y > 2 || f - y < -1.7 || !w.room(x0 + S / 2, z0 + S / 2, f, 0.05)) continue; /* over the steps, and up the hills */ const h = (a: number, b: number): number => { const q = w.floor(a, b, f + 0.1); return Math.abs(q - f) < 0.35 ? q - y : f - y; }, a = h(x0, z0), b = h(x0, z0 + S), c = h(x0 + S, z0), d = h(x0 + S, z0 + S); pos.push(x0, a, z0, x0, b, z0 + S, x0 + S, c, z0, x0 + S, c, z0, x0, b, z0 + S, x0 + S, d, z0 + S); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); this.mask = { key, g }; return g;
   }
   private lay(by: Enemy, k: Shape, p: number[], q: number[], wait: number, dmg: number, tick?: Patch['tick']): Patch {
@@ -64,7 +64,7 @@ export class Quirks {
   private hit(o: { dmg: number; by: Enemy }, x: number, z: number, big = false): string { return this.g.player.take(o.dmg * this.g.hardDmg, 20, { x, z: z + 0.01 }, { red: true, by: o.by, big }); }
   private fire(o: Patch): void {
     const g = this.g, b = g.player.b; o.u.hot.value = 1; g.audio.thud(0.9); g.audio.play('titanCrush', 0.4, 1.1); g.fx.shake = Math.max(g.fx.shake, 0.35); for (let i = 0; i < 34; i++) { const x = o.by.s.x + (Math.random() - 0.5) * 20, z = o.by.s.z + (Math.random() - 0.5) * 20; if (danger(o.k, o.p, o.q, x, z)) g.fx.burst(V.set(x, o.y + 0.1, z), INK.red, 2, { speed: 1, up: 6, size: 0.09, life: 0.5 }); }
-    if (Math.abs(b.y - o.y) < 2 && !g.player.dead && danger(o.k, o.p, o.q, b.x, b.z)) this.hit(o, b.x, b.z);
+    if (Math.abs(b.y - o.y) < 2.6 && !g.player.dead && danger(o.k, o.p, o.q, b.x, b.z)) this.hit(o, b.x, b.z);
   }
 
   /** It's just landed: off it goes. */
