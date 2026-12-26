@@ -10,19 +10,21 @@ function edge(t: K, p: readonly P2[], y: (i: number) => number, shut = true): vo
   for (let i = 0; i < p.length - (shut ? 0 : 1); i++) { const j = (i + 1) % p.length, [ax, az] = p[i], [bx, bz] = p[j], l = Math.hypot(bx - ax, bz - az); if (l < 0.02) continue; const a = y(i), b = y(j), g = new THREE.BoxGeometry(0.16, 0.14, l + 0.06); g.rotateX(-Math.atan2(b - a, l)).rotateY(Math.atan2(bx - ax, bz - az)).translate((ax + bx) / 2, (a + b) / 2 - 0.02, (az + bz) / 2); put(t, ni(g)); }
 }
 function quads(l: [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3][]): G { const p: number[] = []; for (const [a, b, c, d] of l) for (const v of [a, b, c, a, c, d]) p.push(v.x, v.y, v.z); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
+/** Two different things laid at exactly the same height fight over which of them you can see. So every sort of thing's a hair higher than the last, and all of them than a plain box. */
+export const lift = (zone: string, m: string): number => 0.01 * (1 + [...new Set(drawn.filter((d) => d.zone === zone).map((d) => d.m as string))].indexOf(m));
 export function drawShapes(zone: string, trim: K): void {
   for (const d of drawn) if (d.zone === zone) {
-    const m = d.m as K;
+    const m = d.m as K, up = lift(zone, m);
     if (d.k === 'flat') {
-      const s = new THREE.Shape(shape(d.pts)); for (const h of d.holes) s.holes.push(new THREE.Path(shape(h))); put(m, ni(new THREE.ExtrudeGeometry(s, { depth: d.y1 - d.y0, bevelEnabled: false, steps: 1 }).rotateX(Math.PI / 2).translate(0, d.y1, 0)));
-      if (!d.plain) for (const p of [d.pts, ...d.holes]) edge(trim, p, () => d.y1);
+      const s = new THREE.Shape(shape(d.pts)); for (const h of d.holes) s.holes.push(new THREE.Path(shape(h))); put(m, ni(new THREE.ExtrudeGeometry(s, { depth: d.y1 - d.y0, bevelEnabled: false, steps: 1 }).rotateX(Math.PI / 2).translate(0, d.y1 + up, 0)));
+      if (!d.plain) for (const p of [d.pts, ...d.holes]) edge(trim, p, () => d.y1 + up);
     } else if (d.k === 'sweep') {
-      const V = (p: P2, y: number) => new THREE.Vector3(p[0], y, p[1]), out: Parameters<typeof quads>[0] = [];
+      const V = (p: P2, y: number) => new THREE.Vector3(p[0], y + up, p[1]), out: Parameters<typeof quads>[0] = [];
       for (let i = 0; i + 1 < d.at.length; i++) { const a = d.at[i], b = d.at[i + 1], al = V(a.l, a.y), ar = V(a.r, a.y), bl = V(b.l, b.y), br = V(b.r, b.y), dn = (v: THREE.Vector3) => v.clone().setY(v.y - d.th); out.push([ar, al, bl, br], [dn(al), dn(ar), dn(br), dn(bl)], [al, dn(al), dn(bl), bl], [dn(ar), ar, br, dn(br)]); }
       const a = d.at[0], b = d.at[d.at.length - 1]; out.push([V(a.l, a.y), V(a.r, a.y), V(a.r, a.y - d.th), V(a.l, a.y - d.th)], [V(b.r, b.y), V(b.l, b.y), V(b.l, b.y - d.th), V(b.r, b.y - d.th)]); put(m, quads(out));
-      if (!d.plain) for (const s of ['l', 'r'] as const) edge(trim, d.at.map((q) => q[s]), (i) => d.at[i].y, false);
+      if (!d.plain) for (const s of ['l', 'r'] as const) edge(trim, d.at.map((q) => q[s]), (i) => d.at[i].y + up, false);
     } else {
-      const w = d.x1 - d.x0, l = d.z1 - d.z0, g = new THREE.PlaneGeometry(w, l, Math.ceil(w / 0.7), Math.ceil(l / 0.7)).rotateX(-Math.PI / 2).translate((d.x0 + d.x1) / 2, 0, (d.z0 + d.z1) / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, d.h(Math.min(d.x1, Math.max(d.x0, p.getX(i))), Math.min(d.z1, Math.max(d.z0, p.getZ(i))))); g.computeVertexNormals(); put(m, ni(g));
+      const w = d.x1 - d.x0, l = d.z1 - d.z0, g = new THREE.PlaneGeometry(w, l, Math.ceil(w / 0.7), Math.ceil(l / 0.7)).rotateX(-Math.PI / 2).translate((d.x0 + d.x1) / 2, 0, (d.z0 + d.z1) / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, d.h(Math.min(d.x1, Math.max(d.x0, p.getX(i))), Math.min(d.z1, Math.max(d.z0, p.getZ(i)))) + up); g.computeVertexNormals(); put(m, ni(g));
     }
   }
 }
